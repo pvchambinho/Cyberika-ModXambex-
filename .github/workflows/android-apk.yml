@@ -1,4 +1,3 @@
-
 name: Gerar APK ModXambex
 
 on:
@@ -27,19 +26,37 @@ jobs:
 
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
       - name: Extrair projeto
         run: |
-          mkdir extracted
-          ZIP=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
-          unzip -q "$ZIP" -d extracted
-          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts | head -n 1)")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-          echo "Projeto encontrado em: $PROJECT_DIR"
+          mkdir -p extracted
 
-      - name: Instalar SDK Android
-        run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          ZIP=$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)
+
+          if [ -z "$ZIP" ]; then
+            echo "ERRO: Nenhum arquivo ZIP encontrado."
+            exit 1
+          fi
+
+          unzip -q "$ZIP" -d extracted
+
+          SETTINGS_FILE=$(find extracted -type f -name settings.gradle.kts -print -quit)
+
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERRO: Não encontrei settings.gradle.kts dentro do ZIP."
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+
+          echo "Projeto encontrado em: $PROJECT_DIR"
 
       - name: Compilar APK
         run: |
@@ -52,4 +69,3 @@ jobs:
           name: Cyberika-ModXambex-debug-APK
           path: extracted/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          
