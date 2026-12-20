@@ -1,5 +1,5 @@
 extends Node
-## Instancia a residência de verdade em headless e verifica jogador, câmera, colisões e porta.
+## Instancia a residência em headless com os autoloads do projeto e valida sistemas conectados.
 ## Esta integração complementa a validação estática do JSON residencial e do salvamento.
 
 func _initialize() -> void:
