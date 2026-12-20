@@ -213,6 +213,8 @@ func _close_economy_panel() -> void:
 func _service_buy_item(item_id: String) -> void:
 	var success := EconomyManager.buy_item(item_id, 1)
 	_refresh_stats()
+	if inventory_panel.visible:
+		_refresh_inventory()
 	_open_economy_panel("shop")
 	if not success:
 		_add_service_text("Compra não realizada: saldo ou item inválido.")
@@ -220,6 +222,8 @@ func _service_buy_item(item_id: String) -> void:
 func _service_craft_item(recipe_id: String) -> void:
 	var success := EconomyManager.craft_item(recipe_id)
 	_refresh_stats()
+	if inventory_panel.visible:
+		_refresh_inventory()
 	_open_economy_panel("crafting")
 	if not success:
 		_add_service_text("Fabricação não realizada: confira créditos e materiais.")
