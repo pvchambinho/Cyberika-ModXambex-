@@ -73,6 +73,12 @@ func _run() -> void:
 	if not raider.is_in_group("enemies"):
 		_fail("Raider não entrou no grupo de inimigos.")
 		return
+	# Um ataque concluído deve devolver o raider ao idle e permitir novo ciclo visual.
+	raider.current_animation = "attack"
+	raider.call("_on_animation_finished", &"attack")
+	if raider.current_animation != "idle":
+		_fail("Animação do raider não retorna ao idle após o ataque.")
+		return
 	raider.call("take_damage", 90)
 	await get_tree().process_frame
 	var player_data: Dictionary = SaveManager.state.get("player", {})
@@ -84,6 +90,20 @@ func _run() -> void:
 		return
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
 		_fail("Raider derrotado não foi removido da cena.")
+		return
+	# Testa derrota e persistência do ponto de reaparecimento, não apenas a vida em memória.
+	player.global_position = Vector3(4.0, 0.0, 2.0)
+	SaveManager.set_player_transform(player.scene_id, player.global_position, 0.0)
+	player.call("apply_damage", 200)
+	var respawn_data: Dictionary = SaveManager.state.get("player", {})
+	if int(respawn_data.get("hp", 0)) != int(respawn_data.get("max_hp", 100)):
+		_fail("Derrota não restaurou a integridade do protagonista.")
+		return
+	if not SaveManager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 3.0)):
+		_fail("Ponto de reaparecimento não foi gravado no salvamento.")
+		return
+	if int(respawn_data.get("credits", 0)) != credits_before - 5:
+		_fail("Penalidade de Créditos por derrota não foi aplicada corretamente.")
 		return
 	world.queue_free()
 	await get_tree().process_frame
