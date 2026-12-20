@@ -4,23 +4,53 @@ on:
   push:
     branches: [ build/0.8.0-first-test ]
     paths:
+      - 'Tobias_City_0.8.0_GitHub_Root.zip'
       - '.github/workflows/build-0.8.0.yml'
   workflow_dispatch:
+
+concurrency:
+  group: tobias-city-080-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    container:
-      image: barichello/godot-ci:4.3
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install download tools
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        timeout-minutes: 10
         run: |
-          apt-get update
-          apt-get install -y curl ca-certificates unzip
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          test -d "${ANDROID_HOME}/platforms/android-34"
+          test -x "${ANDROID_HOME}/build-tools/34.0.0/aapt"
+
+      - name: Install Godot 4.3
+        timeout-minutes: 5
+        run: |
+          curl -fL --retry 3 --connect-timeout 20 --max-time 180             -o /tmp/godot.zip             https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          mkdir -p "$HOME/.local/bin"
+          unzip -oq /tmp/godot.zip -d "$HOME/.local/bin"
+          GODOT_BIN=$(find "$HOME/.local/bin" -maxdepth 1 -type f -name 'Godot_v4.3*' | head -n 1)
+          test -n "$GODOT_BIN"
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
 
       - name: Extract and prepare original 0.8.0 project
         run: |
@@ -30,50 +60,50 @@ jobs:
           test -f project/project.godot
           test -f project/scripts/main.gd
           test -f project/scenes/main.tscn
-          sed -i '\|^rendering/textures/vram_compression/import_etc2_astc=|d' project/project.godot
-          if grep -q '^textures/vram_compression/import_etc2_astc=' project/project.godot; then
-            sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|' project/project.godot
-          elif grep -q '^\\[rendering\\]' project/project.godot; then
-            sed -i '/^\\[rendering\\]/a textures/vram_compression/import_etc2_astc=true' project/project.godot
-          else
-            printf '\\n[rendering]\\ntextures/vram_compression/import_etc2_astc=true\\n' >> project/project.godot
-          fi
-          grep -q '^textures/vram_compression/import_etc2_astc=true$' project/project.godot
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          cfg = Path("project/project.godot")
+          data = cfg.read_text(encoding="utf-8")
+          data = re.sub(r"^rendering/textures/vram_compression/import_etc2_astc=.*\\n", "", data, flags=re.M)
+          key = "textures/vram_compression/import_etc2_astc="
+          if re.search(r"^" + re.escape(key) + r".*$", data, flags=re.M):
+              data = re.sub(r"^" + re.escape(key) + r".*$", key + "true", data, flags=re.M)
+          elif "[rendering]" in data:
+              data = data.replace("[rendering]", "[rendering]\\n" + key + "true", 1)
+          else:
+              data += "\\n[rendering]\\n" + key + "true\\n"
+          cfg.write_text(data, encoding="utf-8")
+          PY
           sed -i 's/var candidate := e.pos/var candidate: Vector2 = e.pos/' project/scripts/main.gd
-          sed -i 's/keystore\/debug_user="androiddebugkey"/keystore\/debug_user=""/' project/export_presets.cfg
-          sed -i 's/keystore\/debug_password="android"/keystore\/debug_password=""/' project/export_presets.cfg
+          sed -i 's|^keystore/debug_user=.*|keystore/debug_user=""|' project/export_presets.cfg
+          sed -i 's|^keystore/debug_password=.*|keystore/debug_password=""|' project/export_presets.cfg
           mkdir -p project/build
+          grep -q '^textures/vram_compression/import_etc2_astc=true$' <(sed -n '/^\[rendering\]/,/^\[/p' project/project.godot)
 
-      - name: Configure Android SDK, Java and debug signing
+      - name: Configure Godot Android signing and paths
         run: |
-          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
-          test -d /usr/lib/android-sdk/platform-tools
-          test -s /root/debug.keystore
-          mkdir -p "$HOME/.config/godot"
-          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\n' > "$HOME/.config/godot/editor_settings-4.tres"
-          cat >> "$HOME/.config/godot/editor_settings-4.tres" <<'EOF'
-          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
-          export/android/android_sdk_path = "/usr/lib/android-sdk"
-          export/android/debug_keystore = "/root/debug.keystore"
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" \
+            -storepass android -alias androiddebugkey -keypass android \
+            -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
           export/android/debug_keystore_user = "androiddebugkey"
           export/android/debug_keystore_pass = "android"
-          export/android/force_system_user = false
           EOF
           java -version
-          sdkmanager --version
-          yes | sdkmanager --licenses >/tmp/android-licenses.log || true
-          sdkmanager --sdk_root=/usr/lib/android-sdk --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
-          test -x /usr/lib/android-sdk/build-tools/34.0.0/aapt
-          test -d /usr/lib/android-sdk/platforms/android-34
-          test -d /usr/lib/android-sdk/ndk/23.2.8568313
-          test -d /usr/lib/android-sdk/cmake/3.10.2.4988404
-          test -d /usr/lib/android-sdk/cmdline-tools/latest
+          test -s "$HOME/.android/debug.keystore"
 
       - name: Prepare official Godot 4.3 Android export templates
         timeout-minutes: 10
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          curl -fL --retry 3 --connect-timeout 20 --max-time 240 -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          curl -fL --retry 3 --connect-timeout 20 --max-time 240             -o /tmp/godot-templates.tpz             https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           mkdir -p /tmp/godot-templates
           unzip -oq /tmp/godot-templates.tpz -d /tmp/godot-templates
           TEMPLATE_DIR=$(find /tmp/godot-templates -type f -name 'android_debug.apk' -printf '%h' | head -n 1)
@@ -84,10 +114,10 @@ jobs:
       - name: Validate Godot project
         timeout-minutes: 8
         run: |
-          if ! godot --headless --editor --path project --quit > /tmp/godot-validation.log 2>&1; then
+          "$GODOT_BIN" --headless --editor --path project --quit > /tmp/godot-validation.log 2>&1 || {
             cat /tmp/godot-validation.log
             exit 1
-          fi
+          }
           cat /tmp/godot-validation.log
           if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script' /tmp/godot-validation.log; then
             echo "Godot reported script errors during validation."
@@ -96,12 +126,15 @@ jobs:
 
       - name: Export Android debug APK
         timeout-minutes: 15
-        run: godot --verbose --headless --path project --install-android-build-template --export-debug "Android" project/build/TobiasCity-0.8.0-debug.apk
+        run: |
+          "$GODOT_BIN" --verbose --headless --path project \
+            --export-debug "Android" project/build/TobiasCity-0.8.0-debug.apk
 
       - name: Verify APK
         run: |
           test -s project/build/TobiasCity-0.8.0-debug.apk
           file project/build/TobiasCity-0.8.0-debug.apk
+          "${ANDROID_HOME}/build-tools/34.0.0/aapt" dump badging project/build/TobiasCity-0.8.0-debug.apk | head -n 5
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
