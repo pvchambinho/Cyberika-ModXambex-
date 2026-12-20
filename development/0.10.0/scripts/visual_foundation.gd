@@ -1,6 +1,6 @@
 extends Node3D
 ## 0.10.0 — prova técnica inicial da câmera isométrica e kit urbano 3D.
-## Este cenário é um laboratório de escala/iluminação, não a arte final.
+## Esta fatia inclui protagonista e raider humanoides; fachadas ainda são graybox de circulação.
 
 const CAMERA_OFFSET := Vector3(11.0, 13.0, 11.0)
 var player: Node3D
