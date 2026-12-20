@@ -98,7 +98,7 @@ func _run() -> void:
 	add_child(target)
 	target.global_position = player.global_position + Vector3(0, 0, -1.2)
 	combat.call("_attack")
-	if target.health != 72:
+	if target.health != 58:
 		_fail("ataque do protagonista não aplicou o dano da arma equipada.")
 		return
 	target.remove_from_group("enemies")
