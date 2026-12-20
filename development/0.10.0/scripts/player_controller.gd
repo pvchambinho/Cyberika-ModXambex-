@@ -6,6 +6,15 @@ extends CharacterBody3D
 @export var acceleration: float = 18.0
 @export var gravity: float = 18.0
 @export var turn_speed: float = 12.0
+@export var scene_id: String = "lagoa_da_porta_outside"
+
+var autosave_elapsed := 0.0
+const AUTOSAVE_INTERVAL := 15.0
+
+func _ready() -> void:
+	if SaveManager.state.get("player", {}).get("scene_id", "") == scene_id:
+		global_position = SaveManager.get_player_position()
+		visual_root.rotation.y = float(SaveManager.state["player"].get("rotation_y", 0.0))
 
 @onready var visual_root: Node3D = $VisualRoot
 
@@ -29,3 +38,16 @@ func _physics_process(delta: float) -> void:
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
 
 	move_and_slide()
+	autosave_elapsed += delta
+	if autosave_elapsed >= AUTOSAVE_INTERVAL:
+		_save_player_state()
+		autosave_elapsed = 0.0
+
+func _save_player_state() -> void:
+	if Engine.is_editor_hint():
+		return
+	SaveManager.set_player_transform(scene_id, global_position, visual_root.rotation.y)
+	SaveManager.save_game()
+
+func _exit_tree() -> void:
+	_save_player_state()
