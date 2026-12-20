@@ -1,6 +1,6 @@
 extends Node
 ## Instancia a residência em headless com os autoloads do projeto e valida sistemas conectados.
-## Esta integração complementa a validação estática do JSON residencial e do salvamento.
+## Esta integração cobre residência, inventário, menu, HUD e dano de combate com os autoloads reais.
 
 class CombatTarget extends Node3D:
 	var health := 100
