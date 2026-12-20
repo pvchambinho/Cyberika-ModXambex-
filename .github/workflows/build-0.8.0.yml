@@ -30,14 +30,15 @@ jobs:
           test -f project/project.godot
           test -f project/scripts/main.gd
           test -f project/scenes/main.tscn
-          if ! grep -q '^rendering/textures/vram_compression/import_etc2_astc=' project/project.godot; then
-            if grep -q '^\[rendering\]' project/project.godot; then
-              sed -i '/^\[rendering\]/a rendering/textures/vram_compression/import_etc2_astc=true' project/project.godot
-            else
-              printf '\n[rendering]\nrendering/textures/vram_compression/import_etc2_astc=true\n' >> project/project.godot
-            fi
+          sed -i '/^rendering\\/textures\\/vram_compression\\/import_etc2_astc=/d' project/project.godot
+          if grep -q '^textures/vram_compression/import_etc2_astc=' project/project.godot; then
+            sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|' project/project.godot
+          elif grep -q '^\\[rendering\\]' project/project.godot; then
+            sed -i '/^\\[rendering\\]/a textures/vram_compression/import_etc2_astc=true' project/project.godot
+          else
+            printf '\\n[rendering]\\ntextures/vram_compression/import_etc2_astc=true\\n' >> project/project.godot
           fi
-          grep -q '^rendering/textures/vram_compression/import_etc2_astc=true$' project/project.godot
+          grep -q '^textures/vram_compression/import_etc2_astc=true$' project/project.godot
           sed -i 's/var candidate := e.pos/var candidate: Vector2 = e.pos/' project/scripts/main.gd
           sed -i 's/keystore\/debug_user="androiddebugkey"/keystore\/debug_user=""/' project/export_presets.cfg
           sed -i 's/keystore\/debug_password="android"/keystore\/debug_password=""/' project/export_presets.cfg
