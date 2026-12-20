@@ -46,6 +46,7 @@ func search_spot(spot_id: String, kind: String) -> bool:
 	var player: Dictionary = SaveManager.state.get("player", {})
 	player["credits"] = int(player.get("credits", 0)) + randi_range(8, 24)
 	SaveManager.state["player"] = player
+	MissionManager.report_event("street_search_completed", 1)
 	if randf() < 0.55:
 		SaveManager.add_inventory_item("scrap", 1)
 	SaveManager.save_game()
