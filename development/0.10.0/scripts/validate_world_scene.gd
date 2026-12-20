@@ -121,6 +121,8 @@ func _run() -> void:
 	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
 		_fail("A mesma lixeira concedeu recompensa duplicada.")
 		return
+	# A busca também concede Créditos aleatórios; medir o saldo imediatamente antes da derrota.
+	var credits_before_respawn := int(SaveManager.state.get("player", {}).get("credits", 0))
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
 		_fail("Raider derrotado não foi removido da cena.")
 		return
@@ -135,8 +137,8 @@ func _run() -> void:
 	if not SaveManager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 3.0)):
 		_fail("Ponto de reaparecimento não foi gravado no salvamento.")
 		return
-	if int(respawn_data.get("credits", 0)) != credits_before - 5:
-		_fail("Penalidade de Créditos por derrota não foi aplicada corretamente.")
+	if int(respawn_data.get("credits", 0)) != credits_before_respawn - 50:
+		_fail("Penalidade de 50 Créditos por derrota não foi aplicada corretamente.")
 		return
 	# Reabrir o arquivo em outro SaveManager prova que o ponto de retorno sobrevive ao reinício.
 	var manager_script: Script = load("res://scripts/save_manager.gd")
@@ -147,8 +149,8 @@ func _run() -> void:
 		_fail("Ponto de reaparecimento não sobreviveu ao recarregamento do arquivo.")
 		return
 	var restored_player: Dictionary = restored_manager.state.get("player", {})
-	if int(restored_player.get("credits", 0)) != credits_before - 5 or int(restored_player.get("hp", 0)) != int(restored_player.get("max_hp", 100)):
-		_fail("Vida ou penalidade de Créditos não persistiu após reiniciar o salvamento.")
+	if int(restored_player.get("credits", 0)) != credits_before_respawn - 50 or int(restored_player.get("hp", 0)) != int(restored_player.get("max_hp", 100)):
+		_fail("Vida ou penalidade de 50 Créditos não persistiu após reiniciar o salvamento.")
 		return
 	restored_manager.queue_free()
 	world.queue_free()
