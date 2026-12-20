@@ -1,0 +1,15 @@
+Cyberika: Tobias City — versão 0.9.2 (desenvolvimento)
+
+Correções e melhorias desta etapa:
+- Corrigido o cálculo do ciclo semanal do Jogo do Anjo: agora a semana começa na segunda-feira do horário local do dispositivo.
+- Corrigido o identificador semanal para usar a data local da segunda-feira, evitando desalinhamento causado pelo início Unix em uma quinta-feira.
+- Salvamento extra ao receber notificações de encerramento e pausa do aplicativo, além do autosave periódico e dos salvamentos acionados pelas atividades.
+- Salvamento inicial após carregar o perfil e atualizar o ciclo semanal.
+- Validação defensiva de vida, moedas, nível e armadura ao carregar arquivos de progresso.
+- Campo de versão do esquema de salvamento para facilitar futuras migrações.
+- Texto do objetivo compartilhado esclarecido como simulação offline, sem alegar conexão com jogadores reais.
+
+Estado:
+- Código-fonte preparado para revisão.
+- Não foi possível executar o editor/validador Godot neste ambiente, pois o download do executável foi bloqueado por indisponibilidade de rede.
+- Não é APK e não deve ser tratado como versão completa ou compilada.
