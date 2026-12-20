@@ -1,5 +1,6 @@
 extends Node
 ## Teste de integração do Jogo do Anjo com os autoloads reais do projeto.
+## A execução ocorre por cena para inicializar os singletons do jogo.
 
 func _ready() -> void:
 	SaveManager.new_game()
