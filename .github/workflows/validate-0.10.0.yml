@@ -34,6 +34,9 @@ jobs:
           test -s development/0.10.0/data/world/home_lagoa_da_porta.json
           test -s development/0.10.0/data/world/faction_roster_draft.json
           test -s development/0.10.0/art/characters/player/player.glb
+          test -s development/0.10.0/art/environment/street/lagus_market.glb
+          test -s development/0.10.0/art/environment/street/workshop_07.glb
+          test -s development/0.10.0/art/environment/street/lagoa_residential.glb
 
       - name: Import project and validate GDScript
         run: |
@@ -43,6 +46,10 @@ jobs:
             echo "GDScript parse errors detected during project import."
             exit 1
           fi
+
+      - name: Validate modular street architecture assets
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_street_assets.gd
 
       - name: Validate original humanoid model and animation clips
         run: |
