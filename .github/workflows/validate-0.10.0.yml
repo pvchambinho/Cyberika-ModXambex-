@@ -10,6 +10,10 @@ on:
       - 'development/0.10.0/**/*.tres'
       - 'development/0.10.0/**/*.glb'
       - 'development/0.10.0/**/*.json'
+      - 'development/0.10.0/art/**/*.py'
+      - '.github/workflows/build-home-assets.yml'
+      - '.github/workflows/build-player-model.yml'
+      - '.github/workflows/build-street-assets.yml'
       - '.github/workflows/validate-0.10.0.yml'
   pull_request:
     branches: [ development/0.10.0-visual-world-apartment ]
@@ -20,6 +24,10 @@ on:
       - 'development/0.10.0/**/*.tres'
       - 'development/0.10.0/**/*.glb'
       - 'development/0.10.0/**/*.json'
+      - 'development/0.10.0/art/**/*.py'
+      - '.github/workflows/build-home-assets.yml'
+      - '.github/workflows/build-player-model.yml'
+      - '.github/workflows/build-street-assets.yml'
       - '.github/workflows/validate-0.10.0.yml'
   workflow_dispatch:
 
