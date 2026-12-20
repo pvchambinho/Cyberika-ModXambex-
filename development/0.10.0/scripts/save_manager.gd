@@ -55,10 +55,12 @@ func _load_from_path(path: String) -> bool:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return false
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var parser := JSON.new()
+	var parse_result := parser.parse(file.get_as_text())
 	file.close()
-	if not parsed is Dictionary:
+	if parse_result != OK or not parser.data is Dictionary:
 		return false
+	var parsed: Variant = parser.data
 	var loaded: Dictionary = parsed
 	if int(loaded.get("save_version", -1)) != SAVE_VERSION:
 		return false
