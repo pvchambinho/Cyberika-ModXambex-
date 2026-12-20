@@ -93,7 +93,7 @@ jobs:
       # The Android preset has gradle_build/use_gradle_build=false, so the standard APK template is sufficient.
       - name: Export Android debug APK
         timeout-minutes: 15
-        run: godot --verbose --headless --path project --export-debug "Android" project/build/Cyberika-TobiasCity-0.9.3-debug.apk
+        run: godot --verbose --headless --path project --export-debug "Android" build/Cyberika-TobiasCity-0.9.3-debug.apk
 
       - name: Verify APK
         run: |
