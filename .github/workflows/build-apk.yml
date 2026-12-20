@@ -1,16 +1,17 @@
-name: Build Tobias City Android APK
+name: Build Tobias City 0.9.3 Android APK
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [ development/0.9.3-save-progression ]
     paths:
-      - 'Tobias_City_0.8.0_GitHub_Root.zip'
+      - 'development/0.9.3/**'
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     container:
       image: barichello/godot-ci:4.3
     steps:
@@ -18,55 +19,48 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install download tools
+        timeout-minutes: 5
         run: |
           apt-get update
           apt-get install -y curl ca-certificates unzip
 
-      - name: Extract Godot project
+      - name: Prepare Godot project
         run: |
           mkdir -p project
-          unzip -o Tobias_City_0.8.0_GitHub_Root.zip -d project
+          cp -a development/0.9.3/. project/
           test -f project/project.godot
           test -f project/scripts/main.gd
           test -f project/scenes/main.tscn
-
-      - name: Patch GDScript typing and Android debug settings
-        run: |
-          sed -i 's/var candidate := e.pos + direction \* float(e.speed) \* delta/var candidate: Vector2 = e.pos + direction * float(e.speed) * delta/' project/scripts/main.gd
-          sed -i 's/^keystore\/debug_user=.*/keystore\/debug_user=""/' project/export_presets.cfg
-          sed -i 's/^keystore\/debug_password=.*/keystore\/debug_password=""/' project/export_presets.cfg
-          grep -n 'var candidate: Vector2' project/scripts/main.gd
           mkdir -p project/build
 
-      - name: Install Godot export templates
+      - name: Prepare official Godot 4.3 Android export templates
+        timeout-minutes: 10
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          curl -fL --retry 3 -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          curl -fL --retry 3 --connect-timeout 20 --max-time 240 -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
           mkdir -p /tmp/godot-templates
           unzip -oq /tmp/godot-templates.tpz -d /tmp/godot-templates
           TEMPLATE_DIR=$(find /tmp/godot-templates -type f -name 'android_debug.apk' -printf '%h' | head -n 1)
-          if [ -z "$TEMPLATE_DIR" ]; then
-            echo "Android export templates not found in downloaded package."
-            find /tmp/godot-templates -maxdepth 3 -type f | head -n 30
-            exit 1
-          fi
+          test -n "$TEMPLATE_DIR"
           cp -a "$TEMPLATE_DIR"/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
 
-      - name: Install Android build template
-        run: godot --headless --editor --path project --install-android-build-template
-
-      - name: Validate project
+      - name: Validate Godot project
+        timeout-minutes: 8
         run: godot --headless --editor --path project --quit
 
       - name: Export Android debug APK
-        run: godot --headless --path project --export-debug "Android" project/build/TobiasCity-0.8.0-debug.apk
+        timeout-minutes: 15
+        run: godot --headless --path project --export-debug "Android" project/build/Cyberika-TobiasCity-0.9.3-debug.apk
 
       - name: Verify APK
-        run: test -s project/build/TobiasCity-0.8.0-debug.apk
+        run: |
+          test -s project/build/Cyberika-TobiasCity-0.9.3-debug.apk
+          file project/build/Cyberika-TobiasCity-0.9.3-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: TobiasCity-0.8.0-Android-debug
-          path: project/build/TobiasCity-0.8.0-debug.apk
+          name: Cyberika-TobiasCity-0.9.3-Android-debug
+          path: project/build/Cyberika-TobiasCity-0.9.3-debug.apk
           if-no-files-found: error
