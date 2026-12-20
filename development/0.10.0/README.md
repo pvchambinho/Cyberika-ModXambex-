@@ -13,6 +13,7 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 - Serviços transacionais de mercado, fabricação e clínica, com validação de saldo/materiais e rollback em falha de gravação.
 - HUD com painéis acessíveis para Mercado, Oficina, Clínica e contratos.
 - Contatos graybox interativos de Maya (mercado), Dr. Ícaro (clínica) e Razor (quadro de contratos), recuperando os três contatos centrais da 0.9.3.
+- Painel do Jogo do Anjo com pontuação, ranking local simulado, metas semanais, histórico e loja exclusiva; a boate de Downtown ainda precisa ser construída.
 - CI para validação Godot e exportação Android de prévia visual.
 
 ## Limites conhecidos
