@@ -99,7 +99,8 @@ jobs:
         run: |
           apt-get update
           apt-get install -y xvfb libgl1-mesa-dri
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 35s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --quit-after 8 > /tmp/godot-render.log 2>&1 || { cat /tmp/godot-render.log; exit 1; }
+          mkdir -p /tmp/godot-home /tmp/godot-config
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 35s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy --quit-after 8 > /tmp/godot-render.log 2>&1 || { cat /tmp/godot-render.log; exit 1; }
           cat /tmp/godot-render.log
           if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-render.log; then
             echo "Rendered scene reported engine or script errors."
