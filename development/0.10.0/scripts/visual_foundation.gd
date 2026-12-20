@@ -1,6 +1,6 @@
 extends Node3D
 ## 0.10.0 — prova técnica inicial da câmera isométrica e kit urbano 3D.
-## Esta fatia inclui protagonista e raider humanoides; fachadas ainda são graybox de circulação.
+## Fatia 3D com protagonistas humanoides, fachadas GLB detalhadas e vias em graybox otimizado.
 
 const CAMERA_OFFSET := Vector3(11.0, 13.0, 11.0)
 var player: Node3D
