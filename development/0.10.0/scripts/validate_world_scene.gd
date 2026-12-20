@@ -16,6 +16,10 @@ func _run() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().physics_frame
+	var street_meshes := world.find_children("*", "MeshInstance3D", true, false)
+	if street_meshes.size() < 200:
+		_fail("Rua ainda não instanciou a arquitetura modular detalhada.")
+		return
 	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
