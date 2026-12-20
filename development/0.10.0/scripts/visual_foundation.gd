@@ -189,7 +189,7 @@ func _build_continuous_world() -> void:
 		add_child(region)
 		_box(region, Vector3(34.0, 0.06, 34.0), Vector3.ZERO, zone["material"])
 		_add_region_label(region, str(zone["name"]), str(zone["faction"]) + "\\n" + str(zone["gangs"]), zone["color"])
-		_build_zone_gate(region, str(zone["faction"]), str(zone["color"]))
+		_build_zone_gate(region, str(zone["faction"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
 		if ground is MeshInstance3D and ground.mesh is BoxMesh and (ground as MeshInstance3D).mesh.size == Vector3(150.0, 0.22, 150.0):
