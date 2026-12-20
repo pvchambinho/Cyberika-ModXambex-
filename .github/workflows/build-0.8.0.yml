@@ -65,14 +65,14 @@ jobs:
           import re
           cfg = Path("project/project.godot")
           data = cfg.read_text(encoding="utf-8")
-          data = re.sub(r"^rendering/textures/vram_compression/import_etc2_astc=.*\\n", "", data, flags=re.M)
+          data = re.sub(r"^rendering/textures/vram_compression/import_etc2_astc=.*$", "", data, flags=re.M)
           key = "textures/vram_compression/import_etc2_astc="
           if re.search(r"^" + re.escape(key) + r".*$", data, flags=re.M):
               data = re.sub(r"^" + re.escape(key) + r".*$", key + "true", data, flags=re.M)
           elif "[rendering]" in data:
-              data = data.replace("[rendering]", "[rendering]\\n" + key + "true", 1)
+              data = data.replace("[rendering]", "[rendering]\n" + key + "true", 1)
           else:
-              data += "\\n[rendering]\\n" + key + "true\\n"
+              data += "\n[rendering]\n" + key + "true\n"
           cfg.write_text(data, encoding="utf-8")
           PY
           sed -i 's/var candidate := e.pos/var candidate: Vector2 = e.pos/' project/scripts/main.gd
