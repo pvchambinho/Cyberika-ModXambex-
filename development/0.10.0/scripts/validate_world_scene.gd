@@ -16,9 +16,9 @@ func _run() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().physics_frame
-	var street_meshes := world.find_children("*", "MeshInstance3D", true, false)
-	if street_meshes.size() < 200:
-		_fail("Rua ainda não instanciou a arquitetura modular detalhada.")
+	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
+	if street_buildings.size() != 5:
+		_fail("A rua precisa instanciar os cinco módulos arquitetônicos.")
 		return
 	var building_colliders := world.find_children("*_Collision", "StaticBody3D", true, false)
 	if building_colliders.size() != 5:
