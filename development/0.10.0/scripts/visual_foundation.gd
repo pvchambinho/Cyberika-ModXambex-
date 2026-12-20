@@ -101,8 +101,24 @@ func _build_street() -> void:
 	ground_collision.shape = ground_shape
 	ground_body.add_child(ground_collision)
 	add_child(ground_body)
-	_box(self, Vector3(34.0, 0.32, 4.0), Vector3(0, -0.08, -11.0), concrete)
-	_box(self, Vector3(34.0, 0.32, 4.0), Vector3(0, -0.08, 11.0), concrete)
+	# Passeios precisam de colisão própria: a superfície visual fica acima do asfalto.
+	for sidewalk_z in [-11.0, 11.0]:
+		_box(self, Vector3(34.0, 0.32, 4.0), Vector3(0, -0.08, sidewalk_z), concrete)
+		var sidewalk_body := StaticBody3D.new()
+		sidewalk_body.name = "Sidewalk_%s_Collision" % str(sidewalk_z).replace("-", "N")
+		sidewalk_body.position = Vector3(0.0, -0.08, sidewalk_z)
+		sidewalk_body.add_to_group("street_walkway_colliders")
+		var sidewalk_shape := BoxShape3D.new()
+		sidewalk_shape.size = Vector3(34.0, 0.32, 4.0)
+		var sidewalk_collision := CollisionShape3D.new()
+		sidewalk_collision.shape = sidewalk_shape
+		sidewalk_body.add_child(sidewalk_collision)
+		add_child(sidewalk_body)
+	# Limites invisíveis mantêm o personagem dentro da fatia jogável até a expansão das ruas.
+	_add_world_boundary("WestBoundary", Vector3(-17.1, 1.25, 0.0), Vector3(0.4, 2.5, 26.4))
+	_add_world_boundary("EastBoundary", Vector3(17.1, 1.25, 0.0), Vector3(0.4, 2.5, 26.4))
+	_add_world_boundary("NorthBoundary", Vector3(0.0, 1.25, -13.1), Vector3(34.4, 2.5, 0.4))
+	_add_world_boundary("SouthBoundary", Vector3(0.0, 1.25, 13.1), Vector3(34.4, 2.5, 0.4))
 	_box(self, Vector3(34.0, 0.12, 0.16), Vector3(0, 0.01, -8.85), dark_concrete)
 	_box(self, Vector3(34.0, 0.12, 0.16), Vector3(0, 0.01, 8.85), dark_concrete)
 	for x in range(-15, 17, 5):
@@ -117,6 +133,18 @@ func _build_street() -> void:
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 	_build_street_props()
+
+func _add_world_boundary(boundary_name: String, origin: Vector3, dimensions: Vector3) -> void:
+	var boundary := StaticBody3D.new()
+	boundary.name = boundary_name
+	boundary.position = origin
+	boundary.add_to_group("world_bounds")
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	boundary.add_child(collision)
+	add_child(boundary)
 
 func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vector3, facing_y: float, collision_size: Vector3) -> void:
 	var packed: PackedScene = load(asset_path)
