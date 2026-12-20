@@ -11,6 +11,7 @@ func _ready() -> void:
 	_build_street()
 	_build_player()
 	_spawn_raider()
+	_build_contacts()
 	_build_home_entry_portal()
 	_build_camera()
 	_build_hud()
@@ -401,3 +402,20 @@ func _spawn_raider() -> void:
 	raider.name = "Raider_Street_01"
 	raider.position = Vector3(5.0, 0.0, -3.0)
 	add_child(raider)
+
+
+func _build_contacts() -> void:
+	_spawn_contact("maya", "MAYA // MERCADO", "Tenho suprimentos e equipamentos. Nada é de graça nesta cidade.", Vector3(3.0, 0.0, -8.0), Color(0.82, 0.56, 0.24))
+	_spawn_contact("dr_icaro", "DR. ÍCARO // CLÍNICA", "A cidade machuca. Eu conserto pessoas, mas não faço milagres.", Vector3(-13.0, 0.0, 0.0), Color(0.25, 0.72, 0.58))
+	_spawn_contact("razor", "RAZOR // CLUBE VÉRTICE", "Quer trabalho? Limpe as ruas e prove seu valor.", Vector3(10.0, 0.0, 8.0), Color(0.64, 0.36, 0.82))
+
+func _spawn_contact(contact_id: String, display_name: String, dialogue: String, origin: Vector3, outfit: Color) -> void:
+	var contact := Area3D.new()
+	contact.name = "Contact_" + contact_id
+	contact.set_script(load("res://scripts/street_contact.gd"))
+	contact.contact_id = contact_id
+	contact.display_name = display_name
+	contact.dialogue_line = dialogue
+	contact.outfit_color = outfit
+	contact.position = origin
+	add_child(contact)
