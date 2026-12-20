@@ -2,12 +2,9 @@ extends Node3D
 ## 0.10.0 — prova técnica inicial da câmera isométrica e kit urbano 3D.
 ## Este cenário é um laboratório de escala/iluminação, não a arte final.
 
-const WALK_SPEED := 4.2
 const CAMERA_OFFSET := Vector3(11.0, 13.0, 11.0)
 var player: Node3D
 var camera: Camera3D
-var elapsed := 0.0
-var player_material: StandardMaterial3D
 
 func _ready() -> void:
 	_build_environment()
@@ -19,7 +16,6 @@ func _ready() -> void:
 	add_child(touch_controls)
 
 func _process(delta: float) -> void:
-	elapsed += delta
 	if is_instance_valid(camera) and is_instance_valid(player):
 		var target := player.global_position + CAMERA_OFFSET
 		camera.global_position = camera.global_position.lerp(target, minf(delta * 4.0, 1.0))
@@ -61,7 +57,7 @@ func _mat(color: Color, metallic: float = 0.0, roughness: float = 0.8, emission:
 		material.emission_energy_multiplier = 1.4
 	return material
 
-func _box(parent: Node3D, size: Vector3, position: Vector3, material: Material, bevel: float = 0.0) -> MeshInstance3D:
+func _box(parent: Node3D, size: Vector3, position: Vector3, material: Material) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
 	var mesh := BoxMesh.new()
 	mesh.size = size
@@ -171,15 +167,6 @@ func _build_camera() -> void:
 	add_child(camera)
 	camera.look_at(Vector3(0, 0.8, 0), Vector3.UP)
 	camera.current = true
-
-func _move_player(delta: float) -> void:
-	var input_vector := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if input_vector.length() > 0.05:
-		player.position.x += input_vector.x * WALK_SPEED * delta
-		player.position.z += input_vector.y * WALK_SPEED * delta
-		player.position.x = clampf(player.position.x, -15.0, 15.0)
-		player.position.z = clampf(player.position.z, -5.5, 5.5)
-		player.rotation.y = atan2(input_vector.x, input_vector.y)
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
