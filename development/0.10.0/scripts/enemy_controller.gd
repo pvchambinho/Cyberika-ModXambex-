@@ -1,0 +1,97 @@
+extends CharacterBody3D
+## Inimigo raider: perseguição, ataque, vida e recompensas persistentes.
+
+@export var max_health: int = 90
+@export var move_speed: float = 2.25
+@export var detection_range: float = 10.0
+@export var attack_range: float = 1.45
+@export var attack_damage: int = 8
+@export var attack_interval: float = 1.45
+@export var xp_reward: int = 35
+@export var credit_reward: int = 45
+
+var health: int
+var attack_timer := 0.0
+var target: CharacterBody3D
+var animator: AnimationPlayer
+var current_animation := ""
+
+@onready var visual_root: Node3D = $VisualRoot
+
+func _ready() -> void:
+	health = max_health
+	add_to_group("enemies")
+	var candidates := get_tree().get_nodes_in_group("player")
+	if not candidates.is_empty():
+		target = candidates[0] as CharacterBody3D
+	var players := find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		animator = players[0] as AnimationPlayer
+		if animator.has_animation("idle"):
+			animator.play("idle")
+
+func _physics_process(delta: float) -> void:
+	attack_timer = maxf(0.0, attack_timer - delta)
+	if not is_instance_valid(target):
+		var candidates := get_tree().get_nodes_in_group("player")
+		if not candidates.is_empty():
+			target = candidates[0] as CharacterBody3D
+	if not is_instance_valid(target):
+		velocity = Vector3.ZERO
+		move_and_slide()
+		return
+	var offset := target.global_position - global_position
+	var distance := Vector2(offset.x, offset.z).length()
+	if distance > detection_range:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 3.0)
+		_play("idle")
+	elif distance > attack_range:
+		var direction := Vector3(offset.x, 0.0, offset.z).normalized()
+		velocity.x = direction.x * move_speed
+		velocity.z = direction.z * move_speed
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(direction.x, direction.z), minf(delta * 8.0, 1.0))
+		_play("walk")
+	else:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(offset.x, offset.z), minf(delta * 8.0, 1.0))
+		if attack_timer <= 0.0:
+			attack_timer = attack_interval
+			_play("attack")
+			target.apply_damage(attack_damage)
+	move_and_slide()
+
+func _play(clip: String) -> void:
+	if not is_instance_valid(animator) or current_animation == clip or not animator.has_animation(clip):
+		return
+	current_animation = clip
+	animator.play(clip, 0.12)
+
+func take_damage(amount: int) -> void:
+	if amount <= 0 or health <= 0:
+		return
+	health = maxi(0, health - amount)
+	if health <= 0:
+		_defeat()
+
+func _defeat() -> void:
+	var player: Dictionary = SaveManager.state.get("player", {})
+	player["experience"] = int(player.get("experience", 0)) + xp_reward
+	player["credits"] = int(player.get("credits", 0)) + credit_reward
+	player["kills"] = int(player.get("kills", 0)) + 1
+	var level := int(player.get("level", 1))
+	var xp := int(player.get("experience", 0))
+	while xp >= level * 100 and level < 999:
+		xp -= level * 100
+		level += 1
+		player["max_hp"] = int(player.get("max_hp", 100)) + 10
+		player["hp"] = int(player.get("max_hp", 100))
+	player["experience"] = xp
+	player["level"] = level
+	SaveManager.state["player"] = player
+	AngelGameManager.add_points(25, "enemy elimination")
+	if randf() < 0.55:
+		SaveManager.add_inventory_item("scrap", 1)
+	SaveManager.save_game()
+	queue_free()
