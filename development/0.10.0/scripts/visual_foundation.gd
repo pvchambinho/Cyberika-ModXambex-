@@ -15,6 +15,8 @@ func _ready() -> void:
 	_build_player()
 	_build_camera()
 	_build_hud()
+	var touch_controls := load("res://scripts/mobile_controls.gd").new()
+	add_child(touch_controls)
 
 func _process(delta: float) -> void:
 	elapsed += delta
