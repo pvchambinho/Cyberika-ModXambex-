@@ -191,6 +191,7 @@ func _build_continuous_world() -> void:
 		_box(region, Vector3(34.0, 0.06, 34.0), Vector3.ZERO, zone["material"])
 		_add_region_label(region, str(zone["name"]), str(zone["faction"]) + "\n" + str(zone["gangs"]), zone["color"])
 		_build_zone_gate(region, str(zone["faction"]), zone["color"])
+		_build_zone_landmark(region, str(zone["id"]), str(zone["name"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
 		if ground is MeshInstance3D:
@@ -272,6 +273,42 @@ func _spawn_zone_gangs() -> void:
 		patrol.set_meta("zone_id", zone_id)
 		patrol.set_meta("faction_id", faction_id)
 		add_child(patrol)
+
+
+func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, tint: Color) -> void:
+	# Dois marcos comerciais/industriais por zona dão escala e identidade visual
+	# sem fingir que estes quarteirões já correspondem aos bairros reais.
+	var landmark := Node3D.new()
+	landmark.name = "Landmark_" + zone_id
+	landmark.add_to_group("zone_landmarks")
+	landmark.set_meta("zone_id", zone_id)
+	parent.add_child(landmark)
+	var wall := _mat(Color(0.075, 0.09, 0.13), 0.28, 0.78)
+	var trim := _mat(tint * 0.72, 0.35, 0.38, tint * 0.22)
+	for index in range(2):
+		var building := Node3D.new()
+		building.name = "ZoneBuilding_%s_%d" % [zone_id, index + 1]
+		building.add_to_group("zone_landmark_buildings")
+		building.position = Vector3(-10.0 if index == 0 else 10.0, 0.0, 1.0)
+		landmark.add_child(building)
+		var width := 6.4 if index == 0 else 5.2
+		var height := 5.5 if index == 0 else 7.0
+		_box(building, Vector3(width, height, 4.2), Vector3(0.0, height * 0.5, 0.0), wall)
+		_box(building, Vector3(width + 0.18, 0.22, 4.38), Vector3(0.0, height + 0.11, 0.0), trim)
+		_box(building, Vector3(width * 0.62, 1.25, 0.12), Vector3(0.0, 2.0, 2.16), trim)
+		_box(building, Vector3(0.12, height * 0.68, 0.14), Vector3(-width * 0.34, height * 0.55, 2.2), trim)
+		_box(building, Vector3(0.12, height * 0.68, 0.14), Vector3(width * 0.34, height * 0.55, 2.2), trim)
+		if index == 0:
+			var sign := Label3D.new()
+			sign.text = zone_name
+			sign.font_size = 18
+			sign.pixel_size = 0.008
+			sign.position = Vector3(0.0, height + 0.45, 0.0)
+			sign.modulate = tint
+			sign.outline_size = 6
+			sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			building.add_child(sign)
+
 
 func _add_region_label(parent: Node3D, heading: String, detail: String, tint: Color) -> void:
 	var label := Label3D.new()
