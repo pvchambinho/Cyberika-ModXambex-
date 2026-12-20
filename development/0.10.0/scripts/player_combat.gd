@@ -19,7 +19,7 @@ func _attack() -> void:
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	var damage := int(player_data.get("weapon_damage", 28))
 	var yaw := actor.get_node("VisualRoot").rotation.y
-	var facing := Vector3(sin(yaw), 0.0, cos(yaw))
+	var facing := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var best_target: Node3D
 	var best_distance := attack_range
 	for candidate in get_tree().get_nodes_in_group("enemies"):
@@ -31,5 +31,5 @@ func _attack() -> void:
 			best_distance = distance
 			best_target = candidate
 	if is_instance_valid(best_target):
-		best_target.take_damage(damage)
+		best_target.call("take_damage", damage)
 
