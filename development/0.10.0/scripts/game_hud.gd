@@ -9,17 +9,30 @@ var inventory_panel: PanelContainer
 var inventory_list: VBoxContainer
 var catalog: Dictionary = {}
 var refresh_elapsed := 0.0
+var mission_refresh_elapsed := 0.0
+var mission_title_label: Label
+var mission_detail_label: Label
+var mission_claim_button: Button
+var mission_accept_button: Button
+var mission_action_id := ""
+var mission_action_status := ""
 
 func _ready() -> void:
 	_load_catalog()
 	_build_hud()
+	_build_mission_tracker()
 	_refresh_stats()
+	_refresh_mission_tracker()
 
 func _process(delta: float) -> void:
 	refresh_elapsed += delta
 	if refresh_elapsed >= 0.2:
 		refresh_elapsed = 0.0
 		_refresh_stats()
+	mission_refresh_elapsed += delta
+	if mission_refresh_elapsed >= 0.5:
+		mission_refresh_elapsed = 0.0
+		_refresh_mission_tracker()
 
 func _load_catalog() -> void:
 	var file := FileAccess.open("res://data/items/item_catalog.json", FileAccess.READ)
@@ -97,6 +110,87 @@ func _build_hud() -> void:
 	close.pressed.connect(_toggle_inventory)
 	inv_stack.add_child(close)
 	inventory_panel.visible = false
+
+func _build_mission_tracker() -> void:
+	var panel := PanelContainer.new()
+	panel.name = "MissionTracker"
+	panel.position = Vector2(370, 82)
+	panel.custom_minimum_size = Vector2(330, 154)
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	add_child(panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 9)
+	margin.add_theme_constant_override("margin_bottom", 9)
+	panel.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 5)
+	margin.add_child(stack)
+	mission_title_label = Label.new()
+	mission_title_label.text = "CONTRATOS // CAMPANHA"
+	mission_title_label.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
+	mission_title_label.add_theme_font_size_override("font_size", 15)
+	stack.add_child(mission_title_label)
+	mission_detail_label = Label.new()
+	mission_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mission_detail_label.custom_minimum_size = Vector2(0, 62)
+	mission_detail_label.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98))
+	stack.add_child(mission_detail_label)
+	mission_accept_button = Button.new()
+	mission_accept_button.text = "ACEITAR CONTRATO"
+	mission_accept_button.custom_minimum_size = Vector2(0, 32)
+	mission_accept_button.pressed.connect(_accept_tracked_mission)
+	stack.add_child(mission_accept_button)
+	mission_claim_button = Button.new()
+	mission_claim_button.text = "RESGATAR RECOMPENSA"
+	mission_claim_button.custom_minimum_size = Vector2(0, 32)
+	mission_claim_button.pressed.connect(_claim_tracked_mission)
+	stack.add_child(mission_claim_button)
+
+func _refresh_mission_tracker() -> void:
+	if not is_instance_valid(mission_title_label) or not is_instance_valid(MissionManager):
+		return
+	var missions: Array[Dictionary] = MissionManager.get_mission_snapshot()
+	var selected: Dictionary = {}
+	for mission in missions:
+		if str(mission.get("status", "")) in ["active", "ready"]:
+			selected = mission
+			break
+	if selected.is_empty():
+		for mission in missions:
+			if str(mission.get("status", "")) == "available":
+				selected = mission
+				break
+	if selected.is_empty():
+		mission_action_id = ""
+		mission_action_status = ""
+		mission_title_label.text = "CONTRATOS // CAMPANHA"
+		mission_detail_label.text = "Nenhum contrato disponível no momento."
+		mission_accept_button.visible = false
+		mission_claim_button.visible = false
+		return
+	mission_action_id = str(selected.get("id", ""))
+	mission_action_status = str(selected.get("status", ""))
+	mission_title_label.text = str(selected.get("title", "Contrato"))
+	var details := str(selected.get("description", ""))
+	for objective in selected.get("objectives", []):
+		details += "\n" + str(objective)
+	if mission_action_status == "ready":
+		details += "\nOBJETIVO CONCLUÍDO — recompensa disponível."
+	mission_detail_label.text = details
+	mission_accept_button.visible = mission_action_status == "available"
+	mission_claim_button.visible = mission_action_status == "ready"
+	mission_claim_button.disabled = mission_action_status != "ready"
+
+func _accept_tracked_mission() -> void:
+	if mission_action_status == "available" and MissionManager.accept_mission(mission_action_id):
+		_refresh_mission_tracker()
+
+func _claim_tracked_mission() -> void:
+	if mission_action_status == "ready" and MissionManager.claim_reward(mission_action_id):
+		_refresh_stats()
+		_refresh_mission_tracker()
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
