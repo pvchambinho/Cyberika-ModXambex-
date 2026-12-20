@@ -12,6 +12,7 @@ func _ready() -> void:
 	_build_room_labels()
 	_spawn_player()
 	_build_exit()
+	_build_storage_point()
 	_build_camera_and_hud()
 	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
 	add_child(touch_controls)
@@ -130,3 +131,17 @@ func _build_camera_and_hud() -> void:
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_color_override("font_color", Color(0.65, 0.91, 1.0))
 	layer.add_child(hint)
+
+
+func _build_storage_point() -> void:
+	_block(self, Vector3(1.4, 1.2, 0.65), Vector3(0, 0.6, 5.6), Color(0.12, 0.18, 0.22))
+	var storage := Area3D.new()
+	storage.name = "HomeStorage"
+	storage.set_script(load("res://scripts/home_storage_interaction.gd"))
+	storage.position = Vector3(0, 0, 5.0)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 1.35
+	collision.shape = shape
+	storage.add_child(collision)
+	add_child(storage)
