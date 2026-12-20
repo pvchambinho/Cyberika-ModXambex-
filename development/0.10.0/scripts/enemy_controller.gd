@@ -9,6 +9,11 @@ extends CharacterBody3D
 @export var attack_interval: float = 1.45
 @export var xp_reward: int = 35
 @export var credit_reward: int = 45
+@export var gang_id: String = ""
+@export var gang_name: String = ""
+@export var faction_name: String = ""
+@export var gang_color: Color = Color(1.0, 0.35, 0.28)
+@export var combat_archetype: String = "raider"
 
 var health: int
 var attack_timer := 0.0
@@ -26,7 +31,7 @@ func _ready() -> void:
 	health_label.position = Vector3(0, 2.25, 0)
 	health_label.font_size = 24
 	health_label.pixel_size = 0.006
-	health_label.modulate = Color(1.0, 0.35, 0.28)
+	health_label.modulate = gang_color
 	add_child(health_label)
 	_update_health_label()
 	var candidates := get_tree().get_nodes_in_group("player")
@@ -100,7 +105,8 @@ func take_damage(amount: int) -> void:
 
 func _update_health_label() -> void:
 	if is_instance_valid(health_label):
-		health_label.text = "%d / %d" % [health, max_health]
+		var display_name := gang_name if not gang_name.is_empty() else "RAIDER"
+		health_label.text = "%s  %d / %d" % [display_name, health, max_health]
 
 func _defeat() -> void:
 	var player: Dictionary = SaveManager.state.get("player", {})
