@@ -155,7 +155,7 @@ func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
 	player["credits"] = maxi(0, int(legacy.get("credits", player["credits"])))
 	player["hypercoins"] = maxi(0, int(legacy.get("hypercoins", player["hypercoins"])))
 	player["angel_tokens"] = maxi(0, int(legacy.get("archangel_tokens", player["angel_tokens"])))
-	player["inventory"] = legacy.get("inventory", player["inventory"]).duplicate(true) if legacy.get("inventory", player["inventory"]) is Array else player["inventory"]
+	player["inventory"] = _migrate_legacy_inventory(legacy.get("inventory", player["inventory"]))
 	player["equipped_weapon"] = str(legacy.get("equipped_weapon", player["equipped_weapon"]))
 	player["weapon_damage"] = 42 if player["equipped_weapon"] == "pistol_mk2" else int(player.get("weapon_damage", 28))
 	player["armor_level"] = maxi(0, int(legacy.get("armor_level", player["armor_level"])))
@@ -197,6 +197,25 @@ func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
 	# Keep the complete source payload for audit/recovery, including future fields.
 	migrated["legacy_0_9_3"] = legacy.duplicate(true)
 	return migrated
+
+
+func _migrate_legacy_inventory(raw_inventory: Variant) -> Array:
+	var migrated_inventory: Array = []
+	if not raw_inventory is Array:
+		return migrated_inventory
+	for raw_item in raw_inventory:
+		if not raw_item is Dictionary:
+			continue
+		var item: Dictionary = raw_item.duplicate(true)
+		var item_id := str(item.get("id", "")).strip_edges()
+		var quantity := maxi(0, int(item.get("qty", item.get("quantity", 0))))
+		if item_id.is_empty() or quantity <= 0:
+			continue
+		item.erase("qty")
+		item["id"] = item_id
+		item["quantity"] = quantity
+		migrated_inventory.append(item)
+	return migrated_inventory
 
 func save_game() -> bool:
 	if save_write_blocked:
