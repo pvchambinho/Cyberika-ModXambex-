@@ -34,6 +34,23 @@ func _store_world(world: Dictionary, save_now: bool = true) -> void:
 		SaveManager.save_game()
 
 func initialize_campaign() -> void:
+	# A 0.9.3 já concedia a recompensa do contrato principal ao concluir três abates.
+	# Marcar esse marco como concluído evita que a migração faça o jogador repetir e duplicar a recompensa.
+	var world := _world()
+	if bool(world.get("mission_complete", false)):
+		var completed: Array = world.get("completed_missions", [])
+		if not completed.has("first_contact"):
+			completed.append("first_contact")
+		world["completed_missions"] = completed
+		var states: Dictionary = world.get("missions", {})
+		states["first_contact"] = {
+			"accepted": true,
+			"objectives": {"raiders": 3},
+			"ready_to_claim": false,
+			"claimed": true
+		}
+		world["missions"] = states
+		_store_world(world, false)
 	_start_unlocked_auto_missions()
 
 func _start_unlocked_auto_missions() -> void:
@@ -139,6 +156,8 @@ func claim_reward(mission_id: String) -> bool:
 	if not completed.has(mission_id):
 		completed.append(mission_id)
 	world["completed_missions"] = completed
+	if mission_id == "first_contact":
+		world["mission_complete"] = true
 	_store_world(world)
 	_start_unlocked_auto_missions()
 	return true
