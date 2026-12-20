@@ -5,7 +5,7 @@ extends Node
 const SAVE_PATH := "user://tobias_city_save.json"
 const TEMP_PATH := "user://tobias_city_save.tmp"
 const BACKUP_PATH := "user://tobias_city_save.bak"
-const SAVE_VERSION := 1
+const SAVE_VERSION := 2
 
 var state: Dictionary = {}
 
@@ -13,29 +13,68 @@ func _ready() -> void:
 	load_game()
 
 func new_game() -> void:
-	state = {
+	state = _default_state()
+
+func _default_state() -> Dictionary:
+	return {
 		"save_version": SAVE_VERSION,
 		"player": {
 			"scene_id": "lagoa_da_porta_outside",
-			"position": [0.0, 0.0, 0.0],
+			"position": [0.0, 0.0, 3.0],
 			"rotation_y": 0.0,
-			"credits": 0,
+			"hp": 100,
+			"max_hp": 100,
+			"credits": 250,
 			"hypercoins": 0,
 			"angel_tokens": 0,
+			"inventory": [
+				{"id": "medkit", "quantity": 2},
+				{"id": "scrap", "quantity": 3}
+			],
+			"equipped_weapon": "pistol_mk1",
+			"weapon_damage": 28,
+			"armor_level": 0,
 			"level": 1,
-			"experience": 0
+			"experience": 0,
+			"kills": 0
 		},
 		"home": {
 			"unlocked": true,
 			"storage": [],
+			"storage_capacity": 40,
 			"customization": {}
 		},
 		"world": {
+			"district_id": "centro",
 			"completed_missions": [],
-			"discovered_locations": ["lagoa_da_porta"]
+			"discovered_locations": ["lagoa_da_porta"],
+			"district_kills": {"centro": 0, "industrial": 0, "porto": 0},
+			"district_contract_claimed": {"centro": false, "industrial": false, "porto": false},
+			"interior_rewards": {},
+			"mission_complete": false,
+			"razor_reward_claimed": false
 		},
+		"angel_game": {
+			"points": 0,
+			"shared_points": 0,
+			"personal_claimed": false,
+			"shared_claimed": false,
+			"rank_reward_claimed": false,
+			"week_id": "",
+			"week_history": [],
+			"searched_spots": []
+		},
+		"modxambex": {"assist_enabled": true},
 		"updated_at_unix": 0
 	}
+
+func _merge_defaults(target: Dictionary, defaults: Dictionary) -> void:
+	for key in defaults:
+		if not target.has(key):
+			var value = defaults[key]
+			target[key] = value.duplicate(true) if value is Dictionary or value is Array else value
+		elif target[key] is Dictionary and defaults[key] is Dictionary:
+			_merge_defaults(target[key], defaults[key])
 
 func load_game() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -60,12 +99,14 @@ func _load_from_path(path: String) -> bool:
 	file.close()
 	if parse_result != OK or not parser.data is Dictionary:
 		return false
-	var parsed: Variant = parser.data
-	var loaded: Dictionary = parsed
-	if int(loaded.get("save_version", -1)) != SAVE_VERSION:
+	var loaded: Dictionary = parser.data
+	var version := int(loaded.get("save_version", -1))
+	if version < 1 or version > SAVE_VERSION:
 		return false
 	if not loaded.has("player") or not loaded["player"] is Dictionary:
 		return false
+	_merge_defaults(loaded, _default_state())
+	loaded["save_version"] = SAVE_VERSION
 	state = loaded
 	return true
 
@@ -173,3 +214,62 @@ func take_home_item(item_id: String, quantity: int = 1) -> bool:
 func get_home_storage() -> Array:
 	var home: Dictionary = state.get("home", {})
 	return home.get("storage", []).duplicate(true)
+
+
+func add_inventory_item(item_id: String, quantity: int = 1) -> bool:
+	if item_id.strip_edges().is_empty() or quantity <= 0:
+		return false
+	if state.is_empty():
+		new_game()
+	var player: Dictionary = state.get("player", {})
+	var inventory: Array = player.get("inventory", [])
+	for item in inventory:
+		if item is Dictionary and item.get("id", "") == item_id:
+			item["quantity"] = int(item.get("quantity", 0)) + quantity
+			player["inventory"] = inventory
+			state["player"] = player
+			return true
+	inventory.append({"id": item_id, "quantity": quantity})
+	player["inventory"] = inventory
+	state["player"] = player
+	return true
+
+func remove_inventory_item(item_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0 or not state.has("player"):
+		return false
+	var player: Dictionary = state["player"]
+	var inventory: Array = player.get("inventory", [])
+	for index in range(inventory.size()):
+		var item = inventory[index]
+		if item is Dictionary and item.get("id", "") == item_id:
+			var available := int(item.get("quantity", 0))
+			if available < quantity:
+				return false
+			available -= quantity
+			if available == 0:
+				inventory.remove_at(index)
+			else:
+				item["quantity"] = available
+			player["inventory"] = inventory
+			state["player"] = player
+			return true
+	return false
+
+func get_inventory_quantity(item_id: String) -> int:
+	var player: Dictionary = state.get("player", {})
+	for item in player.get("inventory", []):
+		if item is Dictionary and item.get("id", "") == item_id:
+			return int(item.get("quantity", 0))
+	return 0
+
+func deposit_inventory_item(item_id: String, quantity: int = 1) -> bool:
+	if get_inventory_quantity(item_id) < quantity:
+		return false
+	if not store_home_item(item_id, quantity):
+		return false
+	return remove_inventory_item(item_id, quantity)
+
+func withdraw_home_item(item_id: String, quantity: int = 1) -> bool:
+	if not take_home_item(item_id, quantity):
+		return false
+	return add_inventory_item(item_id, quantity)
