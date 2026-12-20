@@ -43,7 +43,15 @@ jobs:
             echo "Generated player model is unchanged."
           else
             git commit -m "Generate original Tobias City humanoid GLB"
-            git fetch origin development/0.10.0-visual-world-apartment
-            git rebase origin/development/0.10.0-visual-world-apartment
-            git push origin HEAD:development/0.10.0-visual-world-apartment
+            for attempt in 1 2 3 4 5; do
+              git fetch origin development/0.10.0-visual-world-apartment
+              git rebase origin/development/0.10.0-visual-world-apartment
+              if git push origin HEAD:development/0.10.0-visual-world-apartment; then
+                exit 0
+              fi
+              echo "Branch moved during push; retrying rebase ($attempt/5)."
+              sleep 3
+            done
+            echo "Could not publish generated model after five retries."
+            exit 1
           fi
