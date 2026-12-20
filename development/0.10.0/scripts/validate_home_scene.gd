@@ -2,6 +2,11 @@ extends Node
 ## Instancia a residência em headless com os autoloads do projeto e valida sistemas conectados.
 ## Esta integração complementa a validação estática do JSON residencial e do salvamento.
 
+class CombatTarget extends Node3D:
+	var health := 100
+	func take_damage(amount: int) -> void:
+		health -= amount
+
 func _ready() -> void:
 	_run.call_deferred()
 
@@ -80,6 +85,20 @@ func _run() -> void:
 	if int(SaveManager.state["player"].get("weapon_damage", 0)) != 42 or int(SaveManager.state["player"].get("armor_level", 0)) != 5:
 		_fail("equipamento de arma ou armadura não foi aplicado.")
 		return
+	var combat := player.get_node_or_null("PlayerCombat")
+	if combat == null:
+		_fail("Componente de combate do protagonista não foi instanciado.")
+		return
+	var target := CombatTarget.new()
+	target.add_to_group("enemies")
+	target.global_position = player.global_position + Vector3(0, 0, -1.2)
+	add_child(target)
+	combat.call("_attack")
+	if target.health != 72:
+		_fail("ataque do protagonista não aplicou o dano da arma equipada.")
+		return
+	target.remove_from_group("enemies")
+	target.queue_free()
 	var cameras := home.find_children("*", "Camera3D", true, false)
 	if cameras.is_empty():
 		_fail("Câmera isométrica da residência ausente.")
