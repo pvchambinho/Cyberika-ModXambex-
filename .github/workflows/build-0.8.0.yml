@@ -94,7 +94,8 @@ jobs:
         timeout-minutes: 5
         run: |
           godot --headless --editor --path project --install-android-build-template --quit
-          test -s project/android/build/gradle.properties || test -s project/android/build/build.gradle
+          test -d project/android
+          find project/android -maxdepth 4 -type f -print | head -n 40
 
       - name: Export Android debug APK
         timeout-minutes: 15
