@@ -124,6 +124,8 @@ func _defeat() -> void:
 	player["level"] = level
 	SaveManager.state["player"] = player
 	MissionManager.report_event("raider_defeated", 1)
+	if not gang_id.is_empty():
+		MissionManager.report_event("gang_defeated_" + gang_id, 1)
 	AngelGameManager.add_points(25, "enemy elimination")
 	if randf() < 0.55:
 		SaveManager.add_inventory_item("scrap", 1)
