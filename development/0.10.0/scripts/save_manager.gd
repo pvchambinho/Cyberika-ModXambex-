@@ -39,27 +39,30 @@ func new_game() -> void:
 
 func load_game() -> bool:
 	if not FileAccess.file_exists(SAVE_PATH):
+		if FileAccess.file_exists(BACKUP_PATH):
+			return _load_from_path(BACKUP_PATH)
 		new_game()
 		return true
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if _load_from_path(SAVE_PATH):
+		return true
+	push_warning("SaveManager: tentando recuperar o backup.")
+	if FileAccess.file_exists(BACKUP_PATH) and _load_from_path(BACKUP_PATH):
+		return true
+	new_game()
+	return false
+
+func _load_from_path(path: String) -> bool:
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		push_error("SaveManager: não foi possível abrir o salvamento.")
-		new_game()
 		return false
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	file.close()
 	if not parsed is Dictionary:
-		push_error("SaveManager: arquivo de salvamento inválido.")
-		new_game()
 		return false
 	var loaded: Dictionary = parsed
 	if int(loaded.get("save_version", -1)) != SAVE_VERSION:
-		push_error("SaveManager: versão de salvamento incompatível.")
-		new_game()
 		return false
 	if not loaded.has("player") or not loaded["player"] is Dictionary:
-		push_error("SaveManager: dados do jogador ausentes.")
-		new_game()
 		return false
 	state = loaded
 	return true
