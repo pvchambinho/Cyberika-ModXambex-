@@ -1,6 +1,5 @@
 extends Node3D
-## Planta explorável da residência. Geometria provisória para validar circulação;
-## a etapa de arte substituirá estes volumes por assets originais detalhados.
+## Residência explorável da Lagoa da Porta com módulos arquitetônicos e mobiliário 3D original.
 
 const PLAYER_SCENE := "res://scenes/player.tscn"
 const PORTAL_SCRIPT := preload("res://scripts/door_portal.gd")
@@ -9,6 +8,7 @@ var camera: Camera3D
 
 func _ready() -> void:
 	_build_shell()
+	_build_furniture()
 	_build_room_labels()
 	_spawn_player()
 	_build_exit()
@@ -81,6 +81,43 @@ func _build_shell() -> void:
 	light.light_energy = 1.2
 	light.omni_range = 16
 	add_child(light)
+
+func _build_furniture() -> void:
+	# Conjunto original modelado em Blender; malhas visuais e colisões ficam desacopladas.
+	var packed: PackedScene = load("res://art/environment/home/home_furniture.glb")
+	if packed == null:
+		push_error("Conjunto de mobiliário residencial não foi importado.")
+		return
+	var furniture: Node3D = packed.instantiate()
+	furniture.name = "OriginalHomeFurniture"
+	furniture.add_to_group("home_furniture")
+	add_child(furniture)
+	# Colisões simplificadas e estáveis para os móveis de maior volume.
+	_add_furniture_collision("LivingSofa", Vector3(2.8, 1.25, 1.2), Vector3(-6.0, 0.62, -3.4))
+	_add_furniture_collision("LivingCoffeeTable", Vector3(1.65, 0.72, 1.05), Vector3(-3.9, 0.36, -3.5))
+	_add_furniture_collision("LivingMediaCabinet", Vector3(0.62, 1.85, 2.1), Vector3(-8.15, 0.92, -3.45))
+	_add_furniture_collision("BedroomBed", Vector3(3.2, 1.25, 2.5), Vector3(-5.55, 0.62, 2.8))
+	_add_furniture_collision("BedroomWardrobe", Vector3(1.4, 2.6, 2.6), Vector3(-8.0, 1.3, 5.45))
+	_add_furniture_collision("KitchenCounter", Vector3(2.95, 1.2, 0.95), Vector3(6.9, 0.6, -4.65))
+	_add_furniture_collision("KitchenFridge", Vector3(1.15, 2.5, 1.3), Vector3(4.45, 1.25, -5.0))
+	_add_furniture_collision("KitchenDiningTable", Vector3(2.2, 1.7, 1.3), Vector3(4.3, 0.85, -1.65))
+	_add_furniture_collision("KitchenChairWest", Vector3(0.8, 1.0, 0.8), Vector3(3.55, 0.5, -0.55))
+	_add_furniture_collision("KitchenChairEast", Vector3(0.8, 1.0, 0.8), Vector3(5.05, 0.5, -0.55))
+	_add_furniture_collision("BathroomShower", Vector3(2.1, 2.4, 2.35), Vector3(7.1, 1.2, 4.9))
+	_add_furniture_collision("BathroomToilet", Vector3(0.9, 1.0, 0.9), Vector3(4.35, 0.55, 5.1))
+	_add_furniture_collision("BathroomVanity", Vector3(1.6, 1.3, 0.85), Vector3(4.4, 0.65, 2.5))
+
+func _add_furniture_collision(collider_name: String, dimensions: Vector3, origin: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = collider_name + "Collision"
+	body.add_to_group("home_furniture_colliders")
+	body.position = origin
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 func _build_room_labels() -> void:
 	_add_label("SALA", Vector3(-5.3, 1.8, -3.0))
