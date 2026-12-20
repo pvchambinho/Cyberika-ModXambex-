@@ -1,0 +1,42 @@
+name: Validate Tobias City 0.10.0 Visual Foundation
+
+on:
+  push:
+    branches: [ development/0.10.0-visual-world-apartment ]
+    paths:
+      - 'development/0.10.0/**'
+      - '.github/workflows/validate-0.10.0.yml'
+  pull_request:
+    branches: [ development/0.10.0-visual-world-apartment ]
+    paths:
+      - 'development/0.10.0/**'
+      - '.github/workflows/validate-0.10.0.yml'
+  workflow_dispatch:
+
+jobs:
+  validate-godot-project:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required project files
+        run: |
+          test -s development/0.10.0/project.godot
+          test -s development/0.10.0/scenes/visual_foundation.tscn
+          test -s development/0.10.0/scripts/visual_foundation.gd
+
+      - name: Import project and validate GDScript
+        run: |
+          godot --headless --path development/0.10.0 --editor --quit
+
+      - name: Run scene smoke test
+        run: |
+          timeout 20s godot --headless --path development/0.10.0 --quit-after 5
+
+      - name: Report validation result
+        if: success()
+        run: echo "Tobias City 0.10.0 visual foundation passed headless import and scene smoke test."
