@@ -53,7 +53,7 @@ func _run() -> void:
 	var manager_script: Script = load("res://scripts/save_manager.gd")
 	var restored: Node = manager_script.new()
 	get_tree().root.add_child(restored)
-	await process_frame
+	await get_tree().process_frame
 	var completed: Array = restored.state.get("world", {}).get("completed_missions", [])
 	if not completed.has("first_contact") or not completed.has("street_cleanup"):
 		_fail("missões concluídas não sobreviveram ao recarregamento do save")
