@@ -47,6 +47,7 @@ func _run() -> void:
 		return
 	var gang_ids: Dictionary = {}
 	var gang_counts_by_zone: Dictionary = {}
+	var archetype_profiles: Dictionary = {}
 	for gang_member in gang_members:
 		var gang_id := str(gang_member.get("gang_id"))
 		var zone_id := str(gang_member.get_meta("zone_id", ""))
@@ -58,6 +59,16 @@ func _run() -> void:
 		if int(gang_member.get("max_health")) <= 0 or float(gang_member.get("move_speed")) <= 0.0:
 			_fail("Arquétipo de combate de gangue sem atributos válidos: " + gang_id)
 			return
+		var archetype := str(gang_member.get("combat_archetype"))
+		var profile: Dictionary = gang_member.call("_archetype_profile")
+		for profile_key in ["speed", "detection", "range", "damage", "interval"]:
+			if float(profile.get(profile_key, 0.0)) <= 0.0:
+				_fail("Perfil tático sem multiplicador positivo: " + archetype + "/" + str(profile_key))
+				return
+		if archetype_profiles.has(archetype) and archetype_profiles[archetype] != profile:
+			_fail("Arquétipo repetido recebeu perfis táticos inconsistentes: " + archetype)
+			return
+		archetype_profiles[archetype] = profile
 		var patrol_origin: Vector3 = gang_member.get("patrol_origin")
 		var patrol_destination: Vector3 = gang_member.get("patrol_destination")
 		var patrol_radius := float(gang_member.get("patrol_radius"))
