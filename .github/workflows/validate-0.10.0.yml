@@ -30,10 +30,15 @@ jobs:
           test -s development/0.10.0/scripts/visual_foundation.gd
           test -s development/0.10.0/scenes/home_interior.tscn
           test -s development/0.10.0/data/world/home_lagoa_da_porta.json
+          test -s development/0.10.0/art/characters/player/player.glb
 
       - name: Import project and validate GDScript
         run: |
           godot --headless --path development/0.10.0 --editor --quit
+
+      - name: Validate original humanoid model and animation clips
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_player_asset.gd
 
       - name: Validate local save and restore cycle
         run: |
