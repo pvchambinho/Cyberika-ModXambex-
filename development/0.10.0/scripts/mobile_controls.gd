@@ -7,10 +7,10 @@ const BUTTON_COLOR := Color(0.08, 0.13, 0.2, 0.82)
 const ACTIVE_COLOR := Color(0.12, 0.55, 0.72, 0.96)
 
 func _ready() -> void:
-	_build_direction_button("move_left", "‹", Vector2(24, -92))
-	_build_direction_button("move_right", "›", Vector2(164, -92))
-	_build_direction_button("move_up", "⌃", Vector2(94, -162))
-	_build_direction_button("move_down", "⌄", Vector2(94, -22))
+	_build_direction_button("move_left", "‹", Vector2(24, -140))
+	_build_direction_button("move_right", "›", Vector2(164, -140))
+	_build_direction_button("move_up", "⌃", Vector2(94, -210))
+	_build_direction_button("move_down", "⌄", Vector2(94, -70))
 
 func _build_direction_button(action: String, caption: String, offset: Vector2) -> void:
 	var button := Button.new()
