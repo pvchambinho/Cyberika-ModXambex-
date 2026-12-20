@@ -1,5 +1,5 @@
 extends SceneTree
-## Teste headless do ciclo de salvamento/carregamento e restauração de posição.
+## Testa gravação, restauração e recuperação por backup.
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -13,24 +13,37 @@ func _run() -> void:
 	first.set_player_transform("lagoa_da_porta_home", Vector3(12.5, 0.0, -7.25), 1.2)
 	first.set_currency(1250, 3, 9)
 	if not first.save_game():
-		push_error("Save validation failed: save_game returned false")
-		quit(1)
+		_fail("save_game retornou false")
 		return
+	var save_path := ProjectSettings.globalize_path("user://tobias_city_save.json")
+	var backup_path := ProjectSettings.globalize_path("user://tobias_city_save.bak")
+	var source := FileAccess.open("user://tobias_city_save.json", FileAccess.READ)
+	var valid_json := source.get_as_text()
+	source.close()
+	var backup := FileAccess.open("user://tobias_city_save.bak", FileAccess.WRITE)
+	backup.store_string(valid_json)
+	backup.close()
+	var damaged := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
+	damaged.store_string("{corrupted save")
+	damaged.close()
 	var second: Node = manager_script.new()
 	root.add_child(second)
 	await process_frame
 	var restored: Vector3 = second.get_player_position()
 	var player_data: Dictionary = second.state.get("player", {})
 	if not restored.is_equal_approx(Vector3(12.5, 0.0, -7.25)):
-		push_error("Save validation failed: player position did not round-trip")
-		quit(1)
+		_fail("posição não foi recuperada do backup")
 		return
 	if int(player_data.get("credits", -1)) != 1250 or int(player_data.get("hypercoins", -1)) != 3 or int(player_data.get("angel_tokens", -1)) != 9:
-		push_error("Save validation failed: currency values did not round-trip")
-		quit(1)
+		_fail("moedas não foram recuperadas do backup")
 		return
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
+	DirAccess.remove_absolute(save_path)
+	DirAccess.remove_absolute(backup_path)
 	first.queue_free()
 	second.queue_free()
-	print("Save manager round-trip passed.")
-	quit()
+	print("Save manager round-trip and backup recovery passed.")
+	quit(0)
+
+func _fail(message: String) -> void:
+	push_error("SAVE_VALIDATION_FAILED: " + message)
+	quit(1)
