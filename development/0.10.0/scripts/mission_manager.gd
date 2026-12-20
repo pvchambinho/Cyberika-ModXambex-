@@ -1,0 +1,190 @@
+extends Node
+## Missões e contratos locais da campanha 0.10.0.
+## O estado é persistido no save; eventos só avançam objetivos ativos e recompensas são resgatáveis uma vez.
+
+const CONFIG_PATH := "res://data/systems/missions.json"
+var config: Dictionary = {}
+
+func _ready() -> void:
+	var file := FileAccess.open(CONFIG_PATH, FileAccess.READ)
+	if file == null:
+		push_error("MissionManager: catálogo de missões não encontrado.")
+		return
+	var parsed = JSON.parse_string(file.get_as_text())
+	file.close()
+	if not parsed is Dictionary or not parsed.get("missions", {}) is Dictionary:
+		push_error("MissionManager: catálogo de missões inválido.")
+		return
+	config = parsed
+	_start_unlocked_auto_missions()
+
+func _world() -> Dictionary:
+	if SaveManager.state.is_empty():
+		SaveManager.new_game()
+	var world: Dictionary = SaveManager.state.get("world", {}).duplicate(true)
+	if not world.get("missions", {}) is Dictionary:
+		world["missions"] = {}
+	if not world.get("completed_missions", []) is Array:
+		world["completed_missions"] = []
+	return world
+
+func _store_world(world: Dictionary, save_now: bool = true) -> void:
+	SaveManager.state["world"] = world
+	if save_now:
+		SaveManager.save_game()
+
+func _start_unlocked_auto_missions() -> void:
+	var missions: Dictionary = config.get("missions", {})
+	for mission_id in missions:
+		var definition: Dictionary = missions[mission_id]
+		if bool(definition.get("auto_accept", false)):
+			accept_mission(str(mission_id), false)
+
+func accept_mission(mission_id: String, save_now: bool = true) -> bool:
+	var definitions: Dictionary = config.get("missions", {})
+	if not definitions.has(mission_id):
+		return false
+	var world := _world()
+	var completed: Array = world.get("completed_missions", [])
+	if completed.has(mission_id):
+		return false
+	var mission_states: Dictionary = world.get("missions", {})
+	if mission_states.has(mission_id):
+		return false
+	var definition: Dictionary = definitions[mission_id]
+	for prerequisite in definition.get("prerequisites", []):
+		if not completed.has(str(prerequisite)):
+			return false
+	var objective_progress: Dictionary = {}
+	for objective in definition.get("objectives", []):
+		if objective is Dictionary:
+			objective_progress[str(objective.get("id", ""))] = 0
+	mission_states[mission_id] = {
+		"accepted": true,
+		"objectives": objective_progress,
+		"ready_to_claim": false,
+		"claimed": false
+	}
+	world["missions"] = mission_states
+	_store_world(world, save_now)
+	return true
+
+func report_event(event_id: String, amount: int = 1) -> int:
+	if event_id.strip_edges().is_empty() or amount <= 0:
+		return 0
+	var definitions: Dictionary = config.get("missions", {})
+	var world := _world()
+	var mission_states: Dictionary = world.get("missions", {})
+	var changed := 0
+	for mission_id in mission_states:
+		var progress: Dictionary = mission_states[mission_id]
+		if not bool(progress.get("accepted", false)) or bool(progress.get("claimed", false)) or bool(progress.get("ready_to_claim", false)):
+			continue
+		var objectives: Dictionary = progress.get("objectives", {})
+		var definition: Dictionary = definitions.get(mission_id, {})
+		for objective in definition.get("objectives", []):
+			if not objective is Dictionary or str(objective.get("event", "")) != event_id:
+				continue
+			var objective_id := str(objective.get("id", ""))
+			if objective_id.is_empty():
+				continue
+			var target := maxi(1, int(objective.get("target", 1)))
+			var current := int(objectives.get(objective_id, 0))
+			var updated := mini(target, current + amount)
+			if updated != current:
+				objectives[objective_id] = updated
+				changed += updated - current
+		progress["objectives"] = objectives
+		var all_complete := true
+		for objective in definition.get("objectives", []):
+			if objective is Dictionary and int(objectives.get(str(objective.get("id", "")), 0)) < maxi(1, int(objective.get("target", 1))):
+				all_complete = false
+		progress["ready_to_claim"] = all_complete and not definition.get("objectives", []).is_empty()
+		mission_states[mission_id] = progress
+	if changed > 0:
+		world["missions"] = mission_states
+		_store_world(world)
+	return changed
+
+func claim_reward(mission_id: String) -> bool:
+	var definitions: Dictionary = config.get("missions", {})
+	if not definitions.has(mission_id):
+		return false
+	var world := _world()
+	var mission_states: Dictionary = world.get("missions", {})
+	if not mission_states.has(mission_id):
+		return false
+	var progress: Dictionary = mission_states[mission_id]
+	if not bool(progress.get("ready_to_claim", false)) or bool(progress.get("claimed", false)):
+		return false
+	var definition: Dictionary = definitions[mission_id]
+	var rewards: Dictionary = definition.get("rewards", {})
+	var player: Dictionary = SaveManager.state.get("player", {})
+	player["credits"] = maxi(0, int(player.get("credits", 0)) + int(rewards.get("credits", 0)))
+	player["hypercoins"] = maxi(0, int(player.get("hypercoins", 0)) + int(rewards.get("hypercoins", 0)))
+	player["angel_tokens"] = maxi(0, int(player.get("angel_tokens", 0)) + int(rewards.get("angel_tokens", 0)))
+	_grant_experience(player, maxi(0, int(rewards.get("xp", 0))))
+	SaveManager.state["player"] = player
+	for item in rewards.get("items", []):
+		if item is Dictionary:
+			SaveManager.add_inventory_item(str(item.get("id", "")), int(item.get("quantity", 0)))
+	progress["claimed"] = true
+	progress["ready_to_claim"] = false
+	mission_states[mission_id] = progress
+	world["missions"] = mission_states
+	var completed: Array = world.get("completed_missions", [])
+	if not completed.has(mission_id):
+		completed.append(mission_id)
+	world["completed_missions"] = completed
+	_store_world(world)
+	_start_unlocked_auto_missions()
+	return true
+
+func _grant_experience(player: Dictionary, amount: int) -> void:
+	var level := clampi(int(player.get("level", 1)), 1, 999)
+	var experience := maxi(0, int(player.get("experience", 0))) + amount
+	while level < 999 and experience >= level * 100:
+		experience -= level * 100
+		level += 1
+		var new_max_hp := int(player.get("max_hp", 100)) + 10
+		player["max_hp"] = new_max_hp
+		player["hp"] = new_max_hp
+	player["level"] = level
+	player["experience"] = experience
+
+func get_mission_snapshot() -> Array[Dictionary]:
+	var snapshot: Array[Dictionary] = []
+	var world := _world()
+	var definitions: Dictionary = config.get("missions", {})
+	var states: Dictionary = world.get("missions", {})
+	var completed: Array = world.get("completed_missions", [])
+	for mission_id in definitions:
+		var definition: Dictionary = definitions[mission_id]
+		var status := "locked"
+		var progress: Dictionary = states.get(mission_id, {})
+		if completed.has(mission_id):
+			status = "completed"
+		elif bool(progress.get("ready_to_claim", false)):
+			status = "ready"
+		elif bool(progress.get("accepted", false)):
+			status = "active"
+		else:
+			var unlocked := true
+			for prerequisite in definition.get("prerequisites", []):
+				if not completed.has(str(prerequisite)):
+					unlocked = false
+			status = "available" if unlocked else "locked"
+		var objective_lines: Array[String] = []
+		for objective in definition.get("objectives", []):
+			if objective is Dictionary:
+				var objective_id := str(objective.get("id", ""))
+				var current := int(progress.get("objectives", {}).get(objective_id, 0))
+				objective_lines.append("%s: %d/%d" % [str(objective.get("description", objective_id)), current, int(objective.get("target", 1))])
+		snapshot.append({
+			"id": str(mission_id),
+			"title": str(definition.get("title", mission_id)),
+			"description": str(definition.get("description", "")),
+			"status": status,
+			"objectives": objective_lines
+		})
+	return snapshot
