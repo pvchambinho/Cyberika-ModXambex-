@@ -59,7 +59,8 @@ func _physics_process(delta: float) -> void:
 		if attack_timer <= 0.0:
 			attack_timer = attack_interval
 			_play("attack")
-			if target.has_method("apply_damage"):\n\t\t\ttarget.call("apply_damage", attack_damage)
+			if target.has_method("apply_damage"):
+				target.call("apply_damage", attack_damage)
 	move_and_slide()
 
 func _play(clip: String) -> void:
