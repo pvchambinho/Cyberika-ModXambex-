@@ -231,6 +231,58 @@ def export_objects(before, path):
     bpy.ops.object.delete(use_global=False)
     print("STREET_ASSET_CREATED", path)
 
+
+def build_street_bin():
+    start = set(bpy.context.scene.objects)
+    # Compact municipal container with separated lid, service panels and reflective trim.
+    cube("StreetBin | reinforced body", (0, 0, 0.62), (0.92, 0.82, 1.18), SHUTTER)
+    cube("StreetBin | front inset", (0, -0.425, 0.65), (0.66, 0.035, 0.72), METAL)
+    for z in [0.36, 0.52, 0.68, 0.84, 1.0]:
+        cube("StreetBin | front rib", (0, -0.45, z), (0.62, 0.035, 0.035), STEEL, 0.008)
+    cube("StreetBin | lid", (0, 0, 1.25), (1.02, 0.9, 0.14), METAL)
+    cube("StreetBin | cyan identity strip", (0, -0.47, 1.08), (0.72, 0.035, 0.07), CYAN, 0.012)
+    cube("StreetBin | warning stripe", (0, -0.47, 0.18), (0.72, 0.035, 0.08), AMBER, 0.01)
+    for x in [-0.34, 0.34]:
+        cylinder("StreetBin | wheel", (x, 0.28, 0.12), 0.13, 0.10, STEEL, (math.radians(90), 0, 0))
+        cube("StreetBin | side handle", (x * 1.45, 0, 0.86), (0.12, 0.28, 0.08), STEEL)
+    cube("StreetBin | rear hinge", (0, 0.39, 1.20), (0.56, 0.08, 0.10), STEEL)
+    export_objects(start, OUT / "street_bin.glb")
+
+def build_street_bench():
+    start = set(bpy.context.scene.objects)
+    # Public-space bench: timber composite slats and dark cast-metal frame.
+    for z in [0.52, 0.68, 0.84, 1.0]:
+        cube("StreetBench | back slat", (0, 0.32, z), (1.85, 0.10, 0.12), FABRIC, 0.035)
+    for y in [-0.22, -0.02, 0.18]:
+        cube("StreetBench | seat slat", (0, y, 0.48), (1.9, 0.12, 0.10), CONCRETE_LIGHT, 0.025)
+    for x in [-0.72, 0.72]:
+        cube("StreetBench | side support", (x, 0.05, 0.30), (0.12, 0.72, 0.58), METAL)
+        cube("StreetBench | back upright", (x, 0.32, 0.75), (0.10, 0.12, 0.95), STEEL)
+        cube("StreetBench | foot", (x, -0.02, 0.08), (0.38, 0.78, 0.12), METAL)
+    cube("StreetBench | cyan end cap", (-0.96, 0.0, 0.5), (0.07, 0.72, 0.12), CYAN, 0.015)
+    export_objects(start, OUT / "street_bench.glb")
+
+def build_public_terminal():
+    start = set(bpy.context.scene.objects)
+    # Original transit / municipal access terminal with readable illuminated screen.
+    cube("Terminal | pedestal", (0, 0, 0.16), (0.86, 0.72, 0.32), METAL)
+    cube("Terminal | body", (0, 0, 1.12), (0.78, 0.52, 1.72), CONCRETE)
+    cube("Terminal | screen bezel", (0, -0.285, 1.42), (0.62, 0.045, 0.72), METAL)
+    cube("Terminal | active screen", (0, -0.315, 1.43), (0.52, 0.025, 0.60), CYAN, 0.025)
+    cube("Terminal | status bar", (0, -0.34, 1.78), (0.34, 0.018, 0.035), AMBER, 0.008)
+    for x in [-0.20, 0, 0.20]:
+        cylinder("Terminal | tactile key", (x, -0.32, 0.91), 0.045, 0.035, STEEL, (math.radians(90), 0, 0))
+    cube("Terminal | lower service hatch", (0, -0.28, 0.48), (0.54, 0.035, 0.32), SHUTTER)
+    for z in [0.40, 0.48, 0.56]:
+        cube("Terminal | hatch vent", (0, -0.31, z), (0.40, 0.018, 0.018), STEEL, 0.004)
+    cube("Terminal | side light", (0.405, 0, 1.3), (0.035, 0.30, 0.65), MAGENTA, 0.01)
+    cube("Terminal | canopy", (0, 0, 2.05), (1.02, 0.76, 0.12), METAL)
+    cube("Terminal | canopy glow", (0, -0.12, 2.12), (0.72, 0.035, 0.025), CYAN, 0.008)
+    export_objects(start, OUT / "public_terminal.glb")
+
 build_market()
 build_workshop()
 build_residential()
+build_street_bin()
+build_street_bench()
+build_public_terminal()
