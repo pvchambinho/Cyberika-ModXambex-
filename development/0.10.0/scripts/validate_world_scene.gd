@@ -69,6 +69,16 @@ func _run() -> void:
 	if hud == null or hud.get_node_or_null("MissionTracker") == null or hud.get_node_or_null("EconomyServicesPanel") == null:
 		_fail("HUD precisa expor contratos, mercado, oficina e clínica.")
 		return
+	var contacts := get_tree().get_nodes_in_group("street_contacts")
+	if contacts.size() != 3:
+		_fail("a rua precisa apresentar Maya, Dr. Ícaro e Razor como contatos interativos.")
+		return
+	var contact_ids: Array[String] = []
+	for contact in contacts:
+		contact_ids.append(str(contact.get("contact_id")))
+	if not contact_ids.has("maya") or not contact_ids.has("dr_icaro") or not contact_ids.has("razor"):
+		_fail("os três contatos da campanha 0.9.3 não foram preservados.")
+		return
 	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
