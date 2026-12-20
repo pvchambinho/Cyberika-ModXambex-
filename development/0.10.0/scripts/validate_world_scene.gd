@@ -65,6 +65,10 @@ func _run() -> void:
 	if world_bounds.size() != 4:
 		_fail("A fatia jogável precisa de quatro limites físicos de segurança.")
 		return
+	var hud := world.get_node_or_null("GameHUD")
+	if hud == null or hud.get_node_or_null("MissionTracker") == null or hud.get_node_or_null("EconomyServicesPanel") == null:
+		_fail("HUD precisa expor contratos, mercado, oficina e clínica.")
+		return
 	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
