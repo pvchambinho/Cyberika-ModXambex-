@@ -12,6 +12,7 @@ func _ready() -> void:
 	_build_direction_button("move_up", "⌃", Vector2(94, -210))
 	_build_direction_button("move_down", "⌄", Vector2(94, -70))
 	_build_action_button("interact", "E", Vector2(-104, -142))
+	_build_action_button("attack", "⚔", Vector2(-104, -230))
 
 func _build_direction_button(action: String, caption: String, offset: Vector2) -> void:
 	var button := Button.new()
@@ -67,5 +68,5 @@ func _style(color: Color) -> StyleBoxFlat:
 	return style
 
 func _exit_tree() -> void:
-	for action in ["move_left", "move_right", "move_up", "move_down", "interact"]:
+	for action in ["move_left", "move_right", "move_up", "move_down", "interact", "attack"]:
 		Input.action_release(action)
