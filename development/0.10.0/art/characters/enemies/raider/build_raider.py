@@ -10,7 +10,8 @@ os.environ["TOBIAS_PLAYER_GLB"] = str(TEMP_GLB)
 
 # Build a distinct hostile material variant from the original humanoid topology and rig, then create an
 # independent raider material variant with a more hostile red/orange palette.
-runpy.run_path(str(ROOT / "build_player.py"))
+PLAYER_SOURCE = ROOT.parents[1] / "player" / "build_player.py"
+runpy.run_path(str(PLAYER_SOURCE))
 
 palette = {
     "Jacket | graphite technical fabric": (0.16, 0.035, 0.045, 1.0),
