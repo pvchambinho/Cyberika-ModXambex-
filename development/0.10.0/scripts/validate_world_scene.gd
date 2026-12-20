@@ -109,11 +109,13 @@ func _run() -> void:
 	# Simula a Input Action usada pelo teclado E e pelo botão tátil de interação.
 	Input.action_press("interact")
 	await get_tree().process_frame
+	await get_tree().process_frame
 	Input.action_release("interact")
 	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
 		_fail("A ação de interação não acionou a busca da lixeira ou não concedeu pontos.")
 		return
 	Input.action_press("interact")
+	await get_tree().process_frame
 	await get_tree().process_frame
 	Input.action_release("interact")
 	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
