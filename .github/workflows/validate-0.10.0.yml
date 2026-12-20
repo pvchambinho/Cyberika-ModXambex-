@@ -42,7 +42,7 @@ jobs:
 
       - name: Validate offline Jogo do Anjo progression and rewards
         run: |
-          godot --headless --path development/0.10.0 --script res://scripts/validate_angel_game.gd
+          godot --headless --path development/0.10.0 res://scenes/validate_angel_game.tscn
 
       - name: Validate local save and restore cycle
         run: |
