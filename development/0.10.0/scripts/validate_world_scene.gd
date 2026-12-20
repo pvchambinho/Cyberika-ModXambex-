@@ -92,6 +92,10 @@ func _run() -> void:
 	if not economy_panel.visible:
 		_fail("Razor não abriu o quadro de contratos.")
 		return
+	hud.call("_open_economy_panel", "angel")
+	if not economy_panel.visible:
+		_fail("HUD não abriu o painel semanal do Jogo do Anjo.")
+		return
 	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
