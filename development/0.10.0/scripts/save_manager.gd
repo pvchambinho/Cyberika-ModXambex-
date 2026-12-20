@@ -9,6 +9,7 @@ const LEGACY_BACKUP_PATH := "user://tobias_city_save.0.9.3.bak"
 const SAVE_VERSION := 2
 
 var state: Dictionary = {}
+var save_write_blocked := false
 
 func _ready() -> void:
 	load_game()
@@ -78,9 +79,14 @@ func _merge_defaults(target: Dictionary, defaults: Dictionary) -> void:
 			_merge_defaults(target[key], defaults[key])
 
 func load_game() -> bool:
+	save_write_blocked = false
 	if not FileAccess.file_exists(SAVE_PATH):
 		if FileAccess.file_exists(BACKUP_PATH):
-			return _load_from_path(BACKUP_PATH)
+			if _load_from_path(BACKUP_PATH):
+				return true
+			new_game()
+			save_write_blocked = true
+			return false
 		new_game()
 		return true
 	if _load_from_path(SAVE_PATH):
@@ -88,7 +94,9 @@ func load_game() -> bool:
 	push_warning("SaveManager: tentando recuperar o backup.")
 	if FileAccess.file_exists(BACKUP_PATH) and _load_from_path(BACKUP_PATH):
 		return true
+	# Never replace an unreadable or unsupported existing save with a fresh game.
 	new_game()
+	save_write_blocked = true
 	return false
 
 func _load_from_path(path: String) -> bool:
@@ -190,6 +198,9 @@ func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
 	return migrated
 
 func save_game() -> bool:
+	if save_write_blocked:
+		push_error("SaveManager: gravação bloqueada para proteger um salvamento existente que não pôde ser lido.")
+		return false
 	if state.is_empty():
 		new_game()
 	state["save_version"] = SAVE_VERSION
