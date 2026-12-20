@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: tobias-city-0-10-validation-${{ github.ref }}
+  group: tobias-city-0-10-validation-v2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
