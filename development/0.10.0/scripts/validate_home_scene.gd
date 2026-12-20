@@ -1,4 +1,4 @@
-extends SceneTree
+extends Node
 ## Instancia a residência de verdade em headless e verifica jogador, câmera, colisões e porta.
 ## Esta integração complementa a validação estática do JSON residencial e do salvamento.
 
@@ -11,9 +11,9 @@ func _run() -> void:
 		_fail("Não foi possível carregar a cena da residência.")
 		return
 	var home: Node3D = packed.instantiate()
-	root.add_child(home)
-	await process_frame
-	await physics_frame
+	add_child(home)
+	await get_tree().process_frame
+	await get_tree().physics_frame
 	var player := home.get_node_or_null("Player")
 	if player == null or not player.is_in_group("player"):
 		_fail("Protagonista não foi instanciado no interior.")
@@ -69,8 +69,8 @@ func _run() -> void:
 	home.queue_free()
 	await process_frame
 	print("HOME_SCENE_OK: player, portal, collision bodies and camera instantiated.")
-	quit(0)
+	get_tree().quit(0)
 
 func _fail(message: String) -> void:
 	push_error("HOME_SCENE_VALIDATION_FAILED: " + message)
-	quit(1)
+	get_tree().quit(1)
