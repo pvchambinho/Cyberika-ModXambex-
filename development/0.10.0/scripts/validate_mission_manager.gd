@@ -6,6 +6,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	SaveManager.new_game()
+	MissionManager.initialize_campaign()
 	await process_frame
 	var snapshot := MissionManager.get_mission_snapshot()
 	if snapshot.size() != 2 or snapshot[0].get("status", "") != "active":
@@ -14,14 +15,15 @@ func _run() -> void:
 	if MissionManager.report_event("unrelated_event", 1) != 0:
 		_fail("evento desconhecido avançou missão")
 		return
-	if MissionManager.report_event("raider_defeated", 3) != 1:
+	if MissionManager.report_event("raider_defeated", 3) != 3:
 		_fail("derrotar três saqueadores não avançou o objetivo")
 		return
 	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
 		_fail("objetivo concluído não liberou resgate")
 		return
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
-	var xp_before := int(SaveManager.state.get("player", {}).get("experience", 0))
+	var level_before := int(SaveManager.state.get("player", {}).get("level", 1))
+	var max_hp_before := int(SaveManager.state.get("player", {}).get("max_hp", 100))
 	if not MissionManager.claim_reward("first_contact"):
 		_fail("recompensa da missão introdutória não foi resgatada")
 		return
@@ -29,7 +31,7 @@ func _run() -> void:
 		_fail("recompensa da missão foi duplicada")
 		return
 	var player: Dictionary = SaveManager.state.get("player", {})
-	if int(player.get("credits", 0)) != credits_before + 300 or int(player.get("experience", 0)) != xp_before + 100:
+	if int(player.get("credits", 0)) != credits_before + 300 or int(player.get("level", 1)) != level_before + 1 or int(player.get("max_hp", 100)) != max_hp_before + 10:
 		_fail("créditos ou XP da missão não foram concedidos corretamente")
 		return
 	if SaveManager.get_inventory_quantity("scrap") != 5:
@@ -57,6 +59,23 @@ func _run() -> void:
 		_fail("missões concluídas não sobreviveram ao recarregamento do save")
 		return
 	restored.queue_free()
+	# Simula um save 0.9.3 que já concluiu o contrato principal.
+	SaveManager.new_game()
+	var legacy_world: Dictionary = SaveManager.state.get("world", {})
+	legacy_world["mission_complete"] = true
+	legacy_world["missions"] = {}
+	legacy_world["completed_missions"] = []
+	SaveManager.state["world"] = legacy_world
+	MissionManager.initialize_campaign()
+	snapshot = MissionManager.get_mission_snapshot()
+	if snapshot[0].get("status", "") != "completed" or snapshot[1].get("status", "") != "active":
+		_fail("save legado com contrato concluído não foi preservado sem repetição")
+		return
+	if MissionManager.claim_reward("first_contact"):
+		_fail("migração concedeu novamente a recompensa do contrato legado")
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
 	print("MISSION_MANAGER_OK: auto-accept, event progress, prerequisites, rewards, anti-duplication and persistence.")
 	quit(0)
 
