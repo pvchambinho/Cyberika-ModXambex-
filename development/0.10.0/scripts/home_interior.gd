@@ -3,13 +3,19 @@ extends Node3D
 ## a etapa de arte substituirá estes volumes por assets originais detalhados.
 
 const PLAYER_SCENE := "res://scenes/player.tscn"
-const PORTAL_SCRIPT := preload("res://scripts/door_portal.gd")
+const PORTAL_SCRIPT := preload("res://scripts/door_portal.gd")\nvar player: Node3D\nvar camera: Camera3D
 
 func _ready() -> void:
 	_build_shell()
 	_build_room_labels()
 	_spawn_player()
-	_build_exit()
+	_build_exit()\n	_build_camera_and_hud()\n	var touch_controls := load("res://scripts/mobile_controls.gd").new()\n\tadd_child(touch_controls)
+
+func _process(delta: float) -> void:
+	if is_instance_valid(camera) and is_instance_valid(player):
+		var target := player.global_position + Vector3(11, 13, 11)
+		camera.global_position = camera.global_position.lerp(target, minf(delta * 4.0, 1.0))
+		camera.look_at(player.global_position + Vector3(0, 0.8, 0), Vector3.UP)
 
 func _material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
@@ -71,7 +77,7 @@ func _add_label(value: String, position: Vector3) -> void:
 	add_child(label)
 
 func _spawn_player() -> void:
-	var player = load(PLAYER_SCENE).instantiate()
+	player = load(PLAYER_SCENE).instantiate()
 	player.scene_id = "lagoa_da_porta_home"
 	player.position = Vector3(0, 0, 1.0)
 	add_child(player)
@@ -89,3 +95,20 @@ func _build_exit() -> void:
 	collision.shape = shape
 	portal.add_child(collision)
 	add_child(portal)
+
+func _build_camera_and_hud() -> void:
+	camera = Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 22.0
+	camera.position = Vector3(11, 13, 11)
+	add_child(camera)
+	camera.look_at(Vector3.ZERO, Vector3.UP)
+	camera.current = true
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var hint := Label.new()
+	hint.text = "LAGOA DA PORTA  //  RESIDÊNCIA  •  WASD / SETAS • E NA PORTA PARA SAIR"
+	hint.position = Vector2(26, 24)
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color(0.65, 0.91, 1.0))
+	layer.add_child(hint)
