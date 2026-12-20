@@ -52,8 +52,10 @@ jobs:
           test -s development/0.10.0/scripts/visual_foundation.gd
           test -s development/0.10.0/scripts/mission_manager.gd
           test -s development/0.10.0/scripts/validate_mission_manager.gd
+          test -s development/0.10.0/scenes/validate_mission_manager.tscn
           test -s development/0.10.0/scripts/economy_manager.gd
           test -s development/0.10.0/scripts/validate_economy_manager.gd
+          test -s development/0.10.0/scenes/validate_economy_manager.tscn
           test -s development/0.10.0/scripts/scene_router.gd
           test -s development/0.10.0/scripts/validate_scene_router.gd
           test -s development/0.10.0/data/systems/crafting_recipes.json
@@ -104,7 +106,7 @@ jobs:
 
       - name: Validate persistent mission progression and rewards
         run: |
-          godot --headless --path development/0.10.0 --script res://scripts/validate_mission_manager.gd
+          godot --headless --path development/0.10.0 res://scenes/validate_mission_manager.tscn
 
       - name: Validate save-aware scene restoration
         run: |
@@ -112,7 +114,7 @@ jobs:
 
       - name: Validate market, crafting and clinic transactions
         run: |
-          godot --headless --path development/0.10.0 --script res://scripts/validate_economy_manager.gd
+          godot --headless --path development/0.10.0 res://scenes/validate_economy_manager.tscn
 
       - name: Validate Lagoa da Porta home and transitions
         run: |
