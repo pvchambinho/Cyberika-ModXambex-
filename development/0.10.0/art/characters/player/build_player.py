@@ -52,7 +52,7 @@ def ring_body(name, profiles, mat, sides=16):
     for y, cx, cz, rx, rz in profiles:
         for i in range(sides):
             a = 2.0 * math.pi * i / sides
-            verts.append((cx + math.cos(a) * rx, y, cz + math.sin(a) * rz))
+            verts.append((cx + math.cos(a) * rx, cz + math.sin(a) * rz, y))
     for r in range(len(profiles) - 1):
         for i in range(sides):
             a = r * sides + i
@@ -64,7 +64,7 @@ def ring_body(name, profiles, mat, sides=16):
     return mesh_object(name, verts, faces, mat)
 
 def segment(name, a, b, radius_a, radius_b, mat, sides=12):
-    a, b = Vector(a), Vector(b)
+    a, b = Vector((a[0], a[2], a[1])), Vector((b[0], b[2], b[1]))
     axis = (b - a).normalized()
     u = axis.cross(Vector((0, 0, 1)))
     if u.length < 0.01:
@@ -170,7 +170,7 @@ def point_segment_distance(p, a, b):
 
 bone_segments = {}
 for name, (h, t, _) in bones.items():
-    bone_segments[name] = (Vector((h[0], h[2], h[1])), Vector((t[0], t[2], t[1])))
+    bone_segments[name] = (Vector(h), Vector(t))
 
 for obj in list(bpy.context.scene.objects):
     if obj.type != "MESH":
