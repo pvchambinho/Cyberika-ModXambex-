@@ -109,7 +109,7 @@ func _run() -> void:
 		"interior_rewards": {"workshop": true},
 		"district_kills": {"centro": 3, "industrial": 8, "porto": 2},
 		"district_contract_claimed": {"centro": true, "industrial": false, "porto": true},
-		"inventory": [{"id": "medkit", "quantity": 5}, {"id": "scrap", "quantity": 11}],
+		"inventory": [{"id": "medkit", "name": "Injetor médico", "description": "Recupera 45 pontos de vida.", "qty": 5}, {"id": "scrap", "name": "Sucata eletrônica", "description": "Peças para fabricação.", "qty": 11}],
 		"equipped_weapon": "pistol_mk2",
 		"armor_level": 6
 	}
@@ -129,7 +129,7 @@ func _run() -> void:
 	if int(legacy_player.get("credits", 0)) != 4321 or int(legacy_player.get("angel_tokens", 0)) != 19 or int(legacy_player.get("experience", 0)) != 275:
 		_fail("migração 0.9.3 perdeu moedas, Fichas do Arcanjo ou XP")
 		return
-	if int(legacy_player.get("hp", 0)) != 67 or int(legacy_player.get("max_hp", 0)) != 120 or legacy_manager.get_inventory_quantity("scrap") != 11:
+	if int(legacy_player.get("hp", 0)) != 67 or int(legacy_player.get("max_hp", 0)) != 120 or legacy_manager.get_inventory_quantity("medkit") != 5 or legacy_manager.get_inventory_quantity("scrap") != 11:
 		_fail("migração 0.9.3 perdeu vida ou inventário")
 		return
 	if str(legacy_world.get("district_id", "")) != "industrial" or not bool(legacy_world.get("mission_complete", false)) or str(legacy_world.get("legacy_interior_id", "")) != "workshop":
