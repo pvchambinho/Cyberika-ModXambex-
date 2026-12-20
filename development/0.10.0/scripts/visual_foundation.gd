@@ -193,8 +193,10 @@ func _build_continuous_world() -> void:
 		_build_zone_gate(region, str(zone["faction"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
-		if ground is MeshInstance3D and ground.mesh is BoxMesh and (ground as MeshInstance3D).mesh.size == Vector3(150.0, 0.22, 150.0):
-			ground.add_to_group("continuous_world_ground")
+		if ground is MeshInstance3D:
+			var ground_mesh := (ground as MeshInstance3D).mesh as BoxMesh
+			if ground_mesh != null and ground_mesh.size.is_equal_approx(Vector3(150.0, 0.22, 150.0)):
+				ground.add_to_group("continuous_world_ground")
 	for body in get_children():
 		if body is StaticBody3D and body.position == Vector3(0.0, -0.16, 0.0):
 			body.name = "ContinuousWorldGroundCollision"
