@@ -7,3 +7,5 @@ Cyberika: Tobias City — versão 0.9.3 (desenvolvimento)
 - Preset Android atualizado para versão 0.9.3 e version code 12.
 
 Não é APK; ainda requer validação no Godot e exportação Android.
+
+- Preparação da segunda rodada de validação Android: compilar e testar a base 0.9.3 existente antes de incorporar novas referências e conteúdo.
