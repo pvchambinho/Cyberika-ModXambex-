@@ -29,12 +29,13 @@ jobs:
       - name: Install Blender
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
+          blender --background --python-expr "import sys; sys.path.append('/usr/lib/python3/dist-packages'); import numpy; print('BLENDER_NUMPY_READY', numpy.__version__)"
 
       - name: Generate original residence furniture GLB
         run: |
           mkdir -p development/0.10.0/art/environment/home
-          blender --background --factory-startup --python development/0.10.0/art/environment/home/build_home_furniture.py
+          blender --background --factory-startup --python-expr "import sys; sys.path.append('/usr/lib/python3/dist-packages'); import numpy; print('NUMPY_OK', numpy.__version__)" --python development/0.10.0/art/environment/home/build_home_furniture.py
           python3 - <<'PY'
           from pathlib import Path
           asset = Path("development/0.10.0/art/environment/home/home_furniture.glb")
