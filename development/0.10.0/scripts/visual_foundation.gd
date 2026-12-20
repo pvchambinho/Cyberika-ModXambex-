@@ -19,6 +19,7 @@ func _ready() -> void:
 	_build_continuous_world()
 	_build_player()
 	_spawn_raider()
+	_spawn_zone_gangs()
 	_build_contacts()
 	_build_home_entry_portal()
 	_build_camera()
@@ -198,6 +199,77 @@ func _build_continuous_world() -> void:
 		if body is StaticBody3D and body.position == Vector3(0.0, -0.16, 0.0):
 			body.name = "ContinuousWorldGroundCollision"
 			body.add_to_group("continuous_world_ground_collision")
+
+
+func _spawn_zone_gangs() -> void:
+	var roster_file := FileAccess.open("res://data/world/faction_roster_draft.json", FileAccess.READ)
+	if roster_file == null:
+		push_error("Roster de facções indisponível; patrulhas territoriais não foram criadas.")
+		return
+	var roster = JSON.parse_string(roster_file.get_as_text())
+	roster_file.close()
+	if not roster is Dictionary:
+		push_error("Roster de facções inválido; patrulhas territoriais não foram criadas.")
+		return
+	var factions_by_id: Dictionary = {}
+	var palette := {
+		"faction_a": Color(0.28, 0.72, 0.95),
+		"faction_b": Color(0.94, 0.52, 0.28),
+		"faction_c": Color(0.68, 0.48, 0.96),
+		"faction_d": Color(0.30, 0.82, 0.68)
+	}
+	for faction in roster.get("factions", []):
+		if faction is Dictionary:
+			factions_by_id[str(faction.get("id", ""))] = str(faction.get("name", "Facção"))
+	var zone_origins := {
+		"zone_a": Vector3(0.0, 0.0, -50.0),
+		"zone_b": Vector3(50.0, 0.0, 0.0),
+		"zone_c": Vector3(0.0, 0.0, 50.0),
+		"zone_d": Vector3(-50.0, 0.0, 0.0)
+	}
+	var archetype_stats := {
+		"scout": {"health":65,"speed":3.2,"damage":6},
+		"armored_guard": {"health":130,"speed":1.8,"damage":10},
+		"technician": {"health":80,"speed":2.0,"damage":8},
+		"bruiser": {"health":150,"speed":1.7,"damage":12},
+		"disruptor": {"health":70,"speed":2.8,"damage":7},
+		"infiltrator": {"health":75,"speed":3.1,"damage":9},
+		"roadblocker": {"health":120,"speed":1.6,"damage":10},
+		"raider": {"health":90,"speed":2.5,"damage":8}
+	}
+	var zone_slots: Dictionary = {}
+	var packed: PackedScene = load("res://scenes/raider.tscn")
+	if packed == null:
+		push_error("Cena-base de patrulha não foi carregada.")
+		return
+	for gang in roster.get("gangs", []):
+		if not gang is Dictionary:
+			continue
+		var gang_id := str(gang.get("id", ""))
+		var zone_id := str(gang.get("zone_id", ""))
+		var faction_id := str(gang.get("faction_id", ""))
+		if gang_id.is_empty() or not zone_origins.has(zone_id):
+			continue
+		var slot := int(zone_slots.get(zone_id, 0))
+		zone_slots[zone_id] = slot + 1
+		var patrol := packed.instantiate() as CharacterBody3D
+		patrol.name = "GangPatrol_" + gang_id
+		patrol.set("gang_id", gang_id)
+		patrol.set("gang_name", str(gang.get("name", "Patrulha")))
+		patrol.set("faction_name", str(factions_by_id.get(faction_id, "Facção")))
+		patrol.set("gang_color", palette.get(faction_id, Color(0.8, 0.8, 0.8)))
+		var archetype := str(gang.get("combat_archetype", "raider"))
+		patrol.set("combat_archetype", archetype)
+		var stats: Dictionary = archetype_stats.get(archetype, archetype_stats["raider"])
+		patrol.set("max_health", int(stats.get("health", 90)))
+		patrol.set("move_speed", float(stats.get("speed", 2.25)))
+		patrol.set("attack_damage", int(stats.get("damage", 8)))
+		var side := -8.0 if slot == 0 else 8.0
+		patrol.position = zone_origins[zone_id] + Vector3(side, 0.0, 7.0)
+		patrol.add_to_group("faction_gang_members")
+		patrol.set_meta("zone_id", zone_id)
+		patrol.set_meta("faction_id", faction_id)
+		add_child(patrol)
 
 func _add_region_label(parent: Node3D, heading: String, detail: String, tint: Color) -> void:
 	var label := Label3D.new()
