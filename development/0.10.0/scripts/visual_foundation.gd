@@ -10,6 +10,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_street()
 	_build_player()
+	_spawn_raider()
 	_build_home_entry_portal()
 	_build_camera()
 	_build_hud()
@@ -204,3 +205,14 @@ func _build_hud() -> void:
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(0.82, 0.84, 0.91))
 	layer.add_child(hint)
+
+
+func _spawn_raider() -> void:
+	var raider_scene: PackedScene = load("res://scenes/raider.tscn")
+	if raider_scene == null:
+		push_error("Cena do raider não foi carregada.")
+		return
+	var raider: CharacterBody3D = raider_scene.instantiate()
+	raider.name = "Raider_Street_01"
+	raider.position = Vector3(5.0, 0.0, -3.0)
+	add_child(raider)
