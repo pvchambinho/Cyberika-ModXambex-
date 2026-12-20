@@ -157,9 +157,27 @@ func _run() -> void:
 	if migrated_disk_result != OK or not migrated_disk_parser.data is Dictionary or not migrated_disk_parser.data.has("player"):
 		_fail("o novo save não foi gravado no schema aninhado 0.10.0")
 		return
+	# Saves antigos inconsistentes não podem carregar HP acima do máximo.
 	DirAccess.remove_absolute(save_path)
 	DirAccess.remove_absolute(backup_path)
 	DirAccess.remove_absolute(legacy_backup_path)
+	var overcap_legacy: Dictionary = legacy_fixture.duplicate(true)
+	overcap_legacy["hp"] = 150
+	overcap_legacy["max_hp"] = 120
+	var overcap_file := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
+	overcap_file.store_string(JSON.stringify(overcap_legacy))
+	overcap_file.close()
+	var overcap_manager: Node = manager_script.new()
+	root.add_child(overcap_manager)
+	await process_frame
+	var overcap_player: Dictionary = overcap_manager.state.get("player", {})
+	if int(overcap_player.get("hp", -1)) != 120 or int(overcap_player.get("max_hp", -1)) != 120:
+		_fail("migração permitiu integridade acima do máximo")
+		return
+	DirAccess.remove_absolute(save_path)
+	DirAccess.remove_absolute(backup_path)
+	DirAccess.remove_absolute(legacy_backup_path)
+	overcap_manager.queue_free()
 	legacy_manager.queue_free()
 	first.queue_free()
 	second.queue_free()
