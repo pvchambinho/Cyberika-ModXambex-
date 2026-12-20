@@ -108,11 +108,11 @@ func _build_street() -> void:
 	for x in range(-15, 17, 5):
 		_box(self, Vector3(2.4, 0.025, 0.12), Vector3(float(x), -0.035, 0), lane)
 
-	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), PI, Vector3(10.5, 9.2, 6.4))
-	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(10.0, 8.5, 6.2))
-	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(13.0, 0.0, -14.0), Vector3(0.9, 1.0, 0.9), PI, Vector3(9.0, 10.5, 6.0))
-	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(-8.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(9.0, 10.5, 6.0))
-	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.5, 9.2, 6.4))
+	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), 0.0, Vector3(10.5, 9.2, 6.4))
+	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.0, 8.5, 6.2))
+	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(13.0, 0.0, -14.0), Vector3(0.9, 1.0, 0.9), 0.0, Vector3(9.0, 10.5, 6.0))
+	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(-8.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(9.0, 10.5, 6.0))
+	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(10.5, 9.2, 6.4))
 
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
@@ -190,7 +190,33 @@ func _build_player() -> void:
 	add_child(player)
 
 func _build_home_entry_portal() -> void:
+	# Entrada visível e iluminada para a residência da Lagoa da Porta.
+	var entry := Node3D.new()
+	entry.name = "HomeEntryFacade"
+	entry.position = Vector3(0.0, 0.0, 7.65)
+	entry.add_to_group("home_entry_facade")
+	add_child(entry)
+	var frame := _mat(Color(0.035, 0.055, 0.085), 0.72, 0.3)
+	var door := _mat(Color(0.035, 0.16, 0.2), 0.45, 0.28, Color(0.02, 0.32, 0.42))
+	var neon := _mat(Color(0.04, 0.72, 0.92), 0.25, 0.25, Color(0.04, 0.72, 0.92))
+	_box(entry, Vector3(0.22, 3.0, 0.32), Vector3(-1.55, 1.5, 0.0), frame)
+	_box(entry, Vector3(0.22, 3.0, 0.32), Vector3(1.55, 1.5, 0.0), frame)
+	_box(entry, Vector3(3.32, 0.24, 0.32), Vector3(0.0, 3.0, 0.0), frame)
+	_box(entry, Vector3(1.28, 2.55, 0.12), Vector3(0.0, 1.28, -0.12), door)
+	_box(entry, Vector3(0.055, 2.35, 0.04), Vector3(0.0, 1.28, -0.20), neon)
+	_box(entry, Vector3(0.08, 0.42, 0.08), Vector3(0.48, 1.15, -0.25), frame)
+	_box(entry, Vector3(2.65, 0.07, 0.08), Vector3(0.0, 3.28, -0.08), neon)
+	var entry_label := Label3D.new()
+	entry_label.text = "LAGOA DA PORTA"
+	entry_label.font_size = 30
+	entry_label.pixel_size = 0.009
+	entry_label.position = Vector3(0.0, 3.65, -0.12)
+	entry_label.modulate = Color(0.48, 0.9, 1.0)
+	entry_label.outline_size = 6
+	entry.add_child(entry_label)
+
 	var portal := Area3D.new()
+	portal.name = "HomeEntryPortal"
 	portal.set_script(load("res://scripts/door_portal.gd"))
 	portal.destination_scene = "res://scenes/home_interior.tscn"
 	portal.destination_scene_id = "lagoa_da_porta_home"
