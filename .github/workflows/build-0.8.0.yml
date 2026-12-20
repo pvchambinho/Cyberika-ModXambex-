@@ -61,9 +61,12 @@ jobs:
           java -version
           sdkmanager --version
           yes | sdkmanager --licenses >/tmp/android-licenses.log || true
-          sdkmanager --install "platform-tools" "platforms;android-33" "build-tools;33.0.2"
-          test -x /usr/lib/android-sdk/build-tools/33.0.2/aapt
-          test -d /usr/lib/android-sdk/platforms/android-33
+          sdkmanager --sdk_root=/usr/lib/android-sdk --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+          test -x /usr/lib/android-sdk/build-tools/34.0.0/aapt
+          test -d /usr/lib/android-sdk/platforms/android-34
+          test -d /usr/lib/android-sdk/ndk/23.2.8568313
+          test -d /usr/lib/android-sdk/cmake/3.10.2.4988404
+          test -d /usr/lib/android-sdk/cmdline-tools/latest
 
       - name: Prepare official Godot 4.3 Android export templates
         timeout-minutes: 10
