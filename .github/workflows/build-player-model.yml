@@ -43,5 +43,7 @@ jobs:
             echo "Generated player model is unchanged."
           else
             git commit -m "Generate original Tobias City humanoid GLB"
+            git fetch origin development/0.10.0-visual-world-apartment
+            git rebase origin/development/0.10.0-visual-world-apartment
             git push origin HEAD:development/0.10.0-visual-world-apartment
           fi
