@@ -9,7 +9,7 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 - HUD de vida, progressão, moedas e inventário; ModXambex Assist opcional.
 - Jogo do Anjo offline, com pontos, metas locais, recompensas, ranking simulado e ciclo semanal.
 - Migração inicial do save plano da 0.9.3, com backup legado e bloqueio de gravação em falhas de leitura.
-- Sistema de contratos orientado a dados, com objetivos por eventos, pré-requisitos, recompensas e prevenção de resgate duplicado.
+- Sistema de contratos orientado a dados, com campanha introdutória e quatro contratos de facção; objetivos específicos por gangue, pré-requisitos, recompensas e prevenção de resgate duplicado.
 - Serviços transacionais de mercado, fabricação e clínica, com validação de saldo/materiais e rollback em falha de gravação.
 - HUD com painéis acessíveis para Mercado, Oficina, Clínica e contratos.
 - Contatos graybox interativos de Maya (mercado), Dr. Ícaro (clínica) e Razor (quadro de contratos), recuperando os três contatos centrais da 0.9.3.
