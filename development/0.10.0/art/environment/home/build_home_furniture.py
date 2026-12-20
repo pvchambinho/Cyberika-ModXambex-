@@ -1,6 +1,6 @@
 import bpy
 import math
-from mathutils import Vector
+from mathutils import Vector, Matrix
 
 # Original, modular furniture set for the Lagoa da Porta residence.
 bpy.ops.object.select_all(action="SELECT")
@@ -130,6 +130,12 @@ for i in range(7):
     loc = (-3.2 + math.cos(angle)*0.18, 0.95 + (i%3)*0.12, -1.1 + math.sin(angle)*0.18)
     leaf = cube("Plant leaf", loc, (0.14, 0.85, 0.2), green, 0.04)
     leaf.rotation_euler[2] = angle
+
+# Furniture dimensions above are authored in the game's Y-up convention.
+# Convert the whole scene to Blender Z-up before glTF's standard Y-up export conversion.
+axis_to_blender_z_up = Matrix.Rotation(math.radians(90.0), 4, "X")
+for obj in bpy.context.scene.objects:
+    obj.matrix_world = axis_to_blender_z_up @ obj.matrix_world
 
 # Apply modifiers and export a single organized GLB, preserving individual mesh objects.
 bpy.ops.object.select_all(action="SELECT")
