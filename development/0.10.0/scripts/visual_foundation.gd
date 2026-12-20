@@ -200,7 +200,7 @@ func _build_hud() -> void:
 	title.add_theme_color_override("font_color", Color(0.58, 0.91, 1.0))
 	layer.add_child(title)
 	var hint := Label.new()
-	hint.text = "LABORATÓRIO 3D • WASD / SETAS PARA MOVIMENTAR • ARTE TEMPORÁRIA DE ESCALA"
+	hint.text = "LABORATÓRIO 3D • WASD / SETAS • ESPAÇO ATACA • E ENTRA NA RESIDÊNCIA"
 	hint.position = Vector2(28, 54)
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(0.82, 0.84, 0.91))
