@@ -30,7 +30,7 @@ jobs:
           test -f project/project.godot
           test -f project/scripts/main.gd
           test -f project/scenes/main.tscn
-          sed -i '/^rendering\\/textures\\/vram_compression\\/import_etc2_astc=/d' project/project.godot
+          sed -i '\|^rendering/textures/vram_compression/import_etc2_astc=|d' project/project.godot
           if grep -q '^textures/vram_compression/import_etc2_astc=' project/project.godot; then
             sed -i 's|^textures/vram_compression/import_etc2_astc=.*|textures/vram_compression/import_etc2_astc=true|' project/project.godot
           elif grep -q '^\\[rendering\\]' project/project.godot; then
