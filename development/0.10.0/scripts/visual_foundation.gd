@@ -188,7 +188,7 @@ func _build_continuous_world() -> void:
 		region.set_meta("faction_name", str(zone["faction"]))
 		add_child(region)
 		_box(region, Vector3(34.0, 0.06, 34.0), Vector3.ZERO, zone["material"])
-		_add_region_label(region, str(zone["name"]), str(zone["faction"]) + "\\n" + str(zone["gangs"]), zone["color"])
+		_add_region_label(region, str(zone["name"]), str(zone["faction"]) + "\n" + str(zone["gangs"]), zone["color"])
 		_build_zone_gate(region, str(zone["faction"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
@@ -201,7 +201,7 @@ func _build_continuous_world() -> void:
 
 func _add_region_label(parent: Node3D, heading: String, detail: String, tint: Color) -> void:
 	var label := Label3D.new()
-	label.text = heading + "\\n" + detail
+	label.text = heading + "\n" + detail
 	label.font_size = 30
 	label.pixel_size = 0.012
 	label.position = Vector3(0.0, 4.2, 0.0)
