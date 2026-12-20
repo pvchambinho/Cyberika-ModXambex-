@@ -1,0 +1,65 @@
+extends SceneTree
+## Valida aceitação, progressão, desbloqueio e resgate idempotente de missões.
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	SaveManager.new_game()
+	await process_frame
+	var snapshot := MissionManager.get_mission_snapshot()
+	if snapshot.size() != 2 or snapshot[0].get("status", "") != "active":
+		_fail("a missão introdutória não foi aceita automaticamente")
+		return
+	if MissionManager.report_event("unrelated_event", 1) != 0:
+		_fail("evento desconhecido avançou missão")
+		return
+	if MissionManager.report_event("raider_defeated", 1) != 1:
+		_fail("derrotar saqueador não avançou o objetivo")
+		return
+	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
+		_fail("objetivo concluído não liberou resgate")
+		return
+	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
+	var xp_before := int(SaveManager.state.get("player", {}).get("experience", 0))
+	if not MissionManager.claim_reward("first_contact"):
+		_fail("recompensa da missão introdutória não foi resgatada")
+		return
+	if MissionManager.claim_reward("first_contact"):
+		_fail("recompensa da missão foi duplicada")
+		return
+	var player: Dictionary = SaveManager.state.get("player", {})
+	if int(player.get("credits", 0)) != credits_before + 150 or int(player.get("experience", 0)) != xp_before + 80:
+		_fail("créditos ou XP da missão não foram concedidos corretamente")
+		return
+	if SaveManager.get_inventory_quantity("scrap") != 5:
+		_fail("itens da recompensa não foram adicionados ao inventário")
+		return
+	snapshot = MissionManager.get_mission_snapshot()
+	if snapshot[0].get("status", "") != "completed" or snapshot[1].get("status", "") != "active":
+		_fail("missão seguinte não foi desbloqueada após resgate")
+		return
+	if MissionManager.report_event("street_search_completed", 2) != 2:
+		_fail("evento de busca não avançou a missão seguinte")
+		return
+	if not MissionManager.claim_reward("street_cleanup"):
+		_fail("recompensa do contrato de rua não pôde ser resgatada")
+		return
+	if SaveManager.get_inventory_quantity("ammo_cell") != 2:
+		_fail("recompensa de células de energia não foi adicionada")
+		return
+	var manager_script: Script = load("res://scripts/save_manager.gd")
+	var restored: Node = manager_script.new()
+	root.add_child(restored)
+	await process_frame
+	var completed: Array = restored.state.get("world", {}).get("completed_missions", [])
+	if not completed.has("first_contact") or not completed.has("street_cleanup"):
+		_fail("missões concluídas não sobreviveram ao recarregamento do save")
+		return
+	restored.queue_free()
+	print("MISSION_MANAGER_OK: auto-accept, event progress, prerequisites, rewards, anti-duplication and persistence.")
+	quit(0)
+
+func _fail(message: String) -> void:
+	push_error("MISSION_VALIDATION_FAILED: " + message)
+	quit(1)
