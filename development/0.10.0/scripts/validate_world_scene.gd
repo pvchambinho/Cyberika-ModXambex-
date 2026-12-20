@@ -23,6 +23,18 @@ func _run() -> void:
 	if regions.size() != 5 or faction_zones.size() != 4 or roads.size() != 2:
 		_fail("O mapa contínuo precisa ter Centro, quatro zonas e duas avenidas conectadas.")
 		return
+	var landmarks := get_tree().get_nodes_in_group("zone_landmarks")
+	var landmark_buildings := get_tree().get_nodes_in_group("zone_landmark_buildings")
+	if landmarks.size() != 4 or landmark_buildings.size() != 8:
+		_fail("Cada zona precisa de dois marcos arquitetônicos identificáveis.")
+		return
+	var landmark_zones: Dictionary = {}
+	for landmark in landmarks:
+		var landmark_zone := str(landmark.get_meta("zone_id", ""))
+		if not expected_zones.has(landmark_zone) or landmark_zones.has(landmark_zone):
+			_fail("Marco arquitetônico associado a zona inválida ou duplicada.")
+			return
+		landmark_zones[landmark_zone] = true
 	if get_tree().get_nodes_in_group("continuous_world_ground").size() != 1 or get_tree().get_nodes_in_group("continuous_world_ground_collision").size() != 1:
 		_fail("A cidade expandida precisa de piso contínuo e colisão física de 150 x 150.")
 		return
