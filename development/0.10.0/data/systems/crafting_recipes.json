@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "recipes": {
+    "medkit": {
+      "name": "Injetor médico",
+      "description": "Recupera 45 pontos de vida.",
+      "ingredients": [{"id": "scrap", "quantity": 2}],
+      "credits": 35,
+      "result_item": "medkit",
+      "result_quantity": 1
+    },
+    "armor_patch": {
+      "name": "Placa balística",
+      "description": "Proteção corporal básica.",
+      "ingredients": [{"id": "scrap", "quantity": 4}],
+      "credits": 80,
+      "result_item": "armor_patch",
+      "result_quantity": 1
+    },
+    "ammo_cell": {
+      "name": "Célula de energia",
+      "description": "Componente tecnológico.",
+      "ingredients": [{"id": "scrap", "quantity": 1}],
+      "credits": 15,
+      "result_item": "ammo_cell",
+      "result_quantity": 1
+    }
+  }
+}
