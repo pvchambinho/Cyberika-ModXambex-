@@ -97,9 +97,10 @@ func _patrol(delta: float) -> void:
 		_play("idle")
 		if patrol_pause_left <= 0.0:
 			patrol_pause_left = randf_range(patrol_pause_min, patrol_pause_max)
-			_choose_patrol_destination()
 		else:
 			patrol_pause_left = maxf(0.0, patrol_pause_left - delta)
+			if patrol_pause_left <= 0.0:
+				_choose_patrol_destination()
 		return
 	patrol_pause_left = 0.0
 	var direction := offset.normalized()
