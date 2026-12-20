@@ -90,19 +90,9 @@ jobs:
             exit 1
           fi
 
-      - name: Install project Android build template
-        timeout-minutes: 5
-        run: |
-          export PATH="/usr/lib/android-sdk/platform-tools:$PATH"
-          adb start-server
-          adb devices || true
-          godot --headless --editor --path project --install-android-build-template --quit
-          test -d project/android
-          find project/android -maxdepth 4 -type f -print | head -n 40
-
       - name: Export Android debug APK
         timeout-minutes: 15
-        run: godot --verbose --headless --path project --export-debug "Android" project/build/TobiasCity-0.8.0-debug.apk
+        run: godot --verbose --headless --path project --install-android-build-template --export-debug "Android" project/build/TobiasCity-0.8.0-debug.apk
 
       - name: Verify APK
         run: |
