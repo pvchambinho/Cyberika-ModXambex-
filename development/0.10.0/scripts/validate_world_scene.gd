@@ -38,6 +38,18 @@ func _run() -> void:
 	if total_surfaces < 30:
 		_fail("Os cinco edifícios não carregaram as superfícies de materiais esperadas.")
 		return
+	var street_props := get_tree().get_nodes_in_group("street_props")
+	if street_props.size() != 3:
+		_fail("A rua precisa instanciar lixeira, banco e terminal público.")
+		return
+	for prop in street_props:
+		if prop.find_children("*", "MeshInstance3D", true, false).is_empty():
+			_fail("Mobiliário urbano sem malha visível: " + prop.name)
+			return
+	var prop_colliders := world.find_children("*_Collision", "StaticBody3D", true, false)
+	if prop_colliders.size() != 8:
+		_fail("Os cinco edifícios e três objetos urbanos precisam de colisões.")
+		return
 	if world.get_node_or_null("HomeEntryPortal") == null or world.get_node_or_null("HomeEntryFacade") == null:
 		_fail("Entrada residencial visível ou portal interativo ausente.")
 		return
@@ -69,7 +81,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("WORLD_SCENE_OK: five facade modules, street-facing orientation, %d material surfaces, home entrance, player, raider, credits and XP." % total_surfaces)
+	print("WORLD_SCENE_OK: five facade modules, three street props, street-facing orientation, %d material surfaces, home entrance, player, raider, credits and XP." % total_surfaces)
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
