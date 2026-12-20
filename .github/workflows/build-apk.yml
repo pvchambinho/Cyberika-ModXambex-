@@ -32,10 +32,10 @@ jobs:
           test -f project/scripts/main.gd
           test -f project/scenes/main.tscn
           if ! grep -q '^rendering/textures/vram_compression/import_etc2_astc=' project/project.godot; then
-            if grep -q '^\\[rendering\\]' project/project.godot; then
-              sed -i '/^\\[rendering\\]/a rendering/textures/vram_compression/import_etc2_astc=true' project/project.godot
+            if grep -q '^\[rendering\]' project/project.godot; then
+              sed -i '/^\[rendering\]/a rendering/textures/vram_compression/import_etc2_astc=true' project/project.godot
             else
-              printf '\\n[rendering]\\nrendering/textures/vram_compression/import_etc2_astc=true\\n' >> project/project.godot
+              printf '\n[rendering]\nrendering/textures/vram_compression/import_etc2_astc=true\n' >> project/project.godot
             fi
           fi
           grep -q '^rendering/textures/vram_compression/import_etc2_astc=true$' project/project.godot
@@ -48,7 +48,7 @@ jobs:
           test -s /root/debug.keystore
           mkdir -p "$HOME/.config/godot"
           if [ ! -f "$HOME/.config/godot/editor_settings-4.tres" ]; then
-            printf '[gd_resource type="EditorSettings" format=3]\\n[resource]\\n' > "$HOME/.config/godot/editor_settings-4.tres"
+            printf '[gd_resource type="EditorSettings" format=3]\n[resource]\n' > "$HOME/.config/godot/editor_settings-4.tres"
           fi
           cat >> "$HOME/.config/godot/editor_settings-4.tres" <<'EOF'
           export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
@@ -90,8 +90,7 @@ jobs:
             exit 1
           fi
 
-      # This preset uses Godot's standard Android APK template (gradle_build/use_gradle_build=false).
-      # Installing the optional custom Gradle build template is unnecessary and can fail on headless CI.
+      # The Android preset has gradle_build/use_gradle_build=false, so the standard APK template is sufficient.
       - name: Export Android debug APK
         timeout-minutes: 15
         run: godot --verbose --headless --path project --export-debug "Android" project/build/Cyberika-TobiasCity-0.9.3-debug.apk
