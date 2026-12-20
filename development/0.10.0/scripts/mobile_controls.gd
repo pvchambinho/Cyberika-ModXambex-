@@ -11,6 +11,7 @@ func _ready() -> void:
 	_build_direction_button("move_right", "›", Vector2(164, -140))
 	_build_direction_button("move_up", "⌃", Vector2(94, -210))
 	_build_direction_button("move_down", "⌄", Vector2(94, -70))
+	_build_action_button("interact", "E", Vector2(-104, -142))
 
 func _build_direction_button(action: String, caption: String, offset: Vector2) -> void:
 	var button := Button.new()
@@ -32,6 +33,25 @@ func _build_direction_button(action: String, caption: String, offset: Vector2) -
 	button.button_up.connect(func() -> void: Input.action_release(action))
 	add_child(button)
 
+func _build_action_button(action: String, caption: String, offset: Vector2) -> void:
+	var button := Button.new()
+	button.name = "Interact"
+	button.text = caption
+	button.custom_minimum_size = Vector2(76, 76)
+	button.size = Vector2(76, 76)
+	button.anchor_left = 1.0
+	button.anchor_top = 1.0
+	button.anchor_right = 1.0
+	button.anchor_bottom = 1.0
+	button.position = offset
+	button.add_theme_font_size_override("font_size", 26)
+	button.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
+	button.add_theme_stylebox_override("normal", _style(BUTTON_COLOR))
+	button.add_theme_stylebox_override("pressed", _style(ACTIVE_COLOR))
+	button.button_down.connect(func() -> void: Input.action_press(action))
+	button.button_up.connect(func() -> void: Input.action_release(action))
+	add_child(button)
+
 func _style(color: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = color
@@ -47,5 +67,5 @@ func _style(color: Color) -> StyleBoxFlat:
 	return style
 
 func _exit_tree() -> void:
-	for action in ["move_left", "move_right", "move_up", "move_down"]:
+	for action in ["move_left", "move_right", "move_up", "move_down", "interact"]:
 		Input.action_release(action)
