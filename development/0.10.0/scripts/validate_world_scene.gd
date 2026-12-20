@@ -20,6 +20,27 @@ func _run() -> void:
 	if street_buildings.size() != 5:
 		_fail("A rua precisa instanciar os cinco módulos arquitetônicos.")
 		return
+	var total_surfaces := 0
+	for building in street_buildings:
+		if building.position.z > 0.0 and absf(absf(building.rotation.y) - PI) > 0.01:
+			_fail("Fachada do lado sul não está orientada para a rua: " + building.name)
+			return
+		if building.position.z < 0.0 and absf(building.rotation.y) > 0.01:
+			_fail("Fachada do lado norte não está orientada para a rua: " + building.name)
+			return
+		var building_meshes := building.find_children("*", "MeshInstance3D", true, false)
+		for mesh_node in building_meshes:
+			var mesh_instance := mesh_node as MeshInstance3D
+			if mesh_instance.mesh == null:
+				_fail("Edifício contém MeshInstance3D sem malha: " + building.name)
+				return
+			total_surfaces += mesh_instance.mesh.get_surface_count()
+	if total_surfaces < 30:
+		_fail("Os cinco edifícios não carregaram as superfícies de materiais esperadas.")
+		return
+	if world.get_node_or_null("HomeEntryPortal") == null or world.get_node_or_null("HomeEntryFacade") == null:
+		_fail("Entrada residencial visível ou portal interativo ausente.")
+		return
 	var building_colliders := world.find_children("*_Collision", "StaticBody3D", true, false)
 	if building_colliders.size() != 5:
 		_fail("Os cinco edifícios modulares precisam de colisão física.")
@@ -48,7 +69,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("WORLD_SCENE_OK: player, animated raider, defeat, credits and XP.")
+	print("WORLD_SCENE_OK: five facade modules, street-facing orientation, %d material surfaces, home entrance, player, raider, credits and XP." % total_surfaces)
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
