@@ -31,6 +31,18 @@ func _run() -> void:
 	if bodies.size() < 2:
 		_fail("Piso e paredes físicas não foram instanciados.")
 		return
+	var furniture_nodes := get_tree().get_nodes_in_group("home_furniture")
+	if furniture_nodes.size() != 1:
+		_fail("Mobiliário 3D original não foi instanciado na residência.")
+		return
+	var furniture_meshes := furniture_nodes[0].find_children("*", "MeshInstance3D", true, false)
+	if furniture_meshes.size() < 25:
+		_fail("Conjunto residencial precisa conter pelo menos 25 partes de malha detalhadas.")
+		return
+	var furniture_colliders := get_tree().get_nodes_in_group("home_furniture_colliders")
+	if furniture_colliders.size() < 13:
+		_fail("Colisões dos móveis principais não foram integradas aos cômodos.")
+		return
 	var storage := home.get_node_or_null("HomeStorage")
 	if storage == null:
 		_fail("Armário de armazenamento interativo não foi instanciado.")
@@ -111,7 +123,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("HOME_SCENE_OK: player, portal, storage, ModXambex menu, collisions and camera instantiated.")
+	print("HOME_SCENE_OK: original furniture meshes, 13 furniture colliders, player, portal, storage, ModXambex menu and camera instantiated.")
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
