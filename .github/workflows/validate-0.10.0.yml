@@ -41,6 +41,9 @@ jobs:
           test -s development/0.10.0/art/environment/street/lagus_market.glb
           test -s development/0.10.0/art/environment/street/workshop_07.glb
           test -s development/0.10.0/art/environment/street/lagoa_residential.glb
+          test -s development/0.10.0/art/environment/street/street_bin.glb
+          test -s development/0.10.0/art/environment/street/street_bench.glb
+          test -s development/0.10.0/art/environment/street/public_terminal.glb
 
       - name: Import project and validate GDScript
         run: |
