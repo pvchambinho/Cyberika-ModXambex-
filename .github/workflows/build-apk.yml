@@ -17,6 +17,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install download tools
+        run: |
+          apt-get update
+          apt-get install -y curl ca-certificates unzip
+
       - name: Extract Godot project
         run: |
           mkdir -p project
@@ -37,10 +42,12 @@ jobs:
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
           curl -fL --retry 3 -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p /tmp/godot-templates
           unzip -oq /tmp/godot-templates.tpz -d /tmp/godot-templates
           TEMPLATE_DIR=$(find /tmp/godot-templates -type f -name 'android_debug.apk' -printf '%h' | head -n 1)
           if [ -z "$TEMPLATE_DIR" ]; then
             echo "Android export templates not found in downloaded package."
+            find /tmp/godot-templates -maxdepth 3 -type f | head -n 30
             exit 1
           fi
           cp -a "$TEMPLATE_DIR"/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
