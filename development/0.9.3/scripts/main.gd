@@ -165,7 +165,7 @@ func _update_enemies(delta: float) -> void:
 		e.cooldown = maxf(0.0, float(e.cooldown) - delta)
 		if distance > 1.05 and distance < 10.0:
 			var direction := to_player.normalized()
-			var candidate := e.pos + direction * float(e.speed) * delta
+			var candidate: Vector2 = e.pos + direction * float(e.speed) * delta
 			candidate.x = clampf(candidate.x, 1.0, MAP_W - 2.0)
 			candidate.y = clampf(candidate.y, 1.0, MAP_H - 2.0)
 			if _can_move_to(candidate) and candidate.distance_to(player_grid) > 0.72:
@@ -1008,3 +1008,170 @@ func _claim_angel_shared() -> void:
 	archangel_tokens += 20
 	_save_game(false)
 	_open_angel_game()
+func _angel_rank_prize() -> int:
+	var rank := _angel_player_rank()
+	if rank == 1: return 20
+	if rank == 2: return 12
+	if rank == 3: return 8
+	return 3
+
+func _claim_angel_rank() -> void:
+	if angel_rank_reward_claimed or angel_points < 300: return
+	angel_rank_reward_claimed = true
+	archangel_tokens += _angel_rank_prize()
+	_save_game(false)
+	_open_angel_game()
+
+func _open_angel_shop() -> void:
+	_make_panel("RECOMPENSAS EXCLUSIVAS // ANJO")
+	_panel_text("Fichas do Arcanjo: %d" % archangel_tokens, Color("ffe29a"))
+	_panel_text("Injetor premium — 8 fichas. Recupera 45 pontos de vida.")
+	_panel_button("RESGATAR INJETOR — 8 FICHAS", _buy_angel_medkit)
+	_panel_text("Caixa de componentes — 15 fichas. Contém sucata e créditos.")
+	_panel_button("RESGATAR CAIXA — 15 FICHAS", _buy_angel_crate)
+	_panel_button("VOLTAR AO JOGO DO ANJO", _open_angel_game)
+
+func _buy_angel_medkit() -> void:
+	if archangel_tokens < 8: _set_message("Fichas do Arcanjo insuficientes."); return
+	archangel_tokens -= 8
+	_add_item("medkit", 1)
+	_save_game(false)
+	_open_angel_shop()
+
+func _buy_angel_crate() -> void:
+	if archangel_tokens < 15: _set_message("Fichas do Arcanjo insuficientes."); return
+	archangel_tokens -= 15
+	credits += 100
+	_add_item("scrap", 4)
+	_save_game(false)
+	_open_angel_shop()
+
+func _toggle_mod_menu() -> void:
+	if mod_menu_open:
+		_close_panel()
+		mod_menu_open = false
+		return
+	mod_menu_open = true
+	_open_mod_menu()
+
+func _open_mod_menu() -> void:
+	_make_panel("MOD MENU // ASSISTÊNCIA LOCAL")
+	_panel_text("Painel flutuante de assistência single-player. Não é necessário para progredir.")
+	_panel_text("Estado: %s" % ("ATIVADO" if mod_assist_enabled else "DESATIVADO"), Color("ffe29a"))
+	_panel_button("ATIVAR / DESATIVAR ASSISTÊNCIA", _toggle_mod_assist)
+	if mod_assist_enabled:
+		_panel_button("SUPRIMENTO DE EMERGÊNCIA — +1 INJETOR", _mod_emergency_medkit)
+		_panel_button("AUXÍLIO DE CRÉDITOS — +100", _mod_emergency_credits)
+		_panel_button("RESTAURAR VIDA", _mod_heal)
+	_panel_button("FECHAR PAINEL", _toggle_mod_menu)
+
+func _toggle_mod_assist() -> void:
+	mod_assist_enabled = not mod_assist_enabled
+	_save_game(false)
+	_open_mod_menu()
+
+func _mod_emergency_medkit() -> void:
+	if not mod_assist_enabled: return
+	_add_item("medkit", 1)
+	_set_message("Assistência: 1 injetor adicionado.", 2.0)
+	_save_game(false)
+	_open_mod_menu()
+
+func _mod_emergency_credits() -> void:
+	if not mod_assist_enabled: return
+	credits += 100
+	_set_message("Assistência: +100 créditos.", 2.0)
+	_save_game(false)
+	_open_mod_menu()
+
+func _mod_heal() -> void:
+	if not mod_assist_enabled: return
+	hp = max_hp
+	_set_message("Assistência: integridade restaurada.", 2.0)
+	_save_game(false)
+	_open_mod_menu()
+
+func iso(g: Vector2) -> Vector2:
+	return Vector2((g.x - g.y) * TILE_W * 0.5, (g.x + g.y) * TILE_H * 0.5)
+
+func _draw() -> void:
+	if interior_id != "":
+		_draw_interior()
+		return
+	var center := get_viewport_rect().size * 0.5
+	var origin := center - iso(player_grid)
+	for y in range(MAP_H):
+		for x in range(MAP_W):
+			var p := origin + iso(Vector2(x, y))
+			var color := Color("17283b") if (x + y) % 2 == 0 else Color("1b3045")
+			if district_id == "industrial":
+				color = Color("30302b") if (x + y) % 2 == 0 else Color("39372f")
+			elif district_id == "porto":
+				color = Color("18343a") if (x + y) % 2 == 0 else Color("204149")
+			if x == 0 or y == 0 or x == MAP_W - 1 or y == MAP_H - 1:
+				color = Color("101b2a")
+			draw_colored_polygon(PackedVector2Array([p + Vector2(0,-TILE_H/2), p + Vector2(TILE_W/2,0), p + Vector2(0,TILE_H/2), p + Vector2(-TILE_W/2,0)]), color)
+	if district_id == "centro":
+		_draw_building(origin, Vector2(5, 5), Color("263d59"), "TORRE NEXUS")
+		_draw_building(origin, Vector2(16, 6), Color("3b294e"), "MERCADO")
+		_draw_building(origin, Vector2(6, 16), Color("263b48"), "CLÍNICA")
+		_draw_building(origin, Vector2(16, 16), Color("4a2450"), "BOATE DO ANJO")
+	elif district_id == "industrial":
+		_draw_building(origin, Vector2(5, 5), Color("514333"), "USINA 09")
+		_draw_building(origin, Vector2(16, 5), Color("4b4938"), "FERRO-VELHO")
+		_draw_building(origin, Vector2(6, 16), Color("393b40"), "FUNDIÇÃO")
+		_draw_building(origin, Vector2(16, 16), Color("55402e"), "DEPÓSITO")
+	else:
+		_draw_building(origin, Vector2(5, 5), Color("24454b"), "ARMAZÉM 12")
+		_draw_building(origin, Vector2(16, 6), Color("31515a"), "DOCAS")
+		_draw_building(origin, Vector2(6, 16), Color("29434a"), "ESTALEIRO")
+		_draw_building(origin, Vector2(16, 16), Color("3b4850"), "MERCADO NEGRO")
+	for building in _building_entries():
+		var door_point := center + iso((building.pos + Vector2(0,1.8)) - player_grid)
+		draw_circle(door_point, 7, Color("ffe29a"))
+		draw_circle(door_point, 12, Color("ffe29a", 0.22))
+	if district_id == "centro":
+		for npc in npc_data:
+			var np := center + iso(npc.pos - player_grid)
+			draw_circle(np + Vector2(0, 8), 11, Color(0,0,0,0.35))
+			draw_colored_polygon(PackedVector2Array([np+Vector2(0,-17),np+Vector2(12,-3),np+Vector2(8,14),np+Vector2(-8,14),np+Vector2(-12,-3)]), npc.color)
+			draw_circle(np + Vector2(0,-9), 6, Color("f0c9a6"))
+			draw_string(ThemeDB.fallback_font, np + Vector2(-42,-27), str(npc.name).split(" // ")[0], HORIZONTAL_ALIGNMENT_LEFT, 90, 10, Color("fff1c9"))
+	for spot in _angel_search_spots():
+		var sp: Vector2 = spot.pos
+		var screen_spot := center + iso(sp - player_grid)
+		var spot_key := str(spot.id)
+		var used := searched_spots.has(spot_key)
+		draw_rect(Rect2(screen_spot + Vector2(-13,-12), Vector2(26,22)), Color("394b55") if not used else Color("202b32"))
+		draw_rect(Rect2(screen_spot + Vector2(-13,-12), Vector2(26,22)), Color("8ff7ff") if not used else Color("52616a"), false, 2.0)
+		draw_string(ThemeDB.fallback_font, screen_spot + Vector2(-25,-18), "LIXO" if str(spot.kind) == "bin" else "CAIXA", HORIZONTAL_ALIGNMENT_LEFT, 60, 9, Color("ffe29a"))
+	for item in loot:
+		var lp := center + iso(item.pos - player_grid)
+		draw_circle(lp, 8, Color("ffd66e"))
+		draw_circle(lp, 13, Color("ffd66e", 0.25))
+	for e in enemies:
+		if not bool(e.alive):
+			continue
+		var ep := center + iso(e.pos - player_grid)
+		draw_circle(ep + Vector2(0, 9), 13, Color(0,0,0,0.35))
+		var enemy_color := Color("ed5b68")
+		if str(e.name) in ["CORREDOR", "BATEDOR"]: enemy_color = Color("e6a84f")
+		elif str(e.name) in ["BRUTAMONTES", "CAPATAZ", "BRUTAMONTES DO CAIS"]: enemy_color = Color("a66be0")
+		elif str(e.name) in ["DRONE HOSTIL"]: enemy_color = Color("65d6a4")
+		draw_colored_polygon(PackedVector2Array([ep+Vector2(0,-19),ep+Vector2(14,-3),ep+Vector2(9,17),ep+Vector2(-9,17),ep+Vector2(-14,-3)]), enemy_color)
+		draw_circle(ep + Vector2(0,-10), 6, Color("e6b49c"))
+		draw_string(ThemeDB.fallback_font, ep + Vector2(-30,-36), str(e.name), HORIZONTAL_ALIGNMENT_LEFT, 90, 9, Color("f5e7ff"))
+		draw_rect(Rect2(ep + Vector2(-16,-30), Vector2(32,4)), Color("381d2b"))
+		draw_rect(Rect2(ep + Vector2(-16,-30), Vector2(32.0 * float(e.hp) / float(e.max_hp),4)), Color("ff6478"))
+	var pp := center
+	_draw_player(pp)
+	if attack_flash > 0.0:
+		draw_arc(pp + player_facing * 48, 42, -1.2, 1.2, 24, Color("ffca62", attack_flash), 5.0)
+
+func _draw_building(origin: Vector2, grid: Vector2, color: Color, label: String) -> void:
+	var p := origin + iso(grid)
+	var w := 82.0
+	var h := 72.0
+	draw_colored_polygon(PackedVector2Array([p+Vector2(-w/2,-TILE_H/2),p+Vector2(0,-TILE_H/2-h),p+Vector2(w/2,-TILE_H/2),p+Vector2(0,h/2-TILE_H/2)]), color.lightened(0.12))
+	draw_colored_polygon(PackedVector2Array([p+Vector2(0,-TILE_H/2-h),p+Vector2(w/2,-TILE_H/2),p+Vector2(w/2,h-TILE_H/2),p+Vector2(0,h/2-TILE_H/2)]), color.darkened(0.25))
+	draw_string(ThemeDB.fallback_font, p+Vector2(-42,-TILE_H/2-h-8), label, HORIZONTAL_ALIGNMENT_LEFT, 110, 12, Color("8ff7ff"))
