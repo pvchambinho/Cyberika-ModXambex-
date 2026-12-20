@@ -1,0 +1,47 @@
+name: Build original Tobias City player model
+
+on:
+  push:
+    branches: [ development/0.10.0-visual-world-apartment ]
+    paths:
+      - 'development/0.10.0/art/characters/player/build_player.py'
+      - '.github/workflows/build-player-model.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-player-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: development/0.10.0-visual-world-apartment
+          fetch-depth: 0
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Generate original rigged humanoid GLB
+        env:
+          TOBIAS_PLAYER_GLB: development/0.10.0/art/characters/player/player.glb
+        run: |
+          blender --background --factory-startup --python development/0.10.0/art/characters/player/build_player.py
+          test -s development/0.10.0/art/characters/player/player.glb
+
+      - name: Commit generated model
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add development/0.10.0/art/characters/player/player.glb
+          if git diff --cached --quiet; then
+            echo "Generated player model is unchanged."
+          else
+            git commit -m "Generate original Tobias City humanoid GLB"
+            git push origin HEAD:development/0.10.0-visual-world-apartment
+          fi
