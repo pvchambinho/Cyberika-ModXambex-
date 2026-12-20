@@ -1,0 +1,27 @@
+extends SceneTree
+## Confere que o GLB exportado contém malha, esqueleto e animações esperadas.
+
+func _initialize() -> void:
+	var packed: PackedScene = load("res://art/characters/player/player.glb")
+	if packed == null:
+		_fail("GLB do protagonista não foi importado como PackedScene.")
+		return
+	var model := packed.instantiate()
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	var animators := model.find_children("*", "AnimationPlayer", true, false)
+	if meshes.is_empty() or skeletons.is_empty() or animators.is_empty():
+		_fail("GLB sem malha, esqueleto ou AnimationPlayer.")
+		return
+	var animator := animators[0] as AnimationPlayer
+	for clip in ["idle", "walk", "attack"]:
+		if not animator.has_animation(clip):
+			_fail("Clip de animação ausente: " + clip)
+			return
+	print("PLAYER_ASSET_OK: %d meshes, %d skeletons, idle/walk/attack." % [meshes.size(), skeletons.size()])
+	model.free()
+	quit(0)
+
+func _fail(message: String) -> void:
+	push_error("PLAYER_ASSET_VALIDATION_FAILED: " + message)
+	quit(1)
