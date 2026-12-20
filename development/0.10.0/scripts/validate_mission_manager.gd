@@ -5,10 +5,19 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	SaveManager.new_game()
-	MissionManager.initialize_campaign()
+	var save_script: Script = load("res://scripts/save_manager.gd")
+	var save_manager: Node = save_script.new()
+	save_manager.name = "SaveManager"
+	root.add_child(save_manager)
+	save_manager.new_game()
+	var mission_script: Script = load("res://scripts/mission_manager.gd")
+	var mission_manager: Node = mission_script.new()
+	mission_manager.name = "MissionManager"
+	root.add_child(mission_manager)
 	await process_frame
-	var snapshot := MissionManager.get_mission_snapshot()
+	mission_manager.initialize_campaign()
+	await process_frame
+	var snapshot := mission_manager.get_mission_snapshot()
 	if snapshot.size() != 2 or snapshot[0].get("status", "") != "active":
 		_fail("a missão introdutória não foi aceita automaticamente")
 		return
@@ -21,7 +30,7 @@ func _run() -> void:
 	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
 		_fail("objetivo concluído não liberou resgate")
 		return
-	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
+	var credits_before := int(save_manager.state.get("player", {}).get("credits", 0))
 	var level_before := int(SaveManager.state.get("player", {}).get("level", 1))
 	var max_hp_before := int(SaveManager.state.get("player", {}).get("max_hp", 100))
 	if not MissionManager.claim_reward("first_contact"):
