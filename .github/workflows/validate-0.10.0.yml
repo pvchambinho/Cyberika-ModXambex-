@@ -43,7 +43,11 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_home_data.gd
 
-      - name: Instantiate residential scene and validate interactions\n        run: |\n          godot --headless --path development/0.10.0 --script res://scripts/validate_home_scene.gd\n\n      - name: Validate territorial atlas rules
+      - name: Instantiate residential scene and validate interactions
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_home_scene.gd
+
+      - name: Validate territorial atlas rules
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_world_atlas.gd
 
