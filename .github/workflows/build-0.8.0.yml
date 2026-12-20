@@ -116,10 +116,14 @@ jobs:
           test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
 
       - name: Install Godot Android build template into project
-        timeout-minutes: 5
+        timeout-minutes: 3
         run: |
-          "$GODOT_BIN" --headless --editor --path project --install-android-build-template
-          test -d project/android/build
+          TEMPLATE_ROOT="$HOME/.local/share/godot/export_templates/4.3.stable"
+          test -s "$TEMPLATE_ROOT/android_source.zip"
+          mkdir -p project/android
+          unzip -oq "$TEMPLATE_ROOT/android_source.zip" -d project/android
+          echo "Installed Android template files:"
+          find project/android -maxdepth 3 -type f | sort | head -n 80
           test -s project/android/build/build.gradle
 
       - name: Validate Godot project
