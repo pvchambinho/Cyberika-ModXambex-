@@ -32,6 +32,7 @@ jobs:
           test -s development/0.10.0/scenes/validate_home_scene.tscn
           test -s development/0.10.0/scenes/validate_world_scene.tscn
           test -s development/0.10.0/data/world/home_lagoa_da_porta.json
+          test -s development/0.10.0/data/world/faction_roster_draft.json
           test -s development/0.10.0/art/characters/player/player.glb
 
       - name: Import project and validate GDScript
@@ -74,6 +75,10 @@ jobs:
       - name: Validate territorial atlas rules
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_world_atlas.gd
+
+      - name: Validate four-faction eight-gang roster
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_faction_roster.gd
 
       - name: Run scene smoke test
         run: |
