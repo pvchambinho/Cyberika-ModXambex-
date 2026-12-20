@@ -3,13 +3,18 @@ extends Node3D
 ## a etapa de arte substituirá estes volumes por assets originais detalhados.
 
 const PLAYER_SCENE := "res://scenes/player.tscn"
-const PORTAL_SCRIPT := preload("res://scripts/door_portal.gd")\nvar player: Node3D\nvar camera: Camera3D
+const PORTAL_SCRIPT := preload("res://scripts/door_portal.gd")
+var player: Node3D
+var camera: Camera3D
 
 func _ready() -> void:
 	_build_shell()
 	_build_room_labels()
 	_spawn_player()
-	_build_exit()\n	_build_camera_and_hud()\n	var touch_controls := load("res://scripts/mobile_controls.gd").new()\n\tadd_child(touch_controls)
+	_build_exit()
+	_build_camera_and_hud()
+	var touch_controls := load("res://scripts/mobile_controls.gd").new()
+	add_child(touch_controls)
 
 func _process(delta: float) -> void:
 	if is_instance_valid(camera) and is_instance_valid(player):
