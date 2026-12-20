@@ -231,8 +231,8 @@ func _attach_angel_search_spot(prop: Node3D) -> void:
 	var spot := Area3D.new()
 	spot.name = "AngelSearchSpot"
 	spot.set_script(load("res://scripts/street_search_spot.gd"))
-	spot.spot_id = "lagus_street_bin_01"
-	spot.spot_kind = "bin"
+	spot.set("spot_id", "lagus_street_bin_01")
+	spot.set("spot_kind", "bin")
 	spot.position = Vector3(0.0, 0.75, 0.0)
 	var shape := SphereShape3D.new()
 	shape.radius = 1.7
