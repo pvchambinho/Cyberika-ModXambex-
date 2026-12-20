@@ -5,6 +5,7 @@ extends Node
 const SAVE_PATH := "user://tobias_city_save.json"
 const TEMP_PATH := "user://tobias_city_save.tmp"
 const BACKUP_PATH := "user://tobias_city_save.bak"
+const LEGACY_BACKUP_PATH := "user://tobias_city_save.0.9.3.bak"
 const SAVE_VERSION := 2
 
 var state: Dictionary = {}
@@ -94,12 +95,21 @@ func _load_from_path(path: String) -> bool:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return false
+	var raw_text := file.get_as_text()
 	var parser := JSON.new()
-	var parse_result := parser.parse(file.get_as_text())
+	var parse_result := parser.parse(raw_text)
 	file.close()
 	if parse_result != OK or not parser.data is Dictionary:
 		return false
 	var loaded: Dictionary = parser.data
+	# 0.9.3 used a flat save_schema_version payload rather than the nested
+	# save_version/player schema. Preserve the original bytes before migration.
+	if not loaded.has("save_version") and loaded.has("save_schema_version") and not loaded.has("player"):
+		if not _preserve_legacy_save(raw_text):
+			push_error("SaveManager: não foi possível preservar o save 0.9.3 original; migração cancelada.")
+			return false
+		state = _migrate_legacy_093(loaded)
+		return true
 	var version := int(loaded.get("save_version", -1))
 	if version < 1 or version > SAVE_VERSION:
 		return false
@@ -109,6 +119,75 @@ func _load_from_path(path: String) -> bool:
 	loaded["save_version"] = SAVE_VERSION
 	state = loaded
 	return true
+
+func _preserve_legacy_save(raw_text: String) -> bool:
+	if FileAccess.file_exists(LEGACY_BACKUP_PATH):
+		var existing := FileAccess.open(LEGACY_BACKUP_PATH, FileAccess.READ)
+		if existing != null:
+			var same_content := existing.get_as_text() == raw_text
+			existing.close()
+			if same_content:
+				return true
+			push_error("SaveManager: já existe um backup legado diferente; não será sobrescrito.")
+			return false
+	var backup := FileAccess.open(LEGACY_BACKUP_PATH, FileAccess.WRITE)
+	if backup == null:
+		return false
+	backup.store_string(raw_text)
+	backup.flush()
+	backup.close()
+	return FileAccess.file_exists(LEGACY_BACKUP_PATH)
+
+func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
+	var migrated := _default_state()
+	var player: Dictionary = migrated["player"]
+	player["hp"] = clampi(int(legacy.get("hp", player["hp"])), 0, 9999)
+	player["max_hp"] = clampi(int(legacy.get("max_hp", player["max_hp"])), 1, 9999)
+	player["credits"] = maxi(0, int(legacy.get("credits", player["credits"])))
+	player["hypercoins"] = maxi(0, int(legacy.get("hypercoins", player["hypercoins"])))
+	player["angel_tokens"] = maxi(0, int(legacy.get("archangel_tokens", player["angel_tokens"])))
+	player["inventory"] = legacy.get("inventory", player["inventory"]).duplicate(true) if legacy.get("inventory", player["inventory"]) is Array else player["inventory"]
+	player["equipped_weapon"] = str(legacy.get("equipped_weapon", player["equipped_weapon"]))
+	player["weapon_damage"] = 42 if player["equipped_weapon"] == "pistol_mk2" else int(player.get("weapon_damage", 28))
+	player["armor_level"] = maxi(0, int(legacy.get("armor_level", player["armor_level"])))
+	player["level"] = clampi(int(legacy.get("level", player["level"])), 1, 999)
+	player["experience"] = clampi(int(legacy.get("xp", player["experience"])), 0, 999999)
+	player["kills"] = maxi(0, int(legacy.get("kills", player["kills"])))
+	migrated["player"] = player
+
+	var world: Dictionary = migrated["world"]
+	var old_district := str(legacy.get("district_id", "centro"))
+	world["district_id"] = old_district if ["centro", "industrial", "porto"].has(old_district) else "centro"
+	world["district_kills"] = legacy.get("district_kills", world["district_kills"]).duplicate(true) if legacy.get("district_kills", world["district_kills"]) is Dictionary else world["district_kills"]
+	world["district_contract_claimed"] = legacy.get("district_contract_claimed", world["district_contract_claimed"]).duplicate(true) if legacy.get("district_contract_claimed", world["district_contract_claimed"]) is Dictionary else world["district_contract_claimed"]
+	world["interior_rewards"] = legacy.get("interior_rewards", {}).duplicate(true) if legacy.get("interior_rewards", {}) is Dictionary else {}
+	world["mission_complete"] = bool(legacy.get("mission_complete", false))
+	world["razor_reward_claimed"] = bool(legacy.get("razor_reward_claimed", false))
+	world["legacy_position_2d"] = {
+		"x": float(legacy.get("player_x", 11.0)),
+		"y": float(legacy.get("player_y", 11.0))
+	}
+	world["legacy_outdoor_position_2d"] = {
+		"x": float(legacy.get("outdoor_x", 11.0)),
+		"y": float(legacy.get("outdoor_y", 11.0))
+	}
+	world["legacy_interior_id"] = str(legacy.get("interior_id", ""))
+	migrated["world"] = world
+
+	var angel: Dictionary = migrated["angel_game"]
+	angel["points"] = maxi(0, int(legacy.get("angel_points", 0)))
+	angel["shared_points"] = maxi(0, int(legacy.get("angel_shared_points", 0)))
+	angel["personal_claimed"] = bool(legacy.get("angel_personal_claimed", false))
+	angel["shared_claimed"] = bool(legacy.get("angel_shared_claimed", false))
+	angel["rank_reward_claimed"] = bool(legacy.get("angel_rank_reward_claimed", false))
+	angel["week_id"] = str(legacy.get("angel_week_id", ""))
+	angel["week_history"] = legacy.get("angel_week_history", []).duplicate(true) if legacy.get("angel_week_history", []) is Array else []
+	angel["searched_spots"] = legacy.get("searched_spots", []).duplicate(true) if legacy.get("searched_spots", []) is Array else []
+	migrated["angel_game"] = angel
+	migrated["modxambex"] = {"assist_enabled": bool(legacy.get("mod_assist_enabled", true))}
+	# Keep the complete source payload for audit/recovery, including future fields.
+	migrated["legacy_0_9_3"] = legacy.duplicate(true)
+	return migrated
 
 func save_game() -> bool:
 	if state.is_empty():
