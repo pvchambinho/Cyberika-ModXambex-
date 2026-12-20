@@ -1,0 +1,67 @@
+name: Build original Tobias City home furniture
+
+on:
+  push:
+    branches: [ development/0.10.0-visual-world-apartment ]
+    paths:
+      - 'development/0.10.0/art/environment/home/build_home_furniture.py'
+      - '.github/workflows/build-home-assets.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: tobias-city-home-assets-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-home-assets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: development/0.10.0-visual-world-apartment
+          fetch-depth: 0
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Generate original residence furniture GLB
+        run: |
+          mkdir -p development/0.10.0/art/environment/home
+          blender --background --factory-startup --python development/0.10.0/art/environment/home/build_home_furniture.py
+          python3 - <<'PY'
+          from pathlib import Path
+          asset = Path("development/0.10.0/art/environment/home/home_furniture.glb")
+          data = asset.read_bytes()
+          assert data[:4] == b"glTF", "Invalid GLB header"
+          assert len(data) > 30000, f"Furniture GLB unexpectedly small: {len(data)} bytes"
+          print(f"HOME_FURNITURE_GLB_OK: {len(data)} bytes")
+          PY
+
+      - name: Commit generated furniture asset
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add development/0.10.0/art/environment/home/home_furniture.glb
+          if git diff --cached --quiet; then
+            echo "Generated home furniture is unchanged."
+          else
+            git commit -m "Generate original Lagoa da Porta home furniture GLB"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin development/0.10.0-visual-world-apartment
+              git rebase origin/development/0.10.0-visual-world-apartment
+              if git push origin HEAD:development/0.10.0-visual-world-apartment; then
+                exit 0
+              fi
+              echo "Branch moved during push; retrying rebase ($attempt/5)."
+              sleep 3
+            done
+            echo "Could not publish generated home furniture after five retries."
+            exit 1
+          fi
