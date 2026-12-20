@@ -39,6 +39,35 @@ func _initialize() -> void:
 		if int(faction_ids[faction_id]) != 2:
 			_fail("Uma facção não possui exatamente duas gangues.")
 			return
+	var atlas_file := FileAccess.open("res://data/world/territorial_atlas.json", FileAccess.READ)
+	if atlas_file == null:
+		_fail("Atlas territorial não encontrado.")
+		return
+	var atlas = JSON.parse_string(atlas_file.get_as_text())
+	atlas_file.close()
+	if not atlas is Dictionary:
+		_fail("Atlas territorial inválido.")
+		return
+	var atlas_factions: Array = atlas.get("world_model", {}).get("factions", [])
+	var atlas_gangs: Array = atlas.get("world_model", {}).get("gangs", [])
+	for faction in factions:
+		var atlas_faction: Dictionary = {}
+		for candidate in atlas_factions:
+			if str(candidate.get("id", "")) == str(faction.get("id", "")):
+				atlas_faction = candidate
+				break
+		if atlas_faction.is_empty() or str(atlas_faction.get("name", "")) != str(faction.get("name", "")) or str(atlas_faction.get("dominant_zone_id", "")) != str(faction.get("zone_id", "")):
+			_fail("Nome ou zona da facção diverge entre roster e atlas: " + str(faction.get("id", "")))
+			return
+	for gang in gangs:
+		var atlas_gang: Dictionary = {}
+		for candidate in atlas_gangs:
+			if str(candidate.get("id", "")) == str(gang.get("id", "")):
+				atlas_gang = candidate
+				break
+		if atlas_gang.is_empty() or str(atlas_gang.get("name", "")) != str(gang.get("name", "")) or str(atlas_gang.get("faction_id", "")) != str(gang.get("faction_id", "")):
+			_fail("Nome ou facção da gangue diverge entre roster e atlas: " + str(gang.get("id", "")))
+			return
 	print("FACTION_ROSTER_OK: 4 fictional factions, 8 gangs, 2 per faction; cartography untouched.")
 	quit(0)
 
