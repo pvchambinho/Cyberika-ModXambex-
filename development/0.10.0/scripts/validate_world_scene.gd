@@ -16,6 +16,33 @@ func _run() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().physics_frame
+	# O mundo precisa ser uma única superfície contínua com Centro e quatro zonas cardeais.
+	var regions := get_tree().get_nodes_in_group("world_regions")
+	var faction_zones := get_tree().get_nodes_in_group("world_faction_zones")
+	var roads := get_tree().get_nodes_in_group("world_roads")
+	if regions.size() != 5 or faction_zones.size() != 4 or roads.size() != 2:
+		_fail("O mapa contínuo precisa ter Centro, quatro zonas e duas avenidas conectadas.")
+		return
+	if get_tree().get_nodes_in_group("continuous_world_ground").size() != 1 or get_tree().get_nodes_in_group("continuous_world_ground_collision").size() != 1:
+		_fail("A cidade expandida precisa de piso contínuo e colisão física de 150 x 150.")
+		return
+	if world.get_node_or_null("Region_Centro") == null:
+		_fail("O núcleo central comercial está ausente.")
+		return
+	var expected_zones := {
+		"zone_a": Vector3(0.0, 0.0, -50.0),
+		"zone_b": Vector3(50.0, 0.0, 0.0),
+		"zone_c": Vector3(0.0, 0.0, 50.0),
+		"zone_d": Vector3(-50.0, 0.0, 0.0)
+	}
+	for zone_node in faction_zones:
+		var zone_id := str(zone_node.get_meta("zone_id", ""))
+		if not expected_zones.has(zone_id) or not (zone_node as Node3D).position.is_equal_approx(expected_zones.get(zone_id, Vector3.ZERO)):
+			_fail("Zona territorial fora da posição cardeal esperada: " + zone_id)
+			return
+	if get_tree().get_nodes_in_group("world_bounds").size() != 4:
+		_fail("Os limites externos da cidade precisam proteger o mapa sem bloquear as avenidas internas.")
+		return
 	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
 	if street_buildings.size() != 5:
 		_fail("A rua precisa instanciar os cinco módulos arquitetônicos.")
