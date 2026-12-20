@@ -79,6 +79,19 @@ func _run() -> void:
 	if not contact_ids.has("maya") or not contact_ids.has("dr_icaro") or not contact_ids.has("razor"):
 		_fail("os três contatos da campanha 0.9.3 não foram preservados.")
 		return
+	var economy_panel := hud.get_node_or_null("EconomyServicesPanel")
+	hud.call("open_contact", "maya")
+	if not economy_panel.visible:
+		_fail("Maya não abriu o Mercado.")
+		return
+	hud.call("open_contact", "dr_icaro")
+	if not economy_panel.visible:
+		_fail("Dr. Ícaro não abriu a Clínica.")
+		return
+	hud.call("open_contact", "razor")
+	if not economy_panel.visible:
+		_fail("Razor não abriu o quadro de contratos.")
+		return
 	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
