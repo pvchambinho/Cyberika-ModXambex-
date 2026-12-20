@@ -42,6 +42,7 @@ jobs:
           test -s development/0.10.0/project.godot
           test -s development/0.10.0/scenes/visual_foundation.tscn
           test -s development/0.10.0/scripts/visual_foundation.gd
+          test -s development/0.10.0/scripts/street_search_spot.gd
           test -s development/0.10.0/scenes/home_interior.tscn
           test -s development/0.10.0/scenes/validate_home_scene.tscn
           test -s development/0.10.0/scenes/validate_world_scene.tscn
