@@ -1,0 +1,53 @@
+extends CharacterBody3D
+## Controlador reutilizável do protagonista. A malha atual é apenas placeholder;
+## o nó VisualRoot será substituído por um personagem humano rigado (GLB).
+
+@export var walk_speed: float = 4.2
+@export var acceleration: float = 18.0
+@export var gravity: float = 18.0
+@export var turn_speed: float = 12.0
+@export var scene_id: String = "lagoa_da_porta_outside"
+
+var autosave_elapsed := 0.0
+const AUTOSAVE_INTERVAL := 15.0
+
+func _ready() -> void:
+	if SaveManager.state.get("player", {}).get("scene_id", "") == scene_id:
+		global_position = SaveManager.get_player_position()
+		visual_root.rotation.y = float(SaveManager.state["player"].get("rotation_y", 0.0))
+
+@onready var visual_root: Node3D = $VisualRoot
+
+func _physics_process(delta: float) -> void:
+	var input_2d := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var direction := Vector3(input_2d.x, 0.0, input_2d.y)
+	if direction.length_squared() > 1.0:
+		direction = direction.normalized()
+
+	var target_velocity := direction * walk_speed
+	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
+	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
+
+	if not is_on_floor():
+		velocity.y -= gravity * delta
+	else:
+		velocity.y = 0.0
+
+	if direction.length_squared() > 0.0025:
+		var target_yaw := atan2(direction.x, direction.z)
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
+
+	move_and_slide()
+	autosave_elapsed += delta
+	if autosave_elapsed >= AUTOSAVE_INTERVAL:
+		_save_player_state()
+		autosave_elapsed = 0.0
+
+func _save_player_state() -> void:
+	if Engine.is_editor_hint():
+		return
+	SaveManager.set_player_transform(scene_id, global_position, visual_root.rotation.y)
+	SaveManager.save_game()
+
+func _exit_tree() -> void:
+	_save_player_state()
