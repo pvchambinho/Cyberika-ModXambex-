@@ -136,6 +136,19 @@ func _run() -> void:
 	if int(respawn_data.get("credits", 0)) != credits_before - 5:
 		_fail("Penalidade de Créditos por derrota não foi aplicada corretamente.")
 		return
+	# Reabrir o arquivo em outro SaveManager prova que o ponto de retorno sobrevive ao reinício.
+	var manager_script: Script = load("res://scripts/save_manager.gd")
+	var restored_manager: Node = manager_script.new()
+	get_tree().root.add_child(restored_manager)
+	await get_tree().process_frame
+	if not restored_manager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 3.0)):
+		_fail("Ponto de reaparecimento não sobreviveu ao recarregamento do arquivo.")
+		return
+	var restored_player: Dictionary = restored_manager.state.get("player", {})
+	if int(restored_player.get("credits", 0)) != credits_before - 5 or int(restored_player.get("hp", 0)) != int(restored_player.get("max_hp", 100)):
+		_fail("Vida ou penalidade de Créditos não persistiu após reiniciar o salvamento.")
+		return
+	restored_manager.queue_free()
 	world.queue_free()
 	await get_tree().process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
