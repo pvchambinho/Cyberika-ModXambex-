@@ -6,11 +6,15 @@ on:
     paths:
       - 'development/0.10.0/art/characters/player/build_player.py'
       - 'development/0.10.0/art/characters/enemies/raider/build_raider.py'
-      - '.github/workflows/build-player-model.yml'
   workflow_dispatch:
+
+concurrency:
+  group: tobias-city-player-model-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   build-player-model:
@@ -66,3 +70,8 @@ jobs:
             echo "Could not publish generated model after five retries."
             exit 1
           fi
+
+      - name: Dispatch full Godot validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run validate-0.10.0.yml --ref development/0.10.0-visual-world-apartment
