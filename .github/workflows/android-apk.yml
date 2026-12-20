@@ -1,3 +1,4 @@
+
 name: Gerar APK ModXambex
 
 on:
@@ -7,65 +8,70 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
-      - name: Baixar arquivos
+      - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Preparar Java
+      - name: Configurar Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Preparar Gradle
+      - name: Configurar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: |
-            platform-tools
-            platforms;android-35
-            build-tools;35.0.0
-
-      - name: Extrair projeto
+      - name: Localizar e extrair projeto
         run: |
           mkdir -p extracted
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
 
-          ZIP=$(find . -maxdepth 1 -type f -iname '*.zip' -print -quit)
-
-          if [ -z "$ZIP" ]; then
-            echo "ERRO: Nenhum arquivo ZIP encontrado."
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERRO: arquivo ZIP não encontrado."
             exit 1
           fi
 
-          unzip -q "$ZIP" -d extracted
+          unzip -q "$ZIP_FILE" -d extracted
 
-          SETTINGS_FILE=$(find extracted -type f -name settings.gradle.kts -print -quit)
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -print -quit)")
 
-          if [ -z "$SETTINGS_FILE" ]; then
-            echo "ERRO: Não encontrei settings.gradle.kts dentro do ZIP."
+          if [ -z "$PROJECT_DIR" ] || [ ! -f "$PROJECT_DIR/settings.gradle.kts" ]; then
+            echo "ERRO: projeto Android não encontrado dentro do ZIP."
             exit 1
           fi
 
-          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+      - name: Verificar Android SDK
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
 
-          echo "Projeto encontrado em: $PROJECT_DIR"
+          if [ ! -d "$SDK/platforms/android-35" ] || [ ! -d "$SDK/build-tools/35.0.0" ]; then
+            SDKMANAGER=$(find "$SDK/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+
+            if [ -z "$SDKMANAGER" ]; then
+              echo "ERRO: sdkmanager não encontrado."
+              exit 1
+            fi
+
+            yes | "$SDKMANAGER" --licenses || true
+            "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
+          fi
+
+          echo "Android SDK verificado."
 
       - name: Compilar APK
         run: |
-          cd "$PROJECT_DIR"
-          gradle assembleDebug
+          gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: Cyberika-ModXambex-debug-APK
+          name: ModXambex-APK
           path: extracted/**/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
