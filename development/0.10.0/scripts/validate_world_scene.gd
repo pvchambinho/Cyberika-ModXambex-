@@ -20,6 +20,10 @@ func _run() -> void:
 	if street_meshes.size() < 200:
 		_fail("Rua ainda não instanciou a arquitetura modular detalhada.")
 		return
+	var building_colliders := world.find_children("*_Collision", "StaticBody3D", true, false)
+	if building_colliders.size() != 5:
+		_fail("Os cinco edifícios modulares precisam de colisão física.")
+		return
 	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
