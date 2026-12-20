@@ -90,6 +90,12 @@ jobs:
             exit 1
           fi
 
+      - name: Install project Android build template
+        timeout-minutes: 5
+        run: |
+          godot --headless --editor --path project --install-android-build-template --quit
+          test -s project/android/build/gradle.properties || test -s project/android/build/build.gradle
+
       - name: Export Android debug APK
         timeout-minutes: 15
         run: godot --verbose --headless --path project --export-debug "Android" project/build/Cyberika-TobiasCity-0.9.3-debug.apk
