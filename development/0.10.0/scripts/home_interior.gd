@@ -134,7 +134,15 @@ func _build_camera_and_hud() -> void:
 
 
 func _build_storage_point() -> void:
-	_block(self, Vector3(1.4, 1.2, 0.65), Vector3(0, 0.6, 5.6), Color(0.12, 0.18, 0.22))
+	var cabinet := StaticBody3D.new()
+	_block(cabinet, Vector3(1.4, 1.2, 0.65), Vector3(0, 0.6, 5.6), Color(0.12, 0.18, 0.22))
+	var cabinet_collision := CollisionShape3D.new()
+	var cabinet_shape := BoxShape3D.new()
+	cabinet_shape.size = Vector3(1.4, 1.2, 0.65)
+	cabinet_collision.shape = cabinet_shape
+	cabinet_collision.position = Vector3(0, 0.6, 5.6)
+	cabinet.add_child(cabinet_collision)
+	add_child(cabinet)
 	var storage := Area3D.new()
 	storage.name = "HomeStorage"
 	storage.set_script(load("res://scripts/home_storage_interaction.gd"))
