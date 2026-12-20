@@ -413,9 +413,9 @@ func _spawn_contact(contact_id: String, display_name: String, dialogue: String, 
 	var contact := Area3D.new()
 	contact.name = "Contact_" + contact_id
 	contact.set_script(load("res://scripts/street_contact.gd"))
-	contact.contact_id = contact_id
-	contact.display_name = display_name
-	contact.dialogue_line = dialogue
-	contact.outfit_color = outfit
+	contact.set("contact_id", contact_id)
+	contact.set("display_name", display_name)
+	contact.set("dialogue_line", dialogue)
+	contact.set("outfit_color", outfit)
 	contact.position = origin
 	add_child(contact)
