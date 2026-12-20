@@ -1,6 +1,6 @@
 extends CharacterBody3D
 ## Controlador reutilizável do protagonista. O modelo humano GLB é instanciado sob VisualRoot;
-## colisão, física e persistência permanecem independentes da camada visual.
+## colisão, física e persistência permanecem independentes da camada visual. Testado no pipeline 0.10.0.
 
 @export var walk_speed: float = 4.2
 @export var acceleration: float = 18.0
