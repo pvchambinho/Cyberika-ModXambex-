@@ -41,6 +41,10 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_player_asset.gd
 
+      - name: Validate original raider humanoid asset
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_raider_asset.gd
+
       - name: Validate offline Jogo do Anjo progression and rewards
         run: |
           godot --headless --path development/0.10.0 res://scenes/validate_angel_game.tscn
