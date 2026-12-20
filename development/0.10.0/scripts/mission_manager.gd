@@ -16,7 +16,7 @@ func _ready() -> void:
 		push_error("MissionManager: catálogo de missões inválido.")
 		return
 	config = parsed
-	_start_unlocked_auto_missions()
+	initialize_campaign()
 
 func _world() -> Dictionary:
 	if SaveManager.state.is_empty():
