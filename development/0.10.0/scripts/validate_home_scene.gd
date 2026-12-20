@@ -1,6 +1,6 @@
 extends SceneTree
 ## Instancia a residência de verdade em headless e verifica jogador, câmera, colisões e porta.
-## Esta integração complementa a validação estática do JSON residencial.
+## Esta integração complementa a validação estática do JSON residencial e do salvamento.
 
 func _initialize() -> void:
 	_run.call_deferred()
