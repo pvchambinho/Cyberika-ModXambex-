@@ -5,7 +5,7 @@ func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
- 	SaveManager.new_game()
+	SaveManager.new_game()
 	await get_tree().process_frame
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	if not EconomyManager.buy_item("medkit", 1):
