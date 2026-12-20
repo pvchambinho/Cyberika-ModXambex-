@@ -13,6 +13,10 @@ on:
       - '.github/workflows/validate-0.10.0.yml'
   workflow_dispatch:
 
+concurrency:
+  group: tobias-city-0-10-validation-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate-godot-project:
     runs-on: ubuntu-latest
@@ -90,6 +94,17 @@ jobs:
       - name: Run scene smoke test
         run: |
           timeout 20s godot --headless --path development/0.10.0 --quit-after 5
+
+      - name: Rendered scene smoke test (software OpenGL)
+        run: |
+          apt-get update
+          apt-get install -y xvfb libgl1-mesa-dri
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 35s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --quit-after 8 > /tmp/godot-render.log 2>&1 || { cat /tmp/godot-render.log; exit 1; }
+          cat /tmp/godot-render.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-render.log; then
+            echo "Rendered scene reported engine or script errors."
+            exit 1
+          fi
 
       - name: Report validation result
         if: success()
