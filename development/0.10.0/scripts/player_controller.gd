@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 
 	if direction.length_squared() > 0.0025:
-		var target_yaw := atan2(direction.x, direction.z)
+		var target_yaw := atan2(-direction.x, -direction.z)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
 
 	move_and_slide()
