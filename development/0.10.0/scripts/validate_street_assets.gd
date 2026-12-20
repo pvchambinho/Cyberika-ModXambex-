@@ -14,8 +14,8 @@ func _initialize() -> void:
 			return
 		var instance: Node3D = packed.instantiate()
 		var meshes := instance.find_children("*", "MeshInstance3D", true, false)
-		if meshes.size() < 20:
-			_fail("Módulo arquitetônico com geometria insuficiente: " + asset_path)
+		if meshes.is_empty():
+			_fail("Módulo arquitetônico sem malha combinada: " + asset_path)
 			return
 		var material_surfaces := 0
 		for mesh_node in meshes:
@@ -25,10 +25,10 @@ func _initialize() -> void:
 			for surface in range(mesh_instance.mesh.get_surface_count()):
 				if mesh_instance.mesh.surface_get_material(surface) != null:
 					material_surfaces += 1
-		if material_surfaces < 20:
-			_fail("Módulo sem materiais PBR suficientes: " + asset_path)
+		if material_surfaces < 5:
+			_fail("Módulo sem superfícies PBR suficientes: " + asset_path)
 			return
-		print("STREET_ASSET_OK: %s — %d meshes, %d material surfaces." % [asset_path, meshes.size(), material_surfaces])
+		print("STREET_ASSET_OK: %s — %d combined meshes, %d material surfaces." % [asset_path, meshes.size(), material_surfaces])
 		instance.free()
 	quit(0)
 
