@@ -35,8 +35,10 @@ func _ready() -> void:
 	var players := find_children("*", "AnimationPlayer", true, false)
 	if not players.is_empty():
 		animator = players[0] as AnimationPlayer
+		animator.animation_finished.connect(_on_animation_finished)
 		if animator.has_animation("idle"):
 			animator.play("idle")
+			current_animation = "idle"
 
 func _physics_process(delta: float) -> void:
 	attack_timer = maxf(0.0, attack_timer - delta)
@@ -80,6 +82,13 @@ func _play(clip: String) -> void:
 		return
 	current_animation = clip
 	animator.play(clip, 0.12)
+
+func _on_animation_finished(clip: StringName) -> void:
+	if clip == &"attack":
+		current_animation = ""
+		if is_instance_valid(animator) and animator.has_animation("idle"):
+			animator.play("idle", 0.12)
+			current_animation = "idle"
 
 func take_damage(amount: int) -> void:
 	if amount <= 0 or health <= 0:
