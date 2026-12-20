@@ -5,7 +5,6 @@ on:
     branches: [ development/0.10.0-visual-world-apartment ]
     paths:
       - 'development/0.10.0/art/environment/street/build_street_assets.py'
-      - '.github/workflows/build-street-assets.yml'
   workflow_dispatch:
 
 concurrency:
@@ -14,6 +13,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   build-street-assets:
@@ -71,3 +71,8 @@ jobs:
             done
             exit 1
           fi
+
+      - name: Dispatch full Godot validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run validate-0.10.0.yml --ref development/0.10.0-visual-world-apartment
