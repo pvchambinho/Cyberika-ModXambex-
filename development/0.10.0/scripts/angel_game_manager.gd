@@ -71,20 +71,20 @@ func claim_reward(goal: String) -> bool:
 	var tokens := 0
 	match goal:
 		"personal":
-			var rule: Dictionary = goals.get("personal", {})
-			if bool(angel.get("personal_claimed", false)) or int(angel.get("points", 0)) < int(rule.get("points", 1000)):
+			var personal_rule: Dictionary = goals.get("personal", {})
+			if bool(angel.get("personal_claimed", false)) or int(angel.get("points", 0)) < int(personal_rule.get("points", 1000)):
 				return false
-			tokens = int(rule.get("reward_tokens", 12))
+			tokens = int(personal_rule.get("reward_tokens", 12))
 			angel["personal_claimed"] = true
 		"shared":
-			var rule: Dictionary = goals.get("shared_simulated", {})
-			if bool(angel.get("shared_claimed", false)) or int(angel.get("shared_points", 0)) < int(rule.get("points", 5000)):
+			var shared_rule: Dictionary = goals.get("shared_simulated", {})
+			if bool(angel.get("shared_claimed", false)) or int(angel.get("shared_points", 0)) < int(shared_rule.get("points", 5000)):
 				return false
-			tokens = int(rule.get("reward_tokens", 20))
+			tokens = int(shared_rule.get("reward_tokens", 20))
 			angel["shared_claimed"] = true
 		"ranking":
-			var rule: Dictionary = goals.get("ranking_minimum", {})
-			if bool(angel.get("rank_reward_claimed", false)) or int(angel.get("points", 0)) < int(rule.get("points", 300)):
+			var ranking_rule: Dictionary = goals.get("ranking_minimum", {})
+			if bool(angel.get("rank_reward_claimed", false)) or int(angel.get("points", 0)) < int(ranking_rule.get("points", 300)):
 				return false
 			tokens = get_rank_reward()
 			angel["rank_reward_claimed"] = true
