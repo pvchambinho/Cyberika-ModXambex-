@@ -26,6 +26,20 @@ func _run() -> void:
 	if bodies.size() < 2:
 		_fail("Piso e paredes físicas não foram instanciados.")
 		return
+	var storage := home.get_node_or_null("HomeStorage")
+	if storage == null:
+		_fail("Armário de armazenamento interativo não foi instanciado.")
+		return
+	SaveManager.new_game()
+	SaveManager.add_inventory_item("scrap", 2)
+	storage.call("_deposit", "scrap", 2)
+	if SaveManager.get_inventory_quantity("scrap") != 3 or int(SaveManager.get_home_storage()[0].get("quantity", 0)) != 2:
+		_fail("depósito de itens no armário residencial falhou.")
+		return
+	storage.call("_withdraw", "scrap", 1)
+	if SaveManager.get_inventory_quantity("scrap") != 4 or int(SaveManager.get_home_storage()[0].get("quantity", 0)) != 1:
+		_fail("retirada de itens do armário residencial falhou.")
+		return
 	var mod_menu := home.get_node_or_null("ModXambexMenu")
 	if mod_menu == null:
 		_fail("Menu flutuante ModXambex não foi instanciado no interior.")
