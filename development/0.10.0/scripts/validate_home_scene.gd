@@ -85,6 +85,10 @@ func _run() -> void:
 	if int(SaveManager.state["player"].get("weapon_damage", 0)) != 42 or int(SaveManager.state["player"].get("armor_level", 0)) != 5:
 		_fail("equipamento de arma ou armadura não foi aplicado.")
 		return
+	var combat_script: Script = load("res://scripts/player_combat.gd")
+	if combat_script == null or not combat_script.can_instantiate():
+		_fail("Script de combate não compilou corretamente.")
+		return
 	var combat := player.get_node_or_null("PlayerCombat")
 	if combat == null:
 		_fail("Componente de combate do protagonista não foi instanciado.")
