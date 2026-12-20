@@ -5,7 +5,7 @@ from mathutils import Vector
 from pathlib import Path
 
 # Tobias City — original stylized-realistic street protagonist.
-# Source-of-truth Blender build; generated GLB is committed by the CI workflow.
+# Source-of-truth Blender build; generated GLB is committed by the CI workflow.\n# Exporter dependencies are provisioned by build-player-model.yml.
 # All geometry, materials, rig and motion clips are generated from this source.
 
 OUT = Path(os.environ.get("TOBIAS_PLAYER_GLB", bpy.path.abspath("//player.glb")) )
