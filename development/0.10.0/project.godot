@@ -6,6 +6,9 @@ config/name="Cyberika: Tobias City 0.10.0 Visual Foundation"
 run/main_scene="res://scenes/visual_foundation.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
+[autoload]
+SaveManager="*res://scripts/save_manager.gd"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
