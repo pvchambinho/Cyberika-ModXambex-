@@ -68,4 +68,6 @@ func apply_damage(amount: int) -> void:
 		velocity = Vector3.ZERO
 	player_data["hp"] = hp
 	SaveManager.state["player"] = player_data
+	# Persistir o ponto de reaparecimento evita voltar ao local da derrota após reiniciar.
+	SaveManager.set_player_transform(scene_id, global_position, visual_root.rotation.y)
 	SaveManager.save_game()
