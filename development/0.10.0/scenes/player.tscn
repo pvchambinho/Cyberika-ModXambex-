@@ -2,12 +2,9 @@
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/player_animation_controller.gd" id="2"]
+[ext_resource type="PackedScene" path="res://art/characters/player/player.glb" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
-radius = 0.34
-height = 1.8
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_placeholder"]
 radius = 0.34
 height = 1.8
 
@@ -22,15 +19,8 @@ shape = SubResource("CapsuleShape_player")
 
 [node name="VisualRoot" type="Node3D" parent="."]
 
-[node name="PlaceholderBody" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 0.9, 0)
-mesh = SubResource("CapsuleMesh_placeholder")
-
-[node name="PlaceholderNotice" type="Label3D" parent="VisualRoot"]
-position = Vector3(0, 2.15, 0)
-pixel_size = 0.004
-text = "PLACEHOLDER"
-font_size = 24
+[node name="PlayerModel" parent="VisualRoot" instance=ExtResource("3")]
+scale = Vector3(0.88, 0.88, 0.88)
 
 [node name="AnimationController" type="Node" parent="."]
 script = ExtResource("2")
