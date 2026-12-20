@@ -58,9 +58,25 @@ func _run() -> void:
 		return
 	DirAccess.remove_absolute(save_path)
 	DirAccess.remove_absolute(backup_path)
+	var legacy_file := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
+	legacy_file.store_string(JSON.stringify({"save_version": 1, "player": {"credits": 999, "scene_id": "lagoa_da_porta_outside"}}))
+	legacy_file.close()
+	var migrated: Node = manager_script.new()
+	root.add_child(migrated)
+	await process_frame
+	var migrated_player: Dictionary = migrated.state.get("player", {})
+	if int(migrated.state.get("save_version", 0)) != 2 or int(migrated_player.get("credits", 0)) != 999:
+		_fail("migração de salvamento v1 para v2 perdeu dados.")
+		return
+	if int(migrated_player.get("hp", 0)) != 100 or migrated.get_inventory_quantity("medkit") != 2:
+		_fail("migração não preencheu os novos dados de campanha.")
+		return
+	DirAccess.remove_absolute(save_path)
+	DirAccess.remove_absolute(backup_path)
+	migrated.queue_free()
 	first.queue_free()
 	second.queue_free()
-	print("Save manager round-trip and backup recovery passed.")
+	print("Save manager round-trip, backup recovery, inventory transfer and v1-to-v2 migration passed.")
 	quit(0)
 
 func _fail(message: String) -> void:
