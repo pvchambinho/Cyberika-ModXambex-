@@ -47,6 +47,7 @@ jobs:
           test -s development/0.10.0/scenes/validate_home_scene.tscn
           test -s development/0.10.0/scenes/validate_world_scene.tscn
           test -s development/0.10.0/data/world/home_lagoa_da_porta.json
+          test -s development/0.10.0/art/environment/home/home_furniture.glb
           test -s development/0.10.0/data/world/faction_roster_draft.json
           test -s development/0.10.0/art/characters/player/player.glb
           test -s development/0.10.0/art/environment/street/lagus_market.glb
