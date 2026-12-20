@@ -52,6 +52,9 @@ jobs:
           test -s development/0.10.0/scripts/visual_foundation.gd
           test -s development/0.10.0/scripts/mission_manager.gd
           test -s development/0.10.0/scripts/validate_mission_manager.gd
+          test -s development/0.10.0/scripts/economy_manager.gd
+          test -s development/0.10.0/scripts/validate_economy_manager.gd
+          test -s development/0.10.0/data/systems/crafting_recipes.json
           test -s development/0.10.0/data/systems/missions.json
           test -s development/0.10.0/scripts/street_search_spot.gd
           test -s development/0.10.0/scenes/home_interior.tscn
@@ -100,6 +103,10 @@ jobs:
       - name: Validate persistent mission progression and rewards
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_mission_manager.gd
+
+      - name: Validate market, crafting and clinic transactions
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_economy_manager.gd
 
       - name: Validate Lagoa da Porta home and transitions
         run: |
