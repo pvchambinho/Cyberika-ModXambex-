@@ -23,6 +23,29 @@ func _run() -> void:
 	if player == null or not player.is_in_group("player"):
 		_fail("Protagonista não foi instanciado no interior.")
 		return
+	# Verifica se o controlador anima o GLB real em resposta ao movimento e ao ataque.
+	var animation_controller := player.get_node_or_null("AnimationController")
+	var player_animators := player.find_children("*", "AnimationPlayer", true, false)
+	if animation_controller == null or player_animators.is_empty():
+		_fail("Controlador de animação ou AnimationPlayer do protagonista ausente.")
+		return
+	var player_animator := player_animators[0] as AnimationPlayer
+	player.velocity = Vector3(1.0, 0.0, 0.0)
+	animation_controller.call("_physics_process", 0.016)
+	if player_animator.current_animation != "walk":
+		_fail("Movimento do protagonista não acionou a animação walk.")
+		return
+	player.velocity = Vector3.ZERO
+	animation_controller.call("_physics_process", 0.016)
+	if player_animator.current_animation != "idle":
+		_fail("Parada do protagonista não retornou à animação idle.")
+		return
+	Input.action_press("attack")
+	animation_controller.call("_physics_process", 0.016)
+	Input.action_release("attack")
+	if player_animator.current_animation != "attack":
+		_fail("Ação de ataque não acionou a animação attack do protagonista.")
+		return
 	var portals := home.find_children("*", "Area3D", true, false)
 	if portals.is_empty():
 		_fail("Porta de saída não foi instanciada.")
