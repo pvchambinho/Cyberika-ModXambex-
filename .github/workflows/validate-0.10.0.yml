@@ -30,6 +30,7 @@ jobs:
           test -s development/0.10.0/scripts/visual_foundation.gd
           test -s development/0.10.0/scenes/home_interior.tscn
           test -s development/0.10.0/scenes/validate_home_scene.tscn
+          test -s development/0.10.0/scenes/validate_world_scene.tscn
           test -s development/0.10.0/data/world/home_lagoa_da_porta.json
           test -s development/0.10.0/art/characters/player/player.glb
 
@@ -60,6 +61,10 @@ jobs:
       - name: Instantiate residential scene and validate interactions
         run: |
           godot --headless --path development/0.10.0 res://scenes/validate_home_scene.tscn
+
+      - name: Validate street raider combat and rewards
+        run: |
+          godot --headless --path development/0.10.0 res://scenes/validate_world_scene.tscn
 
       - name: Validate territorial atlas rules
         run: |
