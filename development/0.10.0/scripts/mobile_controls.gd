@@ -36,7 +36,7 @@ func _build_direction_button(action: String, caption: String, offset: Vector2) -
 
 func _build_action_button(action: String, caption: String, offset: Vector2) -> void:
 	var button := Button.new()
-	button.name = "Interact"
+	button.name = action.capitalize() + "Button"
 	button.text = caption
 	button.custom_minimum_size = Vector2(76, 76)
 	button.size = Vector2(76, 76)
