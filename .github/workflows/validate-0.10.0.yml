@@ -89,13 +89,29 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_home_data.gd
 
+      - name: Prepare software OpenGL test display
+        run: |
+          apt-get update
+          apt-get install -y xvfb libgl1-mesa-dri
+          mkdir -p /tmp/godot-home /tmp/godot-config
+
       - name: Instantiate residential scene and validate interactions
         run: |
-          godot --headless --path development/0.10.0 res://scenes/validate_home_scene.tscn
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 45s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy res://scenes/validate_home_scene.tscn > /tmp/godot-home-test.log 2>&1 || { cat /tmp/godot-home-test.log; exit 1; }
+          cat /tmp/godot-home-test.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-home-test.log; then
+            echo "Residential scene reported engine or script errors."
+            exit 1
+          fi
 
       - name: Validate street raider combat and rewards
         run: |
-          godot --headless --path development/0.10.0 res://scenes/validate_world_scene.tscn
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 45s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy res://scenes/validate_world_scene.tscn > /tmp/godot-world-test.log 2>&1 || { cat /tmp/godot-world-test.log; exit 1; }
+          cat /tmp/godot-world-test.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-world-test.log; then
+            echo "World scene reported engine or script errors."
+            exit 1
+          fi
 
       - name: Validate territorial atlas rules
         run: |
@@ -111,9 +127,6 @@ jobs:
 
       - name: Rendered scene smoke test (software OpenGL)
         run: |
-          apt-get update
-          apt-get install -y xvfb libgl1-mesa-dri
-          mkdir -p /tmp/godot-home /tmp/godot-config
           HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 35s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy --quit-after 8 > /tmp/godot-render.log 2>&1 || { cat /tmp/godot-render.log; exit 1; }
           cat /tmp/godot-render.log
           if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-render.log; then
