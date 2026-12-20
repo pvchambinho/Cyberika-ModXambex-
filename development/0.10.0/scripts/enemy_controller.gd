@@ -15,12 +15,20 @@ var attack_timer := 0.0
 var target: CharacterBody3D
 var animator: AnimationPlayer
 var current_animation := ""
+var health_label: Label3D
 
 @onready var visual_root: Node3D = $VisualRoot
 
 func _ready() -> void:
 	health = max_health
 	add_to_group("enemies")
+	health_label = Label3D.new()
+	health_label.position = Vector3(0, 2.25, 0)
+	health_label.font_size = 24
+	health_label.pixel_size = 0.006
+	health_label.modulate = Color(1.0, 0.35, 0.28)
+	add_child(health_label)
+	_update_health_label()
 	var candidates := get_tree().get_nodes_in_group("player")
 	if not candidates.is_empty():
 		target = candidates[0] as CharacterBody3D
@@ -32,6 +40,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	attack_timer = maxf(0.0, attack_timer - delta)
+	if not is_on_floor():
+		velocity.y -= 18.0 * delta
+	else:
+		velocity.y = 0.0
 	if not is_instance_valid(target):
 		var candidates := get_tree().get_nodes_in_group("player")
 		if not candidates.is_empty():
@@ -73,8 +85,13 @@ func take_damage(amount: int) -> void:
 	if amount <= 0 or health <= 0:
 		return
 	health = maxi(0, health - amount)
+	_update_health_label()
 	if health <= 0:
 		_defeat()
+
+func _update_health_label() -> void:
+	if is_instance_valid(health_label):
+		health_label.text = "%d / %d" % [health, max_health]
 
 func _defeat() -> void:
 	var player: Dictionary = SaveManager.state.get("player", {})
