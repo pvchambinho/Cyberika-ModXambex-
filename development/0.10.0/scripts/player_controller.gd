@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## Controlador reutilizável do protagonista. A malha atual é apenas placeholder;
-## o nó VisualRoot será substituído por um personagem humano rigado (GLB).
+## Controlador reutilizável do protagonista. O modelo humano GLB é instanciado sob VisualRoot;
+## colisão, física e persistência permanecem independentes da camada visual.
 
 @export var walk_speed: float = 4.2
 @export var acceleration: float = 18.0
