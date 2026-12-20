@@ -9,8 +9,13 @@ if SYSTEM_PYTHON_PACKAGES.exists():
     sys.path.append(str(SYSTEM_PYTHON_PACKAGES))
 try:
     import numpy  # Required by Blender's glTF exporter.
-except ImportError as exc:
-    raise RuntimeError('Blender GLB export requires python3-numpy in the runner.') from exc
+except ImportError:
+    # Fallback for older workflow revisions that did not install the dependency.
+    import subprocess
+    subprocess.run(["sudo", "apt-get", "update"], check=True)
+    subprocess.run(["sudo", "apt-get", "install", "-y", "python3-numpy"], check=True)
+    sys.path.append(str(SYSTEM_PYTHON_PACKAGES))
+    import numpy
 print('NUMPY_OK', numpy.__version__)
 
 ROOT = Path(__file__).resolve().parent
