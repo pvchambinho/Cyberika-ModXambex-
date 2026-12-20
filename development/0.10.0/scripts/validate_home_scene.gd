@@ -39,6 +39,27 @@ func _run() -> void:
 	if furniture_meshes.size() < 25:
 		_fail("Conjunto residencial precisa conter pelo menos 25 partes de malha detalhadas.")
 		return
+	# Verifica o eixo vertical e a escala geral para impedir que uma exportação Blender Z-up
+	# deixe camas, armários e eletrodomésticos tombados no Godot Y-up.
+	var furniture_bounds := AABB()
+	var has_bounds := false
+	for mesh_node in furniture_meshes:
+		var mesh_instance := mesh_node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			_fail("Mobiliário importado contém uma malha vazia.")
+			return
+		var mesh_bounds: AABB = mesh_instance.global_transform * mesh_instance.get_aabb()
+		if not has_bounds:
+			furniture_bounds = mesh_bounds
+			has_bounds = true
+		else:
+			furniture_bounds = furniture_bounds.merge(mesh_bounds)
+	if not has_bounds or furniture_bounds.size.y < 2.3 or furniture_bounds.size.y > 3.5:
+		_fail("Mobiliário não está em pé no eixo Y ou a altura total está fora da escala residencial.")
+		return
+	if furniture_bounds.size.x < 14.0 or furniture_bounds.size.z < 10.0:
+		_fail("Mobiliário não cobre os quatro cômodos nas dimensões esperadas.")
+		return
 	var furniture_colliders := get_tree().get_nodes_in_group("home_furniture_colliders")
 	if furniture_colliders.size() < 13:
 		_fail("Colisões dos móveis principais não foram integradas aos cômodos.")
