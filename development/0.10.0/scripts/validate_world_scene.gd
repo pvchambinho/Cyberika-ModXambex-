@@ -46,14 +46,14 @@ func _run() -> void:
 		if prop.find_children("*", "MeshInstance3D", true, false).is_empty():
 			_fail("Mobiliário urbano sem malha visível: " + prop.name)
 			return
-	var prop_colliders := world.find_children("*_Collision", "StaticBody3D", true, false)
-	if prop_colliders.size() != 8:
-		_fail("Os cinco edifícios e três objetos urbanos precisam de colisões.")
+	var prop_colliders := get_tree().get_nodes_in_group("street_prop_colliders")
+	if prop_colliders.size() != 3:
+		_fail("Os três objetos urbanos precisam de colisões físicas próprias.")
 		return
 	if world.get_node_or_null("HomeEntryPortal") == null or world.get_node_or_null("HomeEntryFacade") == null:
 		_fail("Entrada residencial visível ou portal interativo ausente.")
 		return
-	var building_colliders := world.find_children("*_Collision", "StaticBody3D", true, false)
+	var building_colliders := get_tree().get_nodes_in_group("building_colliders")
 	if building_colliders.size() != 5:
 		_fail("Os cinco edifícios modulares precisam de colisão física.")
 		return
