@@ -1,22 +1,14 @@
-extends SceneTree
+extends Node
 ## Testa transações de mercado, fabricação e tratamento médico.
 
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var save_script: Script = load("res://scripts/save_manager.gd")
-	var save_manager: Node = save_script.new()
-	save_manager.name = "SaveManager"
-	root.add_child(save_manager)
-	save_manager.new_game()
-	var economy_script: Script = load("res://scripts/economy_manager.gd")
-	var economy_manager: Node = economy_script.new()
-	economy_manager.name = "EconomyManager"
-	root.add_child(economy_manager)
-	await process_frame
-	var credits_before := int(save_manager.state.get("player", {}).get("credits", 0))
-	if not economy_manager.buy_item("medkit", 1):
+ 	SaveManager.new_game()
+	await get_tree().process_frame
+	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
+	if not EconomyManager.buy_item("medkit", 1):
 		_fail("compra válida de injetor foi recusada")
 		return
 	if int(SaveManager.state["player"].get("credits", 0)) != credits_before - 65 or SaveManager.get_inventory_quantity("medkit") != 3:
@@ -57,8 +49,8 @@ func _run() -> void:
 		return
 	var manager_script: Script = load("res://scripts/save_manager.gd")
 	var restored: Node = manager_script.new()
-	root.add_child(restored)
-	await process_frame
+	get_tree().root.add_child(restored)
+	await get_tree().process_frame
 	if restored.get_inventory_quantity("medkit") != 4 or restored.get_inventory_quantity("scrap") != 1:
 		_fail("transações concluídas não sobreviveram ao reload")
 		return
@@ -66,8 +58,8 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
 	print("ECONOMY_MANAGER_OK: purchases, insufficient-funds guard, crafting, clinic and persistence.")
-	quit(0)
+	get_tree().quit(0)
 
 func _fail(message: String) -> void:
 	push_error("ECONOMY_VALIDATION_FAILED: " + message)
-	quit(1)
+	get_tree().quit(1)
