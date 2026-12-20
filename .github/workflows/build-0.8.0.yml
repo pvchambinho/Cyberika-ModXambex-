@@ -115,6 +115,13 @@ jobs:
           cp -a "$TEMPLATE_DIR"/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
           test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
 
+      - name: Install Godot Android build template into project
+        timeout-minutes: 5
+        run: |
+          "$GODOT_BIN" --headless --editor --path project --install-android-build-template
+          test -d project/android/build
+          test -s project/android/build/build.gradle
+
       - name: Validate Godot project
         timeout-minutes: 8
         run: |
