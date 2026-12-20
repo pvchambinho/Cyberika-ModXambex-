@@ -108,16 +108,16 @@ func _build_street() -> void:
 	for x in range(-15, 17, 5):
 		_box(self, Vector3(2.4, 0.025, 0.12), Vector3(float(x), -0.035, 0), lane)
 
-	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), PI)
-	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), PI)
-	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(13.0, 0.0, -14.0), Vector3(0.9, 1.0, 0.9), PI)
-	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(-8.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), 0.0)
-	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), 0.0)
+	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), PI, Vector3(10.5, 9.2, 6.4))
+	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(10.0, 8.5, 6.2))
+	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(13.0, 0.0, -14.0), Vector3(0.9, 1.0, 0.9), PI, Vector3(9.0, 10.5, 6.0))
+	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(-8.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(9.0, 10.5, 6.0))
+	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.5, 9.2, 6.4))
 
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 
-func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vector3, facing_y: float) -> void:
+func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vector3, facing_y: float, collision_size: Vector3) -> void:
 	var packed: PackedScene = load(asset_path)
 	if packed == null:
 		push_error("Asset arquitetônico não foi importado: " + asset_path)
@@ -127,6 +127,15 @@ func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vec
 	building.scale = asset_scale
 	building.rotation.y = facing_y
 	add_child(building)
+	var building_body := StaticBody3D.new()
+	building_body.name = building.name + "_Collision"
+	building_body.position = origin + Vector3(0.0, collision_size.y * asset_scale.y * 0.5, 0.0)
+	var building_collision := CollisionShape3D.new()
+	var building_shape := BoxShape3D.new()
+	building_shape.size = collision_size * asset_scale
+	building_collision.shape = building_shape
+	building_body.add_child(building_collision)
+	add_child(building_body)
 
 func _build_facade(origin: Vector3, dimensions: Vector3, wall_color: Color, sign_text: String, neon_color: Color) -> void:
 	var building := Node3D.new()
