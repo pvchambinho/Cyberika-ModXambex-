@@ -114,9 +114,9 @@ func _run() -> void:
 		"armor_level": 6
 	}
 	var legacy_text := JSON.stringify(legacy_fixture)
-	var legacy_file := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
-	legacy_file.store_string(legacy_text)
-	legacy_file.close()
+	var legacy_093_file := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
+	legacy_093_file.store_string(legacy_text)
+	legacy_093_file.close()
 	var legacy_manager: Node = manager_script.new()
 	root.add_child(legacy_manager)
 	await process_frame
