@@ -36,7 +36,12 @@ jobs:
 
       - name: Import project and validate GDScript
         run: |
-          godot --headless --path development/0.10.0 --editor --quit
+          set -o pipefail
+          godot --headless --path development/0.10.0 --editor --quit 2>&1 | tee /tmp/godot-import.log
+          if grep -E "SCRIPT ERROR:|Parse Error:" /tmp/godot-import.log; then
+            echo "GDScript parse errors detected during project import."
+            exit 1
+          fi
 
       - name: Validate original humanoid model and animation clips
         run: |
