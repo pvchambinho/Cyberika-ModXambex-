@@ -33,6 +33,10 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --editor --quit
 
+      - name: Validate territorial atlas rules
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_world_atlas.gd
+
       - name: Run scene smoke test
         run: |
           timeout 20s godot --headless --path development/0.10.0 --quit-after 5
