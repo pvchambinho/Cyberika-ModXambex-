@@ -52,6 +52,10 @@ jobs:
           EOF
           java -version
           sdkmanager --version
+          yes | sdkmanager --licenses >/tmp/android-licenses.log || true
+          sdkmanager --install "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          test -x /usr/lib/android-sdk/build-tools/33.0.2/aapt
+          test -d /usr/lib/android-sdk/platforms/android-33
 
       - name: Prepare official Godot 4.3 Android export templates
         timeout-minutes: 10
@@ -80,7 +84,7 @@ jobs:
 
       - name: Export Android debug APK
         timeout-minutes: 15
-        run: godot --headless --path project --export-debug "Android" project/build/Cyberika-TobiasCity-0.9.3-debug.apk
+        run: godot --verbose --headless --path project --export-debug "Android" project/build/Cyberika-TobiasCity-0.9.3-debug.apk
 
       - name: Verify APK
         run: |
