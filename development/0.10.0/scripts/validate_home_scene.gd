@@ -113,10 +113,20 @@ func _run() -> void:
 	if int(SaveManager.state["player"].get("hp", 0)) != 95 or SaveManager.get_inventory_quantity("medkit") != 1:
 		_fail("uso do injetor médico pelo inventário falhou.")
 		return
+	SaveManager.add_inventory_item("pistol_mk2", 1)
+	SaveManager.add_inventory_item("armor_patch", 1)
 	game_hud.call("_equip_mk2")
 	game_hud.call("_equip_armor")
 	if int(SaveManager.state["player"].get("weapon_damage", 0)) != 42 or int(SaveManager.state["player"].get("armor_level", 0)) != 5:
 		_fail("equipamento de arma ou armadura não foi aplicado.")
+		return
+	if SaveManager.get_inventory_quantity("pistol_mk2") != 0 or SaveManager.get_inventory_quantity("armor_patch") != 0:
+		_fail("instalação de equipamento não consumiu os itens do inventário.")
+		return
+	game_hud.call("_equip_mk2")
+	game_hud.call("_equip_armor")
+	if SaveManager.get_inventory_quantity("pistol_mk2") != 0 or SaveManager.get_inventory_quantity("armor_patch") != 0:
+		_fail("equipamento já instalado foi duplicado sem item no inventário.")
 		return
 	var combat_script: Script = load("res://scripts/player_combat.gd")
 	if combat_script == null or not combat_script.can_instantiate():
