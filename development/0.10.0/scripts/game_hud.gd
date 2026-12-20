@@ -125,6 +125,7 @@ func _build_service_access() -> void:
 	_add_service_access_button(row, "MERCADO", "shop")
 	_add_service_access_button(row, "OFICINA", "crafting")
 	_add_service_access_button(row, "CLÍNICA", "clinic")
+	_add_service_access_button(row, "ANJO", "angel")
 	economy_panel = PanelContainer.new()
 	economy_panel.name = "EconomyServicesPanel"
 	economy_panel.position = Vector2(370, 286)
@@ -181,6 +182,32 @@ func _open_economy_panel(mode: String) -> void:
 			heading.text = "CLÍNICA // DR. ÍCARO"
 			_add_service_text("Tratamento completo por 30 créditos. Restaura toda a integridade.")
 			_add_service_action("RESTAURAR VIDA — 30 CRÉDITOS", _service_clinic_treatment)
+		"angel":
+			heading.text = "JOGO DO ANJO // CICLO SEMANAL"
+			var angel_snapshot: Dictionary = AngelGameManager.get_snapshot()
+			var angel_state: Dictionary = SaveManager.state.get("angel_game", {})
+			_add_service_text("Pontos: %d | Ranking local: %dº\\nMeta pessoal: 1.000 | Meta compartilhada simulada: 5.000\\nFichas do Arcanjo: %d\\nSemana: %s" % [int(angel_snapshot.get("points", 0)), int(angel_snapshot.get("rank", 0)), int(angel_snapshot.get("tokens", 0)), str(angel_snapshot.get("week_id", ""))])
+			if int(angel_snapshot.get("points", 0)) >= 1000 and not bool(angel_state.get("personal_claimed", false)):
+				_add_service_action("RESGATAR META PESSOAL", _claim_angel_reward.bind("personal"))
+			if int(angel_snapshot.get("shared_points", 0)) >= 5000 and not bool(angel_state.get("shared_claimed", false)):
+				_add_service_action("RESGATAR META COMPARTILHADA", _claim_angel_reward.bind("shared"))
+			if int(angel_snapshot.get("points", 0)) >= 300 and not bool(angel_state.get("rank_reward_claimed", false)):
+				_add_service_action("RESGATAR PRÊMIO DO RANKING", _claim_angel_reward.bind("ranking"))
+			_add_service_action("LOJA EXCLUSIVA DO ANJO", _open_angel_shop)
+			_add_service_text("Ranking e meta compartilhada são simulados localmente/offline. O Anjo recebe participantes na boate de Downtown; este painel é um acesso provisório da prévia.")
+			var history: Array = angel_snapshot.get("week_history", [])
+			for entry in history:
+				if entry is Dictionary:
+					_add_service_text("Semana %s — %d pontos | posição %d" % [str(entry.get("week", "")), int(entry.get("points", 0)), int(entry.get("rank", 0))])
+		"angel_shop":
+			heading.text = "RECOMPENSAS EXCLUSIVAS // ANJO"
+			var tokens := int(SaveManager.state.get("player", {}).get("angel_tokens", 0))
+			_add_service_text("Fichas do Arcanjo disponíveis: %d" % tokens)
+			_add_service_text("Injetor médico — 8 fichas. Recupera 45 pontos de vida.")
+			_add_service_action("RESGATAR INJETOR — 8 FICHAS", _purchase_angel_reward.bind("medkit"))
+			_add_service_text("Caixa de componentes — 15 fichas. Contém 100 créditos e 4 sucatas.")
+			_add_service_action("RESGATAR CAIXA — 15 FICHAS", _purchase_angel_reward.bind("component_crate"))
+			_add_service_action("VOLTAR AO JOGO DO ANJO", _open_economy_panel.bind("angel"))
 		"missions":
 			heading.text = "RAZOR // QUADRO DE CONTRATOS"
 			for mission in MissionManager.get_mission_snapshot():
@@ -236,6 +263,23 @@ func _service_clinic_treatment() -> void:
 	_refresh_stats()
 	_open_economy_panel("clinic")
 	_add_service_text("Tratamento concluído." if success else "Tratamento indisponível: vida cheia ou créditos insuficientes.")
+
+func _claim_angel_reward(goal: String) -> void:
+	var success := AngelGameManager.claim_reward(goal)
+	_refresh_stats()
+	_open_economy_panel("angel")
+	if not success:
+		_add_service_text("Meta ainda não concluída ou recompensa já resgatada.")
+
+func _open_angel_shop() -> void:
+	_open_economy_panel("angel_shop")
+
+func _purchase_angel_reward(item_id: String) -> void:
+	var success := AngelGameManager.purchase_exclusive_reward(item_id)
+	_refresh_stats()
+	_open_economy_panel("angel_shop")
+	if not success:
+		_add_service_text("Compra não realizada: fichas insuficientes ou oferta inválida.")
 
 func open_contact(contact_id: String) -> void:
 	var mode := ""
