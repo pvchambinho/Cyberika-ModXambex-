@@ -9,3 +9,4 @@ Cyberika: Tobias City — versão 0.9.3 (desenvolvimento)
 Não é APK; ainda requer validação no Godot e exportação Android.
 
 - Preparação da segunda rodada de validação Android: compilar e testar a base 0.9.3 existente antes de incorporar novas referências e conteúdo.
+- Ajuste do pipeline Android: exportacao pelo template APK padrao, sem etapa Gradle opcional.
