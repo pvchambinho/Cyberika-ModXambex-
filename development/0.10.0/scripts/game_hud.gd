@@ -21,6 +21,7 @@ var mission_action_id := ""
 var mission_action_status := ""
 
 func _ready() -> void:
+	add_to_group("game_hud")
 	_load_catalog()
 	_build_hud()
 	_build_mission_tracker()
@@ -180,6 +181,16 @@ func _open_economy_panel(mode: String) -> void:
 			heading.text = "CLÍNICA // DR. ÍCARO"
 			_add_service_text("Tratamento completo por 30 créditos. Restaura toda a integridade.")
 			_add_service_action("RESTAURAR VIDA — 30 CRÉDITOS", _service_clinic_treatment)
+		"missions":
+			heading.text = "RAZOR // QUADRO DE CONTRATOS"
+			for mission in MissionManager.get_mission_snapshot():
+				var mission_id := str(mission.get("id", ""))
+				var status := str(mission.get("status", "locked"))
+				_add_service_text("%s [%s]\\n%s\\n%s" % [str(mission.get("title", mission_id)), status.to_upper(), str(mission.get("description", "")), "\\n".join(mission.get("objectives", []))])
+				if status == "available":
+					_add_service_action("ACEITAR " + str(mission.get("title", mission_id)).to_upper(), _board_accept_mission.bind(mission_id))
+				elif status == "ready":
+					_add_service_action("RESGATAR " + str(mission.get("title", mission_id)).to_upper(), _board_claim_mission.bind(mission_id))
 	_add_service_action("FECHAR", _close_economy_panel)
 
 func _add_service_text(value: String) -> void:
@@ -218,6 +229,37 @@ func _service_clinic_treatment() -> void:
 	_refresh_stats()
 	_open_economy_panel("clinic")
 	_add_service_text("Tratamento concluído." if success else "Tratamento indisponível: vida cheia ou créditos insuficientes.")
+
+func open_contact(contact_id: String) -> void:
+	var mode := ""
+	match contact_id:
+		"maya":
+			mode = "shop"
+		"dr_icaro":
+			mode = "clinic"
+		"razor":
+			mode = "missions"
+		_:
+			return
+	_open_economy_panel(mode)
+	match contact_id:
+		"maya":
+			_add_service_text("MAYA: Tenho suprimentos e equipamentos. Nada é de graça nesta cidade.")
+		"dr_icaro":
+			_add_service_text("DR. ÍCARO: A cidade machuca. Eu conserto pessoas, mas não faço milagres.")
+		"razor":
+			_add_service_text("RAZOR: Quer trabalho? Limpe as ruas e prove seu valor.")
+
+func _board_accept_mission(mission_id: String) -> void:
+	MissionManager.accept_mission(mission_id)
+	_refresh_mission_tracker()
+	_open_economy_panel("missions")
+
+func _board_claim_mission(mission_id: String) -> void:
+	MissionManager.claim_reward(mission_id)
+	_refresh_stats()
+	_refresh_mission_tracker()
+	_open_economy_panel("missions")
 
 func _build_mission_tracker() -> void:
 	var panel := PanelContainer.new()
