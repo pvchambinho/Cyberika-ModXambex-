@@ -14,8 +14,8 @@ func _run() -> void:
 	if MissionManager.report_event("unrelated_event", 1) != 0:
 		_fail("evento desconhecido avançou missão")
 		return
-	if MissionManager.report_event("raider_defeated", 1) != 1:
-		_fail("derrotar saqueador não avançou o objetivo")
+	if MissionManager.report_event("raider_defeated", 3) != 1:
+		_fail("derrotar três saqueadores não avançou o objetivo")
 		return
 	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
 		_fail("objetivo concluído não liberou resgate")
@@ -29,7 +29,7 @@ func _run() -> void:
 		_fail("recompensa da missão foi duplicada")
 		return
 	var player: Dictionary = SaveManager.state.get("player", {})
-	if int(player.get("credits", 0)) != credits_before + 150 or int(player.get("experience", 0)) != xp_before + 80:
+	if int(player.get("credits", 0)) != credits_before + 300 or int(player.get("experience", 0)) != xp_before + 100:
 		_fail("créditos ou XP da missão não foram concedidos corretamente")
 		return
 	if SaveManager.get_inventory_quantity("scrap") != 5:
