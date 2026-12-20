@@ -150,8 +150,8 @@ func _preserve_legacy_save(raw_text: String) -> bool:
 func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
 	var migrated := _default_state()
 	var player: Dictionary = migrated["player"]
-	player["hp"] = clampi(int(legacy.get("hp", player["hp"])), 0, 9999)
 	player["max_hp"] = clampi(int(legacy.get("max_hp", player["max_hp"])), 1, 9999)
+	player["hp"] = clampi(int(legacy.get("hp", player["hp"])), 0, int(player["max_hp"]))
 	player["credits"] = maxi(0, int(legacy.get("credits", player["credits"])))
 	player["hypercoins"] = maxi(0, int(legacy.get("hypercoins", player["hypercoins"])))
 	player["angel_tokens"] = maxi(0, int(legacy.get("archangel_tokens", player["angel_tokens"])))
