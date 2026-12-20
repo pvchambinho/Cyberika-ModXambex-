@@ -133,6 +133,7 @@ func _build_street() -> void:
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 	_build_street_props()
+	_build_search_containers()
 
 func _add_world_boundary(boundary_name: String, origin: Vector3, dimensions: Vector3) -> void:
 	var boundary := StaticBody3D.new()
@@ -240,6 +241,68 @@ func _attach_angel_search_spot(prop: Node3D) -> void:
 	collision.shape = shape
 	spot.add_child(collision)
 	prop.add_child(spot)
+
+
+func _build_search_containers() -> void:
+	# Contentores industriais acessíveis na rua; cada um tem colisão física e
+	# um ponto de busca persistente próprio do Jogo do Anjo.
+	var variants := [
+		{"name": "SearchContainer_West", "id": "lagus_container_01", "position": Vector3(-12.4, 0.0, 4.6), "color": Color(0.30, 0.16, 0.12)},
+		{"name": "SearchContainer_East", "id": "lagus_container_02", "position": Vector3(12.4, 0.0, -4.6), "color": Color(0.10, 0.24, 0.31)}
+	]
+	for variant in variants:
+		var container := Node3D.new()
+		container.name = str(variant["name"])
+		container.position = variant["position"]
+		container.add_to_group("street_search_containers")
+		add_child(container)
+		var base_color: Color = variant["color"]
+		var shell := _mat(base_color, 0.42, 0.68)
+		var dark := _mat(Color(0.035, 0.045, 0.06), 0.68, 0.42)
+		var edge := _mat(base_color.lightened(0.22), 0.48, 0.55)
+		_box(container, Vector3(3.25, 2.05, 1.72), Vector3(0.0, 1.05, 0.0), shell)
+		_box(container, Vector3(3.38, 0.12, 1.84), Vector3(0.0, 0.12, 0.0), dark)
+		_box(container, Vector3(3.38, 0.12, 1.84), Vector3(0.0, 1.98, 0.0), dark)
+		for rib_index in range(16):
+			var rib_x := -1.48 + float(rib_index) * 0.197
+			_box(container, Vector3(0.045, 1.72, 0.055), Vector3(rib_x, 1.05, 0.89), edge)
+			_box(container, Vector3(0.045, 1.72, 0.055), Vector3(rib_x, 1.05, -0.89), edge)
+		_box(container, Vector3(0.08, 1.72, 1.72), Vector3(-1.63, 1.05, 0.0), dark)
+		_box(container, Vector3(0.08, 1.72, 1.72), Vector3(1.63, 1.05, 0.0), dark)
+		_box(container, Vector3(0.10, 1.72, 0.78), Vector3(1.70, 1.05, -0.43), edge)
+		_box(container, Vector3(0.10, 1.72, 0.78), Vector3(1.70, 1.05, 0.43), edge)
+		var label := Label3D.new()
+		label.text = "CONTENTOR  //  BUSCA"
+		label.font_size = 20
+		label.pixel_size = 0.008
+		label.position = Vector3(0.0, 2.28, 0.0)
+		label.modulate = Color(0.72, 0.88, 0.95)
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		container.add_child(label)
+
+		var body := StaticBody3D.new()
+		body.name = str(variant["name"]) + "_Collision"
+		body.position = container.position + Vector3(0.0, 1.05, 0.0)
+		body.add_to_group("street_search_container_colliders")
+		var body_shape := BoxShape3D.new()
+		body_shape.size = Vector3(3.3, 2.1, 1.8)
+		var body_collision := CollisionShape3D.new()
+		body_collision.shape = body_shape
+		body.add_child(body_collision)
+		add_child(body)
+
+		var spot := Area3D.new()
+		spot.name = "AngelContainerSearchSpot"
+		spot.set_script(load("res://scripts/street_search_spot.gd"))
+		spot.set("spot_id", str(variant["id"]))
+		spot.set("spot_kind", "container")
+		spot.position = Vector3(0.0, 1.0, 0.0)
+		var search_shape := SphereShape3D.new()
+		search_shape.radius = 2.2
+		var search_collision := CollisionShape3D.new()
+		search_collision.shape = search_shape
+		spot.add_child(search_collision)
+		container.add_child(spot)
 
 func _build_streetlight(position: Vector3) -> void:
 	var lamp := Node3D.new()
