@@ -14,7 +14,7 @@ func _initialize() -> void:
 		_fail("GLB do invasor sem malha, esqueleto ou AnimationPlayer.")
 		return
 	var animator := animators[0] as AnimationPlayer
-	for clip in ["idle", "walk", "attack"]:
+	for clip in ["idle", "walk", "run", "attack", "hit", "death"]:
 		if not animator.has_animation(clip):
 			_fail("Clip ausente no invasor: " + clip)
 			return
