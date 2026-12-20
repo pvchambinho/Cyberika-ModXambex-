@@ -12,6 +12,9 @@ func _run() -> void:
 	first.new_game()
 	first.set_player_transform("lagoa_da_porta_home", Vector3(12.5, 0.0, -7.25), 1.2)
 	first.set_currency(1250, 3, 9)
+	if not first.store_home_item("medkit", 4):
+		_fail("não foi possível guardar item residencial")
+		return
 	if not first.save_game():
 		_fail("save_game retornou false")
 		return
@@ -36,6 +39,13 @@ func _run() -> void:
 		return
 	if int(player_data.get("credits", -1)) != 1250 or int(player_data.get("hypercoins", -1)) != 3 or int(player_data.get("angel_tokens", -1)) != 9:
 		_fail("moedas não foram recuperadas do backup")
+		return
+	var stored: Array = second.get_home_storage()
+	if stored.size() != 1 or stored[0].get("id", "") != "medkit" or int(stored[0].get("quantity", 0)) != 4:
+		_fail("armazenamento residencial não foi persistido")
+		return
+	if not second.take_home_item("medkit", 2) or int(second.get_home_storage()[0].get("quantity", 0)) != 2:
+		_fail("retirada parcial do armazenamento falhou")
 		return
 	DirAccess.remove_absolute(save_path)
 	DirAccess.remove_absolute(backup_path)
