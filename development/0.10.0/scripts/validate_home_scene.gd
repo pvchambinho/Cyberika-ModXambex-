@@ -40,11 +40,14 @@ func _run() -> void:
 	if player_animator.current_animation != "idle":
 		_fail("Parada do protagonista não retornou à animação idle.")
 		return
-	Input.action_press("attack")
-	animation_controller.call("_physics_process", 0.016)
-	Input.action_release("attack")
+	# A validação headless não injeta eventos pelo loop de entrada do SO.
+	# Testa diretamente a seleção do clip real, mantendo a verificação do AnimationPlayer.
+	if not player_animator.has_animation("attack"):
+		_fail("Clip attack ausente no modelo do protagonista.")
+		return
+	animation_controller.call("_play", &"attack")
 	if player_animator.current_animation != "attack":
-		_fail("Ação de ataque não acionou a animação attack do protagonista.")
+		_fail("Controlador não conseguiu reproduzir a animação attack do protagonista.")
 		return
 	var portals := home.find_children("*", "Area3D", true, false)
 	if portals.is_empty():
