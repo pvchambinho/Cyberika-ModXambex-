@@ -33,6 +33,9 @@ func _store_world(world: Dictionary, save_now: bool = true) -> void:
 	if save_now:
 		SaveManager.save_game()
 
+func initialize_campaign() -> void:
+	_start_unlocked_auto_missions()
+
 func _start_unlocked_auto_missions() -> void:
 	var missions: Dictionary = config.get("missions", {})
 	for mission_id in missions:
