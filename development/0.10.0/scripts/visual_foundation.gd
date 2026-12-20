@@ -116,6 +116,7 @@ func _build_street() -> void:
 
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
+	_build_street_props()
 
 func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vector3, facing_y: float, collision_size: Vector3) -> void:
 	var packed: PackedScene = load(asset_path)
@@ -166,6 +167,33 @@ func _build_facade(origin: Vector3, dimensions: Vector3, wall_color: Color, sign
 	for window_y in range(5, int(dimensions.y) - 1, 3):
 		for window_x in [-1.0, 1.0]:
 			_box(building, Vector3(1.1, 1.35, 0.08), Vector3(window_x * dimensions.x * 0.25, float(window_y), dimensions.z * 0.5 + 0.08), glass)
+
+
+func _build_street_props() -> void:
+	# Mobiliário urbano original para dar escala humana e densidade aos passeios.
+	_place_street_prop("res://art/environment/street/street_bin.glb", "StreetBin_North", Vector3(-12.0, 0.0, -9.7), Vector3(0.95, 1.4, 0.9))
+	_place_street_prop("res://art/environment/street/street_bench.glb", "StreetBench_South", Vector3(10.0, 0.0, 9.7), Vector3(2.0, 1.2, 0.9))
+	_place_street_prop("res://art/environment/street/public_terminal.glb", "PublicTerminal_South", Vector3(-3.0, 0.0, 9.7), Vector3(0.9, 2.3, 0.8))
+
+func _place_street_prop(asset_path: String, prop_name: String, origin: Vector3, collision_size: Vector3) -> void:
+	var packed: PackedScene = load(asset_path)
+	if packed == null:
+		push_error("Mobiliário urbano não foi importado: " + asset_path)
+		return
+	var prop: Node3D = packed.instantiate()
+	prop.name = prop_name
+	prop.position = origin
+	prop.add_to_group("street_props")
+	add_child(prop)
+	var body := StaticBody3D.new()
+	body.name = prop_name + "_Collision"
+	body.position = origin + Vector3(0.0, collision_size.y * 0.5, 0.0)
+	var shape := BoxShape3D.new()
+	shape.size = collision_size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 func _build_streetlight(position: Vector3) -> void:
 	var lamp := Node3D.new()
