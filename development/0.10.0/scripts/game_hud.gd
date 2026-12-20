@@ -5,6 +5,7 @@ var hp_bar: ProgressBar
 var hp_label: Label
 var progression_label: Label
 var currency_label: Label
+var zone_label: Label
 var inventory_panel: PanelContainer
 var inventory_list: VBoxContainer
 var economy_panel: PanelContainer
@@ -75,6 +76,10 @@ func _build_hud() -> void:
 	currency_label = Label.new()
 	currency_label.add_theme_color_override("font_color", Color(0.96, 0.82, 0.5))
 	stack.add_child(currency_label)
+	zone_label = Label.new()
+	zone_label.name = "ZoneLabel"
+	zone_label.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
+	stack.add_child(zone_label)
 
 	var inventory_button := Button.new()
 	inventory_button.text = "INVENTÁRIO  //  EQUIPAMENTOS"
@@ -412,6 +417,16 @@ func _refresh_stats() -> void:
 	var xp := int(player.get("experience", 0))
 	progression_label.text = "NÍVEL %d  •  XP %d / %d" % [level, xp, level * 100]
 	currency_label.text = "¢ %d     H %d     FICHAS %d" % [int(player.get("credits", 0)), int(player.get("hypercoins", 0)), int(player.get("angel_tokens", 0))]
+	var player_node := get_tree().get_first_node_in_group("player") as Node3D
+	if is_instance_valid(player_node):
+		zone_label.text = "LOCALIZAÇÃO  //  " + get_region_name(player_node.global_position)
+
+func get_region_name(position: Vector3) -> String:
+	if Vector2(position.x, position.z).length() < 18.0:
+		return "CENTRO"
+	if absf(position.z) > absf(position.x):
+		return "ZONA NORTE" if position.z < 0.0 else "ZONA SUL"
+	return "ZONA LESTE" if position.x > 0.0 else "ZONA OESTE"
 
 func _toggle_inventory() -> void:
 	inventory_panel.visible = not inventory_panel.visible
