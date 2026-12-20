@@ -124,3 +124,50 @@ func set_currency(credits: int, hypercoins: int, angel_tokens: int) -> void:
 	player["hypercoins"] = maxi(hypercoins, 0)
 	player["angel_tokens"] = maxi(angel_tokens, 0)
 	state["player"] = player
+
+
+func store_home_item(item_id: String, quantity: int = 1) -> bool:
+	if item_id.strip_edges().is_empty() or quantity <= 0:
+		return false
+	if state.is_empty():
+		new_game()
+	var home: Dictionary = state.get("home", {})
+	var storage: Array = home.get("storage", [])
+	for item in storage:
+		if item is Dictionary and item.get("id", "") == item_id:
+			item["quantity"] = int(item.get("quantity", 0)) + quantity
+			home["storage"] = storage
+			state["home"] = home
+			return true
+	var capacity := int(home.get("storage_capacity", 40))
+	if storage.size() >= capacity:
+		return false
+	storage.append({"id": item_id, "quantity": quantity})
+	home["storage"] = storage
+	state["home"] = home
+	return true
+
+func take_home_item(item_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0 or not state.has("home"):
+		return false
+	var home: Dictionary = state["home"]
+	var storage: Array = home.get("storage", [])
+	for index in range(storage.size()):
+		var item = storage[index]
+		if item is Dictionary and item.get("id", "") == item_id:
+			var available := int(item.get("quantity", 0))
+			if available < quantity:
+				return false
+			available -= quantity
+			if available == 0:
+				storage.remove_at(index)
+			else:
+				item["quantity"] = available
+			home["storage"] = storage
+			state["home"] = home
+			return true
+	return false
+
+func get_home_storage() -> Array:
+	var home: Dictionary = state.get("home", {})
+	return home.get("storage", []).duplicate(true)
