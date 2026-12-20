@@ -1,6 +1,17 @@
 import bpy
 import math
+import sys
 from pathlib import Path
+
+# Debian Blender packages expose system Python modules outside Blender's default path.
+SYSTEM_PYTHON_PACKAGES = Path('/usr/lib/python3/dist-packages')
+if SYSTEM_PYTHON_PACKAGES.exists():
+    sys.path.append(str(SYSTEM_PYTHON_PACKAGES))
+try:
+    import numpy  # Required by Blender's glTF exporter.
+except ImportError as exc:
+    raise RuntimeError('Blender GLB export requires python3-numpy in the runner.') from exc
+print('NUMPY_OK', numpy.__version__)
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT
