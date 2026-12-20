@@ -40,6 +40,28 @@ func _run() -> void:
 		if not expected_zones.has(zone_id) or not (zone_node as Node3D).position.is_equal_approx(expected_zones.get(zone_id, Vector3.ZERO)):
 			_fail("Zona territorial fora da posição cardeal esperada: " + zone_id)
 			return
+	# Cada gangue do roster precisa de um representante jogável na zona correspondente.
+	var gang_members := get_tree().get_nodes_in_group("faction_gang_members")
+	if gang_members.size() != 8:
+		_fail("O mapa precisa instanciar oito patrulhas, uma para cada gangue do roster.")
+		return
+	var gang_ids: Dictionary = {}
+	var gang_counts_by_zone: Dictionary = {}
+	for gang_member in gang_members:
+		var gang_id := str(gang_member.get("gang_id"))
+		var zone_id := str(gang_member.get_meta("zone_id", ""))
+		if gang_id.is_empty() or gang_ids.has(gang_id) or not expected_zones.has(zone_id):
+			_fail("Patrulha de gangue com ID duplicado ou zona inválida.")
+			return
+		gang_ids[gang_id] = true
+		gang_counts_by_zone[zone_id] = int(gang_counts_by_zone.get(zone_id, 0)) + 1
+		if int(gang_member.get("max_health")) <= 0 or float(gang_member.get("move_speed")) <= 0.0:
+			_fail("Arquétipo de combate de gangue sem atributos válidos: " + gang_id)
+			return
+	for zone_id in expected_zones:
+		if int(gang_counts_by_zone.get(zone_id, 0)) != 2:
+			_fail("Cada zona precisa de duas patrulhas de gangue: " + zone_id)
+			return
 	if get_tree().get_nodes_in_group("world_bounds").size() != 4:
 		_fail("Os limites externos da cidade precisam proteger o mapa sem bloquear as avenidas internas.")
 		return
