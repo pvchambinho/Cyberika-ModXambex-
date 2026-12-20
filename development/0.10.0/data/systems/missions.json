@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "missions": {
+    "first_contact": {
+      "title": "Primeiro confronto",
+      "description": "Enfrente a ameaça que ronda as ruas de Lagoa da Porta.",
+      "category": "introductory_contract",
+      "auto_accept": true,
+      "prerequisites": [],
+      "objectives": [
+        {"id": "raiders", "event": "raider_defeated", "description": "Saqueadores derrotados", "target": 1}
+      ],
+      "rewards": {"credits": 150, "xp": 80, "items": [{"id": "scrap", "quantity": 2}]}
+    },
+    "street_cleanup": {
+      "title": "Varredura de rua",
+      "description": "Investigue pontos de busca e recupere materiais úteis.",
+      "category": "street_contract",
+      "auto_accept": true,
+      "prerequisites": ["first_contact"],
+      "objectives": [
+        {"id": "searches", "event": "street_search_completed", "description": "Pontos investigados", "target": 2}
+      ],
+      "rewards": {"credits": 180, "xp": 60, "items": [{"id": "ammo_cell", "quantity": 2}]}
+    }
+  }
+}
