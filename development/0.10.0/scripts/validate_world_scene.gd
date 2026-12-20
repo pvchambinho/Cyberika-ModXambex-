@@ -98,6 +98,23 @@ func _run() -> void:
 	if int(player_data.get("experience", 0)) != xp_before + 35:
 		_fail("Derrotar raider não concedeu XP.")
 		return
+	# O Jogo do Anjo deve estar ligado a um objeto real da rua e impedir prêmio duplicado.
+	var angel_spots := get_tree().get_nodes_in_group("angel_search_spots")
+	if angel_spots.size() != 1:
+		_fail("A lixeira da rua não expôs o ponto de busca do Jogo do Anjo.")
+		return
+	var search_spot: Area3D = angel_spots[0] as Area3D
+	search_spot.player_nearby = true
+	var angel_points_before := int(AngelGameManager.get_snapshot().get("points", 0))
+	if not search_spot.try_search():
+		_fail("Busca interativa da lixeira não foi registrada.")
+		return
+	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
+		_fail("Busca da lixeira não concedeu os pontos esperados.")
+		return
+	if search_spot.try_search():
+		_fail("A mesma lixeira concedeu recompensa duplicada.")
+		return
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
 		_fail("Raider derrotado não foi removido da cena.")
 		return
