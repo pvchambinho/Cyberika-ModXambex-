@@ -100,11 +100,31 @@ func _run() -> void:
 		return
 	# O Jogo do Anjo deve estar ligado a um objeto real da rua e impedir prêmio duplicado.
 	var angel_spots := get_tree().get_nodes_in_group("angel_search_spots")
-	if angel_spots.size() != 1:
-		_fail("A lixeira da rua não expôs o ponto de busca do Jogo do Anjo.")
+	if angel_spots.size() != 3:
+		_fail("A rua precisa oferecer uma lixeira e dois contentores pesquisáveis.")
 		return
-	var search_spot: Area3D = angel_spots[0] as Area3D
-	search_spot.set("player_nearby", true)
+	var bin_spot: Area3D
+	var container_spots: Array[Area3D] = []
+	var unique_spot_ids: Array[String] = []
+	for candidate in angel_spots:
+		var spot := candidate as Area3D
+		var spot_id := str(spot.get("spot_id"))
+		if spot_id.is_empty() or unique_spot_ids.has(spot_id):
+			_fail("Pontos de busca precisam de identificadores únicos e persistentes.")
+			return
+		unique_spot_ids.append(spot_id)
+		if str(spot.get("spot_kind")) == "bin":
+			bin_spot = spot
+		elif str(spot.get("spot_kind")) == "container":
+			container_spots.append(spot)
+	if not is_instance_valid(bin_spot) or container_spots.size() != 2:
+		_fail("A distribuição dos pontos de busca não corresponde a 1 lixeira e 2 contentores.")
+		return
+	if get_tree().get_nodes_in_group("street_search_containers").size() != 2 or get_tree().get_nodes_in_group("street_search_container_colliders").size() != 2:
+		_fail("Os dois contentores precisam de malha visual e colisão física.")
+		return
+	var bin_search: Area3D = bin_spot
+	bin_search.set("player_nearby", true)
 	var angel_points_before := int(AngelGameManager.get_snapshot().get("points", 0))
 	# Simula a Input Action usada pelo teclado E e pelo botão tátil de interação.
 	Input.action_press("interact")
@@ -120,6 +140,23 @@ func _run() -> void:
 	Input.action_release("interact")
 	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
 		_fail("A mesma lixeira concedeu recompensa duplicada.")
+		return
+	# Contentores concedem 40 pontos cada e também não podem ser explorados duas vezes.
+	var container_search := container_spots[0]
+	container_search.set("player_nearby", true)
+	if not container_search.try_search():
+		_fail("O primeiro contentor não concedeu a busca.")
+		return
+	if container_search.try_search():
+		_fail("O mesmo contentor concedeu recompensa duplicada.")
+		return
+	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 60:
+		_fail("A pontuação da lixeira e do contentor não corresponde às regras 20 + 40.")
+		return
+	var second_container := container_spots[1]
+	second_container.set("player_nearby", true)
+	if not second_container.try_search() or int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 100:
+		_fail("O segundo contentor não concedeu os 40 pontos previstos.")
 		return
 	# A busca também concede Créditos aleatórios; medir o saldo imediatamente antes da derrota.
 	var credits_before_respawn := int(SaveManager.state.get("player", {}).get("credits", 0))
