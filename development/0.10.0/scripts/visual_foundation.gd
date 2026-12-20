@@ -132,6 +132,7 @@ func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vec
 	add_child(building)
 	var building_body := StaticBody3D.new()
 	building_body.name = building.name + "_Collision"
+	building_body.add_to_group("building_colliders")
 	building_body.position = origin + Vector3(0.0, collision_size.y * asset_scale.y * 0.5, 0.0)
 	var building_collision := CollisionShape3D.new()
 	var building_shape := BoxShape3D.new()
@@ -187,6 +188,7 @@ func _place_street_prop(asset_path: String, prop_name: String, origin: Vector3, 
 	add_child(prop)
 	var body := StaticBody3D.new()
 	body.name = prop_name + "_Collision"
+	body.add_to_group("street_prop_colliders")
 	body.position = origin + Vector3(0.0, collision_size.y * 0.5, 0.0)
 	var shape := BoxShape3D.new()
 	shape.size = collision_size
