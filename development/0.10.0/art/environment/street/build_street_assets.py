@@ -1,0 +1,288 @@
+import bpy
+import math
+import sys
+from pathlib import Path
+
+# Debian Blender packages expose system Python modules outside Blender's default path.
+SYSTEM_PYTHON_PACKAGES = Path('/usr/lib/python3/dist-packages')
+if SYSTEM_PYTHON_PACKAGES.exists():
+    sys.path.append(str(SYSTEM_PYTHON_PACKAGES))
+try:
+    import numpy  # Required by Blender's glTF exporter.
+except ImportError:
+    # Fallback for older workflow revisions that did not install the dependency.
+    import subprocess
+    subprocess.run(["sudo", "apt-get", "update"], check=True)
+    subprocess.run(["sudo", "apt-get", "install", "-y", "python3-numpy"], check=True)
+    sys.path.append(str(SYSTEM_PYTHON_PACKAGES))
+    import numpy
+print('NUMPY_OK', numpy.__version__)
+
+ROOT = Path(__file__).resolve().parent
+OUT = ROOT
+# All modules are original, optimized for mobile isometric camera readability. Export uses Blender's glTF add-on and NumPy.
+
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials):
+    for block in list(datablocks):
+        if block.users == 0:
+            datablocks.remove(block)
+
+def mat(name, color, metallic=0.0, roughness=0.7, emission=None):
+    material = bpy.data.materials.new(name)
+    material.diffuse_color = (*color, 1.0)
+    material.use_nodes = True
+    shader = material.node_tree.nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = (*color, 1.0)
+    shader.inputs["Metallic"].default_value = metallic
+    shader.inputs["Roughness"].default_value = roughness
+    if emission:
+        shader.inputs["Emission Color"].default_value = (*emission, 1.0)
+        shader.inputs["Emission Strength"].default_value = 1.6
+    return material
+
+CONCRETE = mat("Facade | weathered blue concrete", (0.075, 0.105, 0.145), 0.08, 0.88)
+CONCRETE_LIGHT = mat("Facade | pale mineral plaster", (0.29, 0.31, 0.33), 0.0, 0.92)
+METAL = mat("Trim | dark anodized metal", (0.025, 0.04, 0.06), 0.72, 0.32)
+STEEL = mat("Hardware | brushed steel", (0.25, 0.31, 0.35), 0.82, 0.28)
+GLASS = mat("Windows | smoked teal glass", (0.012, 0.075, 0.105), 0.55, 0.16)
+CYAN = mat("Neon | electric cyan", (0.02, 0.62, 0.82), 0.2, 0.25, (0.02, 0.62, 0.82))
+MAGENTA = mat("Neon | magenta", (0.78, 0.045, 0.29), 0.18, 0.25, (0.78, 0.045, 0.29))
+AMBER = mat("Neon | warm amber", (0.95, 0.38, 0.06), 0.18, 0.28, (0.95, 0.38, 0.06))
+SHUTTER = mat("Roller shutters | graphite", (0.055, 0.065, 0.075), 0.58, 0.46)
+FABRIC = mat("Canopy | deep teal", (0.025, 0.17, 0.19), 0.0, 0.82)
+
+def cube(name, location, dimensions, material, bevel=0.035):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=location)
+    obj = bpy.context.object
+    obj.name = name
+    obj.dimensions = dimensions
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    obj.data.materials.append(material)
+    if bevel > 0:
+        mod = obj.modifiers.new("Soft manufactured edges", "BEVEL")
+        mod.width = bevel
+        mod.segments = 2
+        obj.modifiers.new("Weighted corner normals", "WEIGHTED_NORMAL")
+    return obj
+
+def cylinder(name, location, radius, depth, material, rotation=(0, 0, 0)):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=radius, depth=depth, location=location, rotation=rotation)
+    obj = bpy.context.object
+    obj.name = name
+    obj.data.materials.append(material)
+    bevel = obj.modifiers.new("Edge highlights", "BEVEL")
+    bevel.width = 0.025
+    bevel.segments = 2
+    obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
+    return obj
+
+def text_mesh(body, location, size, material, name):
+    curve = bpy.data.curves.new(name + "Text", "FONT")
+    curve.body = body
+    curve.size = size
+    curve.extrude = 0.006
+    obj = bpy.data.objects.new(name, curve)
+    bpy.context.collection.objects.link(obj)
+    obj.location = location
+    obj.rotation_euler = (math.radians(90), 0, 0)
+    curve.materials.append(material)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.convert(target="MESH")
+    obj.select_set(False)
+    return bpy.context.object
+
+def window(name, x, z, width, height, front_y, neon=None):
+    cube(name + " | glass", (x, front_y - 0.035, z), (width, 0.09, height), GLASS, 0.025)
+    frame = 0.10
+    cube(name + " | frame left", (x - width/2, front_y - 0.10, z), (frame, 0.13, height + 0.18), STEEL, 0.02)
+    cube(name + " | frame right", (x + width/2, front_y - 0.10, z), (frame, 0.13, height + 0.18), STEEL, 0.02)
+    cube(name + " | lintel", (x, front_y - 0.10, z + height/2), (width + 0.18, 0.13, frame), STEEL, 0.02)
+    cube(name + " | sill", (x, front_y - 0.12, z - height/2), (width + 0.24, 0.18, frame), METAL, 0.025)
+    cube(name + " | mullion", (x, front_y - 0.14, z), (0.045, 0.035, height), STEEL, 0.01)
+    if neon:
+        cube(name + " | light strip", (x, front_y - 0.17, z + height/2 + 0.17), (width * 0.75, 0.035, 0.035), neon, 0.012)
+
+def build_market():
+    start = set(bpy.context.scene.objects)
+    w, d, h = 10.0, 6.2, 8.5
+    front = -d/2
+    cube("LagusMarket | main shell", (0, 0, h/2), (w, d, h), CONCRETE)
+    cube("LagusMarket | stone plinth", (0, 0, 0.32), (w+0.18, d+0.18, 0.64), METAL)
+    # Shopfront: wide glazing, recessed entrance and shuttered service bay.
+    window("LagusMarket | display", 1.15, 1.9, 4.8, 2.8, front, CYAN)
+    cube("LagusMarket | entry door", (-3.55, front-0.08, 1.55), (1.45, 0.16, 3.1), METAL)
+    cube("LagusMarket | door glass", (-3.55, front-0.18, 1.78), (1.12, 0.035, 2.35), GLASS)
+    cube("LagusMarket | shutter bay", (-1.6, front-0.08, 1.5), (1.6, 0.12, 2.7), SHUTTER)
+    for z in [0.55, 0.82, 1.09, 1.36, 1.63, 1.9, 2.17, 2.44]:
+        cube("LagusMarket | shutter rib", (-1.6, front-0.16, z), (1.56, 0.045, 0.035), STEEL, 0.008)
+    cube("LagusMarket | canopy", (0.0, front-0.62, 3.45), (9.2, 1.15, 0.22), FABRIC)
+    for x in [-4.1, 4.1]:
+        cube("LagusMarket | canopy support", (x, front-0.62, 2.85), (0.12, 0.14, 1.1), STEEL)
+    cube("LagusMarket | neon sign backing", (0, front-0.16, 4.45), (7.0, 0.28, 1.0), METAL)
+    text_mesh("MERCADO LAGUS", (-3.0, front-0.34, 4.18), 0.62, MAGENTA, "LagusMarket | neon lettering")
+    # Upper-floor windows and external infrastructure.
+    for x in [-3.1, 0, 3.1]:
+        window("LagusMarket | upper window", x, 6.25, 1.55, 1.65, front, CYAN)
+        cube("LagusMarket | AC unit", (x+0.9, front-0.42, 5.75), (0.72, 0.42, 0.55), STEEL)
+        cube("LagusMarket | AC grille", (x+0.9, front-0.65, 5.75), (0.48, 0.035, 0.28), METAL)
+    for z in [0.7, 1.2, 1.7, 2.2, 2.7, 3.2, 3.7, 4.2, 4.7, 5.2, 5.7, 6.2, 6.7, 7.2]:
+        cylinder("LagusMarket | drain pipe", (4.55, front-0.24, z), 0.075, 0.5, STEEL, (0, 0, 0))
+    for x in [-4.8, 4.8]:
+        cube("LagusMarket | corner neon", (x, front-0.16, 4.3), (0.07, 0.08, 5.5), CYAN, 0.02)
+    cube("LagusMarket | roof parapet front", (0, front-0.05, h+0.28), (w+0.2, 0.35, 0.55), METAL)
+    cylinder("LagusMarket | rooftop vent", (3.3, 0.9, h+0.75), 0.45, 1.2, STEEL)
+    # Small hanging sign.
+    cube("LagusMarket | hanging sign", (4.0, front-0.75, 3.8), (1.15, 0.2, 0.85), MAGENTA)
+    text_mesh("24H", (3.68, front-0.88, 3.62), 0.35, CONCRETE_LIGHT, "LagusMarket | 24H sign")
+    export_objects(start, OUT / "lagus_market.glb")
+
+def build_workshop():
+    start = set(bpy.context.scene.objects)
+    w, d, h = 10.5, 6.4, 9.2
+    front = -d/2
+    cube("Workshop07 | main shell", (0, 0, h/2), (w, d, h), CONCRETE_LIGHT)
+    cube("Workshop07 | reinforced base", (0, 0, 0.42), (w+0.22, d+0.18, 0.84), METAL)
+    window("Workshop07 | front glass", 2.0, 2.0, 4.1, 2.6, front, AMBER)
+    cube("Workshop07 | industrial shutter", (-3.2, front-0.10, 1.9), (2.35, 0.15, 3.6), SHUTTER)
+    for z in [0.45, 0.8, 1.15, 1.5, 1.85, 2.2, 2.55, 2.9, 3.25]:
+        cube("Workshop07 | shutter slat", (-3.2, front-0.2, z), (2.28, 0.045, 0.035), STEEL, 0.008)
+    cube("Workshop07 | sign backing", (0, front-0.15, 4.45), (6.8, 0.28, 0.95), METAL)
+    text_mesh("OFICINA 07", (-2.3, front-0.34, 4.2), 0.65, AMBER, "Workshop07 | sign")
+    # Pipework and exhaust stacks.
+    for x in [-4.45, 4.45]:
+        cylinder("Workshop07 | vertical pipe", (x, front-0.25, 4.5), 0.09, 8.2, STEEL)
+        for z in [1.0, 3.0, 5.0, 7.0]:
+            cylinder("Workshop07 | pipe collar", (x, front-0.25, z), 0.14, 0.12, METAL)
+    for x in [-2.8, 0.0, 2.8]:
+        window("Workshop07 | upper window", x, 7.0, 1.25, 1.1, front, AMBER)
+    for x in [-3.5, 3.5]:
+        cube("Workshop07 | wall vent", (x, front-0.16, 5.5), (1.1, 0.15, 0.55), METAL)
+        for z in range(0, 5):
+            cube("Workshop07 | vent slat", (x, front-0.26, 5.32 + z*0.09), (0.9, 0.04, 0.025), STEEL, 0.005)
+    cube("Workshop07 | roof parapet", (0, front-0.05, h+0.25), (w+0.2, 0.35, 0.5), METAL)
+    for x in [-2.8, 2.8]:
+        cylinder("Workshop07 | roof exhaust", (x, 0.8, h+0.75), 0.32, 1.0, STEEL)
+    cube("Workshop07 | warning stripe", (0, front-0.22, 0.9), (9.0, 0.05, 0.12), AMBER, 0.01)
+    export_objects(start, OUT / "workshop_07.glb")
+
+def build_residential():
+    start = set(bpy.context.scene.objects)
+    w, d, h = 9.0, 6.0, 10.5
+    front = -d/2
+    cube("LagoaResidential | main shell", (0, 0, h/2), (w, d, h), CONCRETE)
+    cube("LagoaResidential | base", (0, 0, 0.35), (w+0.2, d+0.2, 0.7), METAL)
+    for floor, z in enumerate([2.0, 5.1, 8.2], start=1):
+        for x in [-2.75, 0, 2.75]:
+            window("LagoaResidential | apartment window", x, z, 1.65, 1.85, front, CYAN if floor != 2 else MAGENTA)
+            # Projecting balconies with rails and side brackets.
+            cube("LagoaResidential | balcony slab", (x, front-0.55, z-0.95), (2.25, 1.0, 0.16), STEEL)
+            cube("LagoaResidential | balcony rail top", (x, front-1.0, z-0.35), (2.25, 0.08, 0.08), METAL)
+            for post in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+                cube("LagoaResidential | balcony rail", (x+post, front-1.0, z-0.65), (0.045, 0.06, 0.58), STEEL, 0.01)
+        # Floor separation bands and small utility conduits.
+        cube("LagoaResidential | floor band", (0, front-0.06, z-1.35), (w+0.1, 0.2, 0.14), METAL)
+    for x in [-3.9, 3.9]:
+        cube("LagoaResidential | vertical cyan strip", (x, front-0.14, h/2), (0.08, 0.08, h-0.6), CYAN, 0.02)
+    for x in [-3.4, 3.4]:
+        cube("LagoaResidential | AC unit", (x, front-0.55, 3.6), (0.75, 0.45, 0.52), STEEL)
+        cube("LagoaResidential | AC grille", (x, front-0.8, 3.6), (0.52, 0.04, 0.28), METAL)
+    cube("LagoaResidential | entry door", (-2.9, front-0.1, 1.25), (1.5, 0.16, 2.5), METAL)
+    cube("LagoaResidential | door glass", (-2.9, front-0.2, 1.45), (1.1, 0.04, 1.85), GLASS)
+    cube("LagoaResidential | sign panel", (0.6, front-0.16, 1.2), (3.6, 0.2, 0.55), METAL)
+    text_mesh("LAGOA  //  RESIDENCIAL", (-0.95, front-0.29, 1.05), 0.28, CYAN, "LagoaResidential | entry sign")
+    cube("LagoaResidential | rooftop parapet", (0, front-0.05, h+0.25), (w+0.2, 0.35, 0.5), METAL)
+    cylinder("LagoaResidential | water tank", (2.6, 0.6, h+1.0), 0.72, 1.7, STEEL)
+    export_objects(start, OUT / "lagoa_residential.glb")
+
+def export_objects(before, path):
+    bpy.ops.object.select_all(action="DESELECT")
+    created = [obj for obj in bpy.context.scene.objects if obj not in before]
+    mesh_objects = [obj for obj in created if obj.type == "MESH"]
+    if not mesh_objects:
+        raise RuntimeError("No mesh geometry generated for " + path.name)
+
+    # Apply edge treatment before joining so every part retains its bevels.
+    for obj in mesh_objects:
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.context.view_layer.objects.active = obj
+        for modifier in list(obj.modifiers):
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+    # One mesh object per building, with material surfaces preserved.
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in mesh_objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = mesh_objects[0]
+    bpy.ops.object.join()
+    joined = bpy.context.object
+    joined.name = path.stem + "_CombinedMesh"
+
+    bpy.ops.export_scene.gltf(
+        filepath=str(path),
+        export_format="GLB",
+        use_selection=True,
+        export_apply=True,
+        export_materials="EXPORT",
+    )
+    bpy.ops.object.delete(use_global=False)
+    print("STREET_ASSET_CREATED", path)
+
+
+def build_street_bin():
+    start = set(bpy.context.scene.objects)
+    # Compact municipal container with separated lid, service panels and reflective trim.
+    cube("StreetBin | reinforced body", (0, 0, 0.62), (0.92, 0.82, 1.18), SHUTTER)
+    cube("StreetBin | front inset", (0, -0.425, 0.65), (0.66, 0.035, 0.72), METAL)
+    for z in [0.36, 0.52, 0.68, 0.84, 1.0]:
+        cube("StreetBin | front rib", (0, -0.45, z), (0.62, 0.035, 0.035), STEEL, 0.008)
+    cube("StreetBin | lid", (0, 0, 1.25), (1.02, 0.9, 0.14), METAL)
+    cube("StreetBin | cyan identity strip", (0, -0.47, 1.08), (0.72, 0.035, 0.07), CYAN, 0.012)
+    cube("StreetBin | warning stripe", (0, -0.47, 0.18), (0.72, 0.035, 0.08), AMBER, 0.01)
+    for x in [-0.34, 0.34]:
+        cylinder("StreetBin | wheel", (x, 0.28, 0.12), 0.13, 0.10, STEEL, (math.radians(90), 0, 0))
+        cube("StreetBin | side handle", (x * 1.45, 0, 0.86), (0.12, 0.28, 0.08), STEEL)
+    cube("StreetBin | rear hinge", (0, 0.39, 1.20), (0.56, 0.08, 0.10), STEEL)
+    export_objects(start, OUT / "street_bin.glb")
+
+def build_street_bench():
+    start = set(bpy.context.scene.objects)
+    # Public-space bench: timber composite slats and dark cast-metal frame.
+    for z in [0.52, 0.68, 0.84, 1.0]:
+        cube("StreetBench | back slat", (0, 0.32, z), (1.85, 0.10, 0.12), FABRIC, 0.035)
+    for y in [-0.22, -0.02, 0.18]:
+        cube("StreetBench | seat slat", (0, y, 0.48), (1.9, 0.12, 0.10), CONCRETE_LIGHT, 0.025)
+    for x in [-0.72, 0.72]:
+        cube("StreetBench | side support", (x, 0.05, 0.30), (0.12, 0.72, 0.58), METAL)
+        cube("StreetBench | back upright", (x, 0.32, 0.75), (0.10, 0.12, 0.95), STEEL)
+        cube("StreetBench | foot", (x, -0.02, 0.08), (0.38, 0.78, 0.12), METAL)
+    cube("StreetBench | cyan end cap", (-0.96, 0.0, 0.5), (0.07, 0.72, 0.12), CYAN, 0.015)
+    export_objects(start, OUT / "street_bench.glb")
+
+def build_public_terminal():
+    start = set(bpy.context.scene.objects)
+    # Original transit / municipal access terminal with readable illuminated screen.
+    cube("Terminal | pedestal", (0, 0, 0.16), (0.86, 0.72, 0.32), METAL)
+    cube("Terminal | body", (0, 0, 1.12), (0.78, 0.52, 1.72), CONCRETE)
+    cube("Terminal | screen bezel", (0, -0.285, 1.42), (0.62, 0.045, 0.72), METAL)
+    cube("Terminal | active screen", (0, -0.315, 1.43), (0.52, 0.025, 0.60), CYAN, 0.025)
+    cube("Terminal | status bar", (0, -0.34, 1.78), (0.34, 0.018, 0.035), AMBER, 0.008)
+    for x in [-0.20, 0, 0.20]:
+        cylinder("Terminal | tactile key", (x, -0.32, 0.91), 0.045, 0.035, STEEL, (math.radians(90), 0, 0))
+    cube("Terminal | lower service hatch", (0, -0.28, 0.48), (0.54, 0.035, 0.32), SHUTTER)
+    for z in [0.40, 0.48, 0.56]:
+        cube("Terminal | hatch vent", (0, -0.31, z), (0.40, 0.018, 0.018), STEEL, 0.004)
+    cube("Terminal | side light", (0.405, 0, 1.3), (0.035, 0.30, 0.65), MAGENTA, 0.01)
+    cube("Terminal | canopy", (0, 0, 2.05), (1.02, 0.76, 0.12), METAL)
+    cube("Terminal | canopy glow", (0, -0.12, 2.12), (0.72, 0.035, 0.025), CYAN, 0.008)
+    export_objects(start, OUT / "public_terminal.glb")
+
+build_market()
+build_workshop()
+build_residential()
+build_street_bin()
+build_street_bench()
+build_public_terminal()

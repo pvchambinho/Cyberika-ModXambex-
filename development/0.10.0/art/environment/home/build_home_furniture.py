@@ -1,0 +1,146 @@
+import bpy
+import math
+from mathutils import Vector, Matrix
+
+# Original, modular furniture set for the Lagoa da Porta residence.
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+
+def material(name, color, metallic=0.0, roughness=0.72):
+    mat = bpy.data.materials.new(name)
+    mat.diffuse_color = (*color, 1.0)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = roughness
+    return mat
+
+wood = material("Warm walnut", (0.22, 0.105, 0.055))
+wood_light = material("Honey wood", (0.43, 0.24, 0.12))
+fabric = material("Deep teal upholstery", (0.035, 0.19, 0.22))
+fabric_light = material("Cushion blue", (0.08, 0.31, 0.36))
+metal = material("Brushed dark metal", (0.075, 0.095, 0.12), 0.78, 0.32)
+black = material("Black glass", (0.012, 0.02, 0.028), 0.35, 0.2)
+ceramic = material("Warm white ceramic", (0.76, 0.79, 0.78), 0.05, 0.28)
+tile = material("Bathroom pale stone", (0.42, 0.49, 0.5), 0.05, 0.5)
+steel = material("Kitchen stainless steel", (0.34, 0.4, 0.43), 0.8, 0.25)
+green = material("Indoor plant leaves", (0.06, 0.24, 0.13))
+soil = material("Plant pot terracotta", (0.36, 0.12, 0.075))
+
+def cube(name, loc, dims, mat, bevel=0.035):
+    bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+    obj = bpy.context.object
+    obj.name = name
+    obj.dimensions = dims
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    obj.data.materials.append(mat)
+    if bevel:
+        mod = obj.modifiers.new("Soft manufactured edges", "BEVEL")
+        mod.width = bevel
+        mod.segments = 2
+        obj.modifiers.new("Weighted corner normals", "WEIGHTED_NORMAL")
+    return obj
+
+def cyl(name, loc, radius, depth, mat, vertices=20):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=vertices, radius=radius, depth=depth, location=loc)
+    obj = bpy.context.object
+    obj.name = name
+    obj.data.materials.append(mat)
+    bevel = obj.modifiers.new("Edge bevel", "BEVEL")
+    bevel.width = 0.025
+    bevel.segments = 2
+    obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
+    return obj
+
+# SALA: sofa, cushions, low table, media cabinet and a floor lamp.
+cube("Living sofa base", (-6.0, 0.42, -3.4), (2.55, 0.48, 1.05), fabric)
+cube("Living sofa back", (-6.0, 0.92, -2.95), (2.55, 0.82, 0.22), fabric)
+for x in (-6.85, -5.15):
+    cube("Sofa arm", (x, 0.72, -3.4), (0.22, 0.68, 1.0), fabric_light)
+for x in (-6.65, -5.85, -5.05):
+    cube("Sofa seat cushion", (x, 0.7, -3.48), (0.72, 0.16, 0.78), fabric_light, 0.06)
+cube("Coffee table top", (-3.9, 0.55, -3.5), (1.5, 0.12, 0.9), wood_light)
+for x in (-4.5, -3.3):
+    for z in (-3.85, -3.15):
+        cube("Coffee table leg", (x, 0.28, z), (0.07, 0.52, 0.07), metal, 0.015)
+cube("Media cabinet", (-8.15, 0.52, -3.45), (0.48, 0.95, 2.0), wood)
+cube("Television screen", (-7.87, 1.45, -3.45), (0.09, 1.05, 1.65), black, 0.025)
+cyl("Floor lamp base", (-3.1, 0.12, -5.8), 0.24, 0.18, metal)
+cyl("Floor lamp stem", (-3.1, 1.05, -5.8), 0.035, 1.8, metal, 12)
+cyl("Floor lamp shade", (-3.1, 1.95, -5.8), 0.25, 0.32, ceramic)
+
+# BEDROOM: bed frame, mattress, pillows, bedside tables and wardrobe.
+cube("Bedroom bed frame", (-5.55, 0.32, 2.8), (3.0, 0.42, 2.35), wood)
+cube("Bedroom mattress", (-5.55, 0.62, 2.8), (2.82, 0.28, 2.2), ceramic, 0.11)
+cube("Bed blanket", (-5.55, 0.79, 3.35), (2.78, 0.12, 1.05), fabric, 0.07)
+for x in (-6.25, -4.85):
+    cube("Bed pillow", (x, 0.84, 1.95), (0.62, 0.16, 0.48), fabric_light, 0.08)
+for x in (-7.5, -3.6):
+    cube("Bedside table", (x, 0.48, 1.95), (0.72, 0.88, 0.7), wood_light)
+    cube("Bedside drawer", (x, 0.62, 1.58), (0.58, 0.16, 0.035), metal, 0.01)
+cube("Bedroom wardrobe", (-8.0, 1.25, 5.45), (1.25, 2.5, 2.5), wood)
+for z in (4.85, 5.95):
+    cube("Wardrobe door panel", (-7.34, 1.28, z), (0.05, 2.18, 1.02), wood_light, 0.02)
+    cyl("Wardrobe handle", (-7.27, 1.3, z), 0.035, 0.12, metal, 12)
+
+# KITCHEN: continuous counter, sink, faucet, hob, oven, fridge and dining set.
+cube("Kitchen counter base", (6.9, 0.52, -4.65), (2.7, 1.0, 0.72), wood)
+cube("Kitchen countertop", (6.9, 1.08, -4.65), (2.82, 0.14, 0.82), steel)
+cube("Kitchen backsplash", (6.9, 1.72, -5.0), (2.72, 0.9, 0.08), tile)
+cube("Sink basin", (6.3, 1.17, -4.62), (0.72, 0.08, 0.48), black, 0.08)
+cyl("Sink faucet stem", (6.3, 1.42, -4.91), 0.035, 0.48, steel, 12)
+cube("Cooktop", (7.45, 1.18, -4.6), (0.78, 0.07, 0.58), black)
+for x in (7.2, 7.68):
+    for z in (-4.78, -4.42):
+        cyl("Cooktop burner", (x, 1.23, z), 0.13, 0.035, metal)
+cube("Oven front", (7.45, 0.58, -4.25), (0.78, 0.62, 0.05), black)
+cube("Fridge body", (4.45, 1.25, -5.0), (1.0, 2.5, 1.15), ceramic)
+cube("Fridge freezer door", (4.45, 1.88, -4.4), (0.9, 1.15, 0.045), steel, 0.025)
+cube("Fridge lower door", (4.45, 0.78, -4.4), (0.9, 0.95, 0.045), steel, 0.025)
+cyl("Fridge handle upper", (4.08, 1.86, -4.36), 0.025, 0.42, metal, 12)
+cyl("Fridge handle lower", (4.08, 0.8, -4.36), 0.025, 0.35, metal, 12)
+cube("Dining table top", (4.3, 0.85, -1.65), (2.0, 0.14, 1.1), wood_light)
+for x in (3.55, 5.05):
+    for z in (-2.0, -1.3):
+        cube("Dining table leg", (x, 0.42, z), (0.09, 0.82, 0.09), metal, 0.02)
+for x in (3.55, 5.05):
+    cube("Dining chair seat", (x, 0.5, -0.55), (0.68, 0.14, 0.65), wood)
+    cube("Dining chair back", (x, 0.95, -0.25), (0.68, 0.95, 0.12), wood_light)
+    for dx in (-0.25, 0.25):
+        for dz in (-0.23, 0.23):
+            cube("Dining chair leg", (x+dx, 0.24, -0.55+dz), (0.055, 0.5, 0.055), metal, 0.01)
+
+# BATHROOM: shower tray and screen, toilet, vanity and mirror.
+cube("Shower tray", (7.1, 0.16, 4.9), (2.0, 0.24, 2.3), ceramic, 0.08)
+cube("Shower back panel", (7.1, 1.4, 6.0), (2.0, 2.5, 0.08), tile)
+cube("Shower glass screen", (6.0, 1.35, 4.9), (0.06, 2.3, 2.15), ceramic, 0.015)
+cyl("Shower pipe", (7.75, 1.75, 5.75), 0.035, 1.6, steel, 12)
+cyl("Shower head", (7.75, 2.55, 5.75), 0.16, 0.08, steel)
+cube("Toilet cistern", (4.35, 0.75, 5.45), (0.72, 1.1, 0.32), ceramic, 0.08)
+cyl("Toilet bowl", (4.35, 0.38, 4.95), 0.42, 0.32, ceramic, 24)
+cube("Bathroom vanity", (4.4, 0.62, 2.5), (1.5, 1.15, 0.7), wood)
+cube("Bathroom sink", (4.4, 1.25, 2.5), (1.25, 0.12, 0.55), ceramic, 0.12)
+cube("Bathroom mirror", (4.4, 1.9, 2.1), (1.3, 1.05, 0.07), black, 0.025)
+
+# Decorative plant in the living room, made of simple but modeled geometry.
+cyl("Plant pot", (-3.2, 0.32, -1.1), 0.25, 0.55, soil)
+for i in range(7):
+    angle = i * math.tau / 7.0
+    loc = (-3.2 + math.cos(angle)*0.18, 0.95 + (i%3)*0.12, -1.1 + math.sin(angle)*0.18)
+    leaf = cube("Plant leaf", loc, (0.14, 0.85, 0.2), green, 0.04)
+    leaf.rotation_euler[2] = angle
+
+# Furniture dimensions above are authored in the game's Y-up convention.
+# Convert the whole scene to Blender Z-up before glTF's standard Y-up export conversion.
+axis_to_blender_z_up = Matrix.Rotation(math.radians(90.0), 4, "X")
+for obj in bpy.context.scene.objects:
+    obj.matrix_world = axis_to_blender_z_up @ obj.matrix_world
+
+# Apply modifiers and export a single organized GLB, preserving individual mesh objects.
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.export_scene.gltf(filepath="development/0.10.0/art/environment/home/home_furniture.glb",
+                          export_format="GLB", use_selection=True,
+                          export_apply=True, export_materials="EXPORT",
+                          export_cameras=False, export_lights=False)
+print("TOBIAS_HOME_FURNITURE_EXPORTED")

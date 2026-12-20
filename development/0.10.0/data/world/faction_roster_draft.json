@@ -1,0 +1,68 @@
+{
+  "schema_version": "1.0",
+  "status": "creative_draft_pending_user_review",
+  "design_note": "All organizations and characters in this file are fictional. Zone links are abstract and do not assign real neighborhoods.",
+  "factions": [
+    {
+      "id": "faction_a",
+      "name": "Consórcio Vértice",
+      "zone_id": "zone_a",
+      "identity": "corporate security, private finance and controlled access",
+      "visual_language": "graphite armor, clean silhouettes, cyan identification lights",
+      "combat_profile": "disciplined patrols, shields, ranged suppression and coordinated flanks",
+      "street_presence": "checkpoints, surveillance kiosks and guarded commercial assets",
+      "gang_ids": ["gang_a1", "gang_a2"],
+      "internal_tension": "one gang prioritizes surveillance and information; the other favors visible force"
+    },
+    {
+      "id": "faction_b",
+      "name": "Liga da Ferrugem",
+      "zone_id": "zone_b",
+      "identity": "industrial salvage, repair yards and control of scarce components",
+      "visual_language": "patched workwear, reinforced gloves, rust red and amber markings",
+      "combat_profile": "heavy melee, improvised armor, traps and durable frontline fighters",
+      "street_presence": "scrap depots, workshops and barricaded service roads",
+      "gang_ids": ["gang_b1", "gang_b2"],
+      "internal_tension": "repair crews and heavy enforcers dispute who controls recovered materials"
+    },
+    {
+      "id": "faction_c",
+      "name": "Coletivo Nébula",
+      "zone_id": "zone_c",
+      "identity": "hackers, signal brokers and underground information networks",
+      "visual_language": "layered dark clothing, violet accents, reflective masks and portable tech",
+      "combat_profile": "ambushes, decoys, electronic disruption and fast repositioning",
+      "street_presence": "relay rooftops, hidden terminals and pop-up data markets",
+      "gang_ids": ["gang_c1", "gang_c2"],
+      "internal_tension": "signal operators and infiltrators disagree over whether information should be sold or weaponized"
+    },
+    {
+      "id": "faction_d",
+      "name": "Clã da Maré",
+      "zone_id": "zone_d",
+      "identity": "transport routes, river logistics and informal distribution networks",
+      "visual_language": "weatherproof jackets, utility straps, sea green and warm orange details",
+      "combat_profile": "mobile skirmishers, short-range weapons, pursuit and escape tactics",
+      "street_presence": "loading areas, vehicle depots and route toll points",
+      "gang_ids": ["gang_d1", "gang_d2"],
+      "internal_tension": "route controllers and fast raiding crews compete over transport revenue"
+    }
+  ],
+  "gangs": [
+    {"id": "gang_a1", "name": "Cães de Vidro", "faction_id": "faction_a", "zone_id": "zone_a", "role": "surveillance and target marking", "combat_archetype": "scout", "signature": "camera drones and marked targets"},
+    {"id": "gang_a2", "name": "Linha de Choque", "faction_id": "faction_a", "zone_id": "zone_a", "role": "visible enforcement", "combat_archetype": "armored_guard", "signature": "riot plating and coordinated pushes"},
+    {"id": "gang_b1", "name": "Forja Baixa", "faction_id": "faction_b", "zone_id": "zone_b", "role": "salvage and weapon repair", "combat_archetype": "technician", "signature": "reinforced tools and deployable traps"},
+    {"id": "gang_b2", "name": "Martelo Cinza", "faction_id": "faction_b", "zone_id": "zone_b", "role": "heavy frontline muscle", "combat_archetype": "bruiser", "signature": "heavy armor and stagger attacks"},
+    {"id": "gang_c1", "name": "Sinal Fantasma", "faction_id": "faction_c", "zone_id": "zone_c", "role": "signal interception and decoys", "combat_archetype": "disruptor", "signature": "holographic decoys and interference"},
+    {"id": "gang_c2", "name": "Máscaras de Dados", "faction_id": "faction_c", "zone_id": "zone_c", "role": "infiltration and identity theft", "combat_archetype": "infiltrator", "signature": "ambushes and rapid flanking"},
+    {"id": "gang_d1", "name": "Cais Seco", "faction_id": "faction_d", "zone_id": "zone_d", "role": "route control and logistics", "combat_archetype": "roadblocker", "signature": "vehicle barriers and short-range fire"},
+    {"id": "gang_d2", "name": "Dentes do Rio", "faction_id": "faction_d", "zone_id": "zone_d", "role": "fast raids and cargo interception", "combat_archetype": "raider", "signature": "quick strikes and escape routes"}
+  ],
+  "world_rules": {
+    "faction_count": 4,
+    "gang_count": 8,
+    "gangs_per_faction": 2,
+    "central_core_is_not_a_faction_zone": true,
+    "neighborhood_assignments": "pending_verified_cartography"
+  }
+}

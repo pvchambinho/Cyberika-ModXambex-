@@ -1,0 +1,19 @@
+# Residência da Lagoa da Porta — arte 3D
+
+O conjunto `home_furniture.glb` é arte original gerada pelo script `build_home_furniture.py` com Blender e importada pelo projeto Godot 4.3.
+
+Inclui mobiliário para os quatro cômodos: sofá, almofadas, mesa de centro, rack e televisão; cama, colchão, roupa de cama, mesas laterais e guarda-roupa; bancada, pia, torneira, cooktop, forno, geladeira, mesa e cadeiras; box/chuveiro, vaso sanitário, gabinete, cuba e espelho; além de luminária de piso e planta decorativa.
+
+## Pipeline
+
+O workflow `.github/workflows/build-home-assets.yml` instala Blender e NumPy, gera o GLB, verifica cabeçalho e integridade mínima e publica o artefato na branch de produção visual.
+
+## Convenções de coordenadas
+
+As medidas e posições do script são escritas na convenção Y-up do jogo. Antes da exportação, a cena é convertida para Blender Z-up; o exportador glTF converte novamente para Y-up. A validação Godot verifica a altura vertical, a extensão pelos cômodos e as malhas importadas.
+
+## Colisões e interação
+
+As malhas visuais são independentes das colisões físicas. `home_interior.gd` cria colisores estáveis para os móveis principais e associa o armazenamento persistente ao guarda-roupa do quarto. Isso evita colisões triangulares pesadas em dispositivos móveis.
+
+Os modelos são low-poly originais e constituem a primeira camada de decoração. Texturas PBR mais refinadas, objetos pequenos, variações de materiais, iluminação por cômodo e detalhes de uso serão evoluídos em etapas posteriores.

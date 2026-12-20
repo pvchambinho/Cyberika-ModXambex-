@@ -1,19 +1,35 @@
 extends Node3D
 ## 0.10.0 — prova técnica inicial da câmera isométrica e kit urbano 3D.
-## Este cenário é um laboratório de escala/iluminação, não a arte final.
+## Fatia 3D com protagonistas humanoides, fachadas GLB detalhadas e vias em graybox otimizado.
 
 const CAMERA_OFFSET := Vector3(11.0, 13.0, 11.0)
 var player: Node3D
 var camera: Camera3D
 
 func _ready() -> void:
+	var router_script: Script = load("res://scripts/scene_router.gd")
+	var router: RefCounted = router_script.new()
+	var saved_scene_id := str(SaveManager.state.get("player", {}).get("scene_id", "lagoa_da_porta_outside"))
+	var start_scene_path := str(router.call("get_scene_path", saved_scene_id))
+	if start_scene_path == "res://scenes/home_interior.tscn":
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/home_interior.tscn")
+		return
 	_build_environment()
 	_build_street()
 	_build_player()
+	_spawn_raider()
+	_build_contacts()
+	_build_home_entry_portal()
 	_build_camera()
 	_build_hud()
-	var touch_controls := load("res://scripts/mobile_controls.gd").new()
+	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
 	add_child(touch_controls)
+	var mod_menu: CanvasLayer = load("res://scripts/modxambex_menu.gd").new()
+	mod_menu.name = "ModXambexMenu"
+	add_child(mod_menu)
+	var game_hud: CanvasLayer = load("res://scripts/game_hud.gd").new()
+	game_hud.name = "GameHUD"
+	add_child(game_hud)
 
 func _process(delta: float) -> void:
 	if is_instance_valid(camera) and is_instance_valid(player):
@@ -93,21 +109,74 @@ func _build_street() -> void:
 	ground_collision.shape = ground_shape
 	ground_body.add_child(ground_collision)
 	add_child(ground_body)
-	_box(self, Vector3(34.0, 0.32, 4.0), Vector3(0, -0.08, -11.0), concrete)
-	_box(self, Vector3(34.0, 0.32, 4.0), Vector3(0, -0.08, 11.0), concrete)
+	# Passeios precisam de colisão própria: a superfície visual fica acima do asfalto.
+	for sidewalk_z in [-11.0, 11.0]:
+		_box(self, Vector3(34.0, 0.32, 4.0), Vector3(0, -0.08, sidewalk_z), concrete)
+		var sidewalk_body := StaticBody3D.new()
+		sidewalk_body.name = "Sidewalk_%s_Collision" % str(sidewalk_z).replace("-", "N")
+		sidewalk_body.position = Vector3(0.0, -0.08, sidewalk_z)
+		sidewalk_body.add_to_group("street_walkway_colliders")
+		var sidewalk_shape := BoxShape3D.new()
+		sidewalk_shape.size = Vector3(34.0, 0.32, 4.0)
+		var sidewalk_collision := CollisionShape3D.new()
+		sidewalk_collision.shape = sidewalk_shape
+		sidewalk_body.add_child(sidewalk_collision)
+		add_child(sidewalk_body)
+	# Limites invisíveis mantêm o personagem dentro da fatia jogável até a expansão das ruas.
+	_add_world_boundary("WestBoundary", Vector3(-17.1, 1.25, 0.0), Vector3(0.4, 2.5, 26.4))
+	_add_world_boundary("EastBoundary", Vector3(17.1, 1.25, 0.0), Vector3(0.4, 2.5, 26.4))
+	_add_world_boundary("NorthBoundary", Vector3(0.0, 1.25, -13.1), Vector3(34.4, 2.5, 0.4))
+	_add_world_boundary("SouthBoundary", Vector3(0.0, 1.25, 13.1), Vector3(34.4, 2.5, 0.4))
 	_box(self, Vector3(34.0, 0.12, 0.16), Vector3(0, 0.01, -8.85), dark_concrete)
 	_box(self, Vector3(34.0, 0.12, 0.16), Vector3(0, 0.01, 8.85), dark_concrete)
 	for x in range(-15, 17, 5):
 		_box(self, Vector3(2.4, 0.025, 0.12), Vector3(float(x), -0.035, 0), lane)
 
-	_build_facade(Vector3(-10.0, 0.0, -14.0), Vector3(10.0, 10.0, 6.0), Color(0.15, 0.18, 0.25), "OFICINA // 07", Color(0.1, 0.78, 0.92))
-	_build_facade(Vector3(2.0, 0.0, -14.0), Vector3(11.0, 14.0, 6.0), Color(0.19, 0.15, 0.23), "MERCADO LAGUS", Color(0.95, 0.35, 0.66))
-	_build_facade(Vector3(13.0, 0.0, -14.0), Vector3(9.0, 8.0, 6.0), Color(0.12, 0.2, 0.2), "TECNOLOGIA", Color(0.35, 0.88, 0.62))
-	_build_facade(Vector3(-8.0, 0.0, 14.0), Vector3(12.0, 9.0, 6.0), Color(0.22, 0.17, 0.14), "RESIDENCIAL", Color(0.92, 0.65, 0.32))
-	_build_facade(Vector3(7.0, 0.0, 14.0), Vector3(13.0, 12.0, 6.0), Color(0.13, 0.16, 0.24), "CENTRO DE SERVIÇOS", Color(0.18, 0.68, 0.96))
+	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), 0.0, Vector3(10.5, 9.2, 6.4))
+	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.0, 8.5, 6.2))
+	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(13.0, 0.0, -14.0), Vector3(0.9, 1.0, 0.9), 0.0, Vector3(9.0, 10.5, 6.0))
+	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(-8.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(9.0, 10.5, 6.0))
+	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(10.5, 9.2, 6.4))
 
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
+	_build_street_props()
+	_build_search_containers()
+
+func _add_world_boundary(boundary_name: String, origin: Vector3, dimensions: Vector3) -> void:
+	var boundary := StaticBody3D.new()
+	boundary.name = boundary_name
+	boundary.position = origin
+	boundary.add_to_group("world_bounds")
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	boundary.add_child(collision)
+	add_child(boundary)
+
+func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vector3, facing_y: float, collision_size: Vector3) -> void:
+	var packed: PackedScene = load(asset_path)
+	if packed == null:
+		push_error("Asset arquitetônico não foi importado: " + asset_path)
+		return
+	var building: Node3D = packed.instantiate()
+	building.name = asset_path.get_file().replace(".glb", "") + "_" + str(get_child_count())
+	building.add_to_group("street_buildings")
+	building.position = origin
+	building.scale = asset_scale
+	building.rotation.y = facing_y
+	add_child(building)
+	var building_body := StaticBody3D.new()
+	building_body.name = building.name + "_Collision"
+	building_body.add_to_group("building_colliders")
+	building_body.position = origin + Vector3(0.0, collision_size.y * asset_scale.y * 0.5, 0.0)
+	var building_collision := CollisionShape3D.new()
+	var building_shape := BoxShape3D.new()
+	building_shape.size = collision_size * asset_scale
+	building_collision.shape = building_shape
+	building_body.add_child(building_collision)
+	add_child(building_body)
 
 func _build_facade(origin: Vector3, dimensions: Vector3, wall_color: Color, sign_text: String, neon_color: Color) -> void:
 	var building := Node3D.new()
@@ -137,6 +206,112 @@ func _build_facade(origin: Vector3, dimensions: Vector3, wall_color: Color, sign
 		for window_x in [-1.0, 1.0]:
 			_box(building, Vector3(1.1, 1.35, 0.08), Vector3(window_x * dimensions.x * 0.25, float(window_y), dimensions.z * 0.5 + 0.08), glass)
 
+
+func _build_street_props() -> void:
+	# Mobiliário urbano original para dar escala humana e densidade aos passeios.
+	_place_street_prop("res://art/environment/street/street_bin.glb", "StreetBin_North", Vector3(-12.0, 0.0, -9.7), Vector3(0.95, 1.4, 0.9))
+	_place_street_prop("res://art/environment/street/street_bench.glb", "StreetBench_South", Vector3(10.0, 0.0, 9.7), Vector3(2.0, 1.2, 0.9))
+	_place_street_prop("res://art/environment/street/public_terminal.glb", "PublicTerminal_South", Vector3(-3.0, 0.0, 9.7), Vector3(0.9, 2.3, 0.8))
+
+func _place_street_prop(asset_path: String, prop_name: String, origin: Vector3, collision_size: Vector3) -> void:
+	var packed: PackedScene = load(asset_path)
+	if packed == null:
+		push_error("Mobiliário urbano não foi importado: " + asset_path)
+		return
+	var prop: Node3D = packed.instantiate()
+	prop.name = prop_name
+	prop.position = origin
+	prop.add_to_group("street_props")
+	add_child(prop)
+	if prop_name == "StreetBin_North":
+		_attach_angel_search_spot(prop)
+	var body := StaticBody3D.new()
+	body.name = prop_name + "_Collision"
+	body.add_to_group("street_prop_colliders")
+	body.position = origin + Vector3(0.0, collision_size.y * 0.5, 0.0)
+	var shape := BoxShape3D.new()
+	shape.size = collision_size
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+
+func _attach_angel_search_spot(prop: Node3D) -> void:
+	var spot := Area3D.new()
+	spot.name = "AngelSearchSpot"
+	spot.set_script(load("res://scripts/street_search_spot.gd"))
+	spot.set("spot_id", "lagus_street_bin_01")
+	spot.set("spot_kind", "bin")
+	spot.position = Vector3(0.0, 0.75, 0.0)
+	var shape := SphereShape3D.new()
+	shape.radius = 1.7
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	spot.add_child(collision)
+	prop.add_child(spot)
+
+
+func _build_search_containers() -> void:
+	# Contentores industriais acessíveis na rua; cada um tem colisão física e
+	# um ponto de busca persistente próprio do Jogo do Anjo.
+	var variants := [
+		{"name": "SearchContainer_West", "id": "lagus_container_01", "position": Vector3(-12.4, 0.0, 4.6), "color": Color(0.30, 0.16, 0.12)},
+		{"name": "SearchContainer_East", "id": "lagus_container_02", "position": Vector3(12.4, 0.0, -4.6), "color": Color(0.10, 0.24, 0.31)}
+	]
+	for variant in variants:
+		var container := Node3D.new()
+		container.name = str(variant["name"])
+		container.position = variant["position"]
+		container.add_to_group("street_search_containers")
+		add_child(container)
+		var base_color: Color = variant["color"]
+		var shell := _mat(base_color, 0.42, 0.68)
+		var dark := _mat(Color(0.035, 0.045, 0.06), 0.68, 0.42)
+		var edge := _mat(base_color.lightened(0.22), 0.48, 0.55)
+		_box(container, Vector3(3.25, 2.05, 1.72), Vector3(0.0, 1.05, 0.0), shell)
+		_box(container, Vector3(3.38, 0.12, 1.84), Vector3(0.0, 0.12, 0.0), dark)
+		_box(container, Vector3(3.38, 0.12, 1.84), Vector3(0.0, 1.98, 0.0), dark)
+		for rib_index in range(16):
+			var rib_x := -1.48 + float(rib_index) * 0.197
+			_box(container, Vector3(0.045, 1.72, 0.055), Vector3(rib_x, 1.05, 0.89), edge)
+			_box(container, Vector3(0.045, 1.72, 0.055), Vector3(rib_x, 1.05, -0.89), edge)
+		_box(container, Vector3(0.08, 1.72, 1.72), Vector3(-1.63, 1.05, 0.0), dark)
+		_box(container, Vector3(0.08, 1.72, 1.72), Vector3(1.63, 1.05, 0.0), dark)
+		_box(container, Vector3(0.10, 1.72, 0.78), Vector3(1.70, 1.05, -0.43), edge)
+		_box(container, Vector3(0.10, 1.72, 0.78), Vector3(1.70, 1.05, 0.43), edge)
+		var label := Label3D.new()
+		label.text = "CONTENTOR  //  BUSCA"
+		label.font_size = 20
+		label.pixel_size = 0.008
+		label.position = Vector3(0.0, 2.28, 0.0)
+		label.modulate = Color(0.72, 0.88, 0.95)
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		container.add_child(label)
+
+		var body := StaticBody3D.new()
+		body.name = str(variant["name"]) + "_Collision"
+		body.position = container.position + Vector3(0.0, 1.05, 0.0)
+		body.add_to_group("street_search_container_colliders")
+		var body_shape := BoxShape3D.new()
+		body_shape.size = Vector3(3.3, 2.1, 1.8)
+		var body_collision := CollisionShape3D.new()
+		body_collision.shape = body_shape
+		body.add_child(body_collision)
+		add_child(body)
+
+		var spot := Area3D.new()
+		spot.name = "AngelContainerSearchSpot"
+		spot.set_script(load("res://scripts/street_search_spot.gd"))
+		spot.set("spot_id", str(variant["id"]))
+		spot.set("spot_kind", "container")
+		spot.position = Vector3(0.0, 1.0, 0.0)
+		var search_shape := SphereShape3D.new()
+		search_shape.radius = 2.2
+		var search_collision := CollisionShape3D.new()
+		search_collision.shape = search_shape
+		spot.add_child(search_collision)
+		container.add_child(spot)
+
 func _build_streetlight(position: Vector3) -> void:
 	var lamp := Node3D.new()
 	lamp.position = position
@@ -159,6 +334,46 @@ func _build_player() -> void:
 	player.position = Vector3(0.0, 0.0, 3.0)
 	add_child(player)
 
+func _build_home_entry_portal() -> void:
+	# Entrada visível e iluminada para a residência da Lagoa da Porta.
+	var entry := Node3D.new()
+	entry.name = "HomeEntryFacade"
+	entry.position = Vector3(0.0, 0.0, 7.65)
+	entry.add_to_group("home_entry_facade")
+	add_child(entry)
+	var frame := _mat(Color(0.035, 0.055, 0.085), 0.72, 0.3)
+	var door := _mat(Color(0.035, 0.16, 0.2), 0.45, 0.28, Color(0.02, 0.32, 0.42))
+	var neon := _mat(Color(0.04, 0.72, 0.92), 0.25, 0.25, Color(0.04, 0.72, 0.92))
+	_box(entry, Vector3(0.22, 3.0, 0.32), Vector3(-1.55, 1.5, 0.0), frame)
+	_box(entry, Vector3(0.22, 3.0, 0.32), Vector3(1.55, 1.5, 0.0), frame)
+	_box(entry, Vector3(3.32, 0.24, 0.32), Vector3(0.0, 3.0, 0.0), frame)
+	_box(entry, Vector3(1.28, 2.55, 0.12), Vector3(0.0, 1.28, -0.12), door)
+	_box(entry, Vector3(0.055, 2.35, 0.04), Vector3(0.0, 1.28, -0.20), neon)
+	_box(entry, Vector3(0.08, 0.42, 0.08), Vector3(0.48, 1.15, -0.25), frame)
+	_box(entry, Vector3(2.65, 0.07, 0.08), Vector3(0.0, 3.28, -0.08), neon)
+	var entry_label := Label3D.new()
+	entry_label.text = "LAGOA DA PORTA"
+	entry_label.font_size = 30
+	entry_label.pixel_size = 0.009
+	entry_label.position = Vector3(0.0, 3.65, -0.12)
+	entry_label.modulate = Color(0.48, 0.9, 1.0)
+	entry_label.outline_size = 6
+	entry.add_child(entry_label)
+
+	var portal := Area3D.new()
+	portal.name = "HomeEntryPortal"
+	portal.set_script(load("res://scripts/door_portal.gd"))
+	portal.destination_scene = "res://scenes/home_interior.tscn"
+	portal.destination_scene_id = "lagoa_da_porta_home"
+	portal.destination_spawn = Vector3(0, 0, 1)
+	portal.position = Vector3(0, 0, 7.2)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(3.0, 2.5, 1.8)
+	collision.shape = shape
+	portal.add_child(collision)
+	add_child(portal)
+
 func _build_camera() -> void:
 	camera = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -178,8 +393,36 @@ func _build_hud() -> void:
 	title.add_theme_color_override("font_color", Color(0.58, 0.91, 1.0))
 	layer.add_child(title)
 	var hint := Label.new()
-	hint.text = "LABORATÓRIO 3D • WASD / SETAS PARA MOVIMENTAR • ARTE TEMPORÁRIA DE ESCALA"
+	hint.text = "LABORATÓRIO 3D • WASD / SETAS • ESPAÇO ATACA • E ENTRA NA RESIDÊNCIA"
 	hint.position = Vector2(28, 54)
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(0.82, 0.84, 0.91))
 	layer.add_child(hint)
+
+
+func _spawn_raider() -> void:
+	var raider_scene: PackedScene = load("res://scenes/raider.tscn")
+	if raider_scene == null:
+		push_error("Cena do raider não foi carregada.")
+		return
+	var raider: CharacterBody3D = raider_scene.instantiate()
+	raider.name = "Raider_Street_01"
+	raider.position = Vector3(5.0, 0.0, -3.0)
+	add_child(raider)
+
+
+func _build_contacts() -> void:
+	_spawn_contact("maya", "MAYA // MERCADO", "Tenho suprimentos e equipamentos. Nada é de graça nesta cidade.", Vector3(3.0, 0.0, -8.0), Color(0.82, 0.56, 0.24))
+	_spawn_contact("dr_icaro", "DR. ÍCARO // CLÍNICA", "A cidade machuca. Eu conserto pessoas, mas não faço milagres.", Vector3(-13.0, 0.0, 0.0), Color(0.25, 0.72, 0.58))
+	_spawn_contact("razor", "RAZOR // CLUBE VÉRTICE", "Quer trabalho? Limpe as ruas e prove seu valor.", Vector3(10.0, 0.0, 8.0), Color(0.64, 0.36, 0.82))
+
+func _spawn_contact(contact_id: String, display_name: String, dialogue: String, origin: Vector3, outfit: Color) -> void:
+	var contact := Area3D.new()
+	contact.name = "Contact_" + contact_id
+	contact.set_script(load("res://scripts/street_contact.gd"))
+	contact.set("contact_id", contact_id)
+	contact.set("display_name", display_name)
+	contact.set("dialogue_line", dialogue)
+	contact.set("outfit_color", outfit)
+	contact.position = origin
+	add_child(contact)

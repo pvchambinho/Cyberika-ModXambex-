@@ -1,0 +1,235 @@
+extends Node
+## Testa a fatia de rua com protagonista, raider 3D e recompensas de combate.
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	SaveManager.new_game()
+	var credits_before := int(SaveManager.state["player"].get("credits", 0))
+	var xp_before := int(SaveManager.state["player"].get("experience", 0))
+	var packed: PackedScene = load("res://scenes/visual_foundation.tscn")
+	if packed == null:
+		_fail("Cena da rua não carregou.")
+		return
+	var world: Node3D = packed.instantiate()
+	add_child(world)
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
+	if street_buildings.size() != 5:
+		_fail("A rua precisa instanciar os cinco módulos arquitetônicos.")
+		return
+	var total_surfaces := 0
+	for building in street_buildings:
+		if building.position.z > 0.0 and absf(absf(building.rotation.y) - PI) > 0.01:
+			_fail("Fachada do lado sul não está orientada para a rua: " + building.name)
+			return
+		if building.position.z < 0.0 and absf(building.rotation.y) > 0.01:
+			_fail("Fachada do lado norte não está orientada para a rua: " + building.name)
+			return
+		var building_meshes := building.find_children("*", "MeshInstance3D", true, false)
+		for mesh_node in building_meshes:
+			var mesh_instance := mesh_node as MeshInstance3D
+			if mesh_instance.mesh == null:
+				_fail("Edifício contém MeshInstance3D sem malha: " + building.name)
+				return
+			total_surfaces += mesh_instance.mesh.get_surface_count()
+	if total_surfaces < 30:
+		_fail("Os cinco edifícios não carregaram as superfícies de materiais esperadas.")
+		return
+	var street_props := get_tree().get_nodes_in_group("street_props")
+	if street_props.size() != 3:
+		_fail("A rua precisa instanciar lixeira, banco e terminal público.")
+		return
+	for prop in street_props:
+		if prop.find_children("*", "MeshInstance3D", true, false).is_empty():
+			_fail("Mobiliário urbano sem malha visível: " + prop.name)
+			return
+	var prop_colliders := get_tree().get_nodes_in_group("street_prop_colliders")
+	if prop_colliders.size() != 3:
+		_fail("Os três objetos urbanos precisam de colisões físicas próprias.")
+		return
+	if world.get_node_or_null("HomeEntryPortal") == null or world.get_node_or_null("HomeEntryFacade") == null:
+		_fail("Entrada residencial visível ou portal interativo ausente.")
+		return
+	var building_colliders := get_tree().get_nodes_in_group("building_colliders")
+	if building_colliders.size() != 5:
+		_fail("Os cinco edifícios modulares precisam de colisão física.")
+		return
+	var walkway_colliders := get_tree().get_nodes_in_group("street_walkway_colliders")
+	if walkway_colliders.size() != 2:
+		_fail("Os dois passeios precisam de colisão física contínua.")
+		return
+	var world_bounds := get_tree().get_nodes_in_group("world_bounds")
+	if world_bounds.size() != 4:
+		_fail("A fatia jogável precisa de quatro limites físicos de segurança.")
+		return
+	var hud := world.get_node_or_null("GameHUD")
+	if hud == null or hud.get_node_or_null("MissionTracker") == null or hud.get_node_or_null("EconomyServicesPanel") == null:
+		_fail("HUD precisa expor contratos, mercado, oficina e clínica.")
+		return
+	var contacts := get_tree().get_nodes_in_group("street_contacts")
+	if contacts.size() != 3:
+		_fail("a rua precisa apresentar Maya, Dr. Ícaro e Razor como contatos interativos.")
+		return
+	var contact_ids: Array[String] = []
+	for contact in contacts:
+		contact_ids.append(str(contact.get("contact_id")))
+	if not contact_ids.has("maya") or not contact_ids.has("dr_icaro") or not contact_ids.has("razor"):
+		_fail("os três contatos da campanha 0.9.3 não foram preservados.")
+		return
+	var economy_panel := hud.get_node_or_null("EconomyServicesPanel")
+	hud.call("open_contact", "maya")
+	if not economy_panel.visible:
+		_fail("Maya não abriu o Mercado.")
+		return
+	hud.call("open_contact", "dr_icaro")
+	if not economy_panel.visible:
+		_fail("Dr. Ícaro não abriu a Clínica.")
+		return
+	hud.call("open_contact", "razor")
+	if not economy_panel.visible:
+		_fail("Razor não abriu o quadro de contratos.")
+		return
+	hud.call("_open_economy_panel", "angel")
+	if not economy_panel.visible:
+		_fail("HUD não abriu o painel semanal do Jogo do Anjo.")
+		return
+	var player := world.get_node_or_null("Player")
+	var raider := world.get_node_or_null("Raider_Street_01")
+	if player == null or raider == null:
+		_fail("Protagonista ou raider não apareceu na rua.")
+		return
+	if not raider.is_in_group("enemies"):
+		_fail("Raider não entrou no grupo de inimigos.")
+		return
+	# Um ataque concluído deve devolver o raider ao idle e permitir novo ciclo visual.
+	raider.current_animation = "attack"
+	raider.call("_on_animation_finished", &"attack")
+	if raider.current_animation != "idle":
+		_fail("Animação do raider não retorna ao idle após o ataque.")
+		return
+	# Validar o caminho real de ataque do protagonista, não apenas chamar dano no inimigo.
+	raider.global_position = player.global_position + Vector3(0.0, 0.0, -1.25)
+	var combat: Node = player.get_node_or_null("PlayerCombat")
+	if combat == null:
+		_fail("Componente de combate do protagonista ausente.")
+		return
+	for _hit in range(4):
+		combat.call("_attack")
+	await get_tree().process_frame
+	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
+		_fail("Ataques do protagonista não derrotaram o raider após quatro golpes.")
+		return
+	var player_data: Dictionary = SaveManager.state.get("player", {})
+	if int(player_data.get("credits", 0)) != credits_before + 45:
+		_fail("Derrotar raider não concedeu Créditos.")
+		return
+	if int(player_data.get("experience", 0)) != xp_before + 35:
+		_fail("Derrotar raider não concedeu XP.")
+		return
+	# O Jogo do Anjo deve estar ligado a um objeto real da rua e impedir prêmio duplicado.
+	var angel_spots := get_tree().get_nodes_in_group("angel_search_spots")
+	if angel_spots.size() != 3:
+		_fail("A rua precisa oferecer uma lixeira e dois contentores pesquisáveis.")
+		return
+	var bin_spot: Area3D
+	var container_spots: Array[Area3D] = []
+	var unique_spot_ids: Array[String] = []
+	for candidate in angel_spots:
+		var spot := candidate as Area3D
+		var spot_id := str(spot.get("spot_id"))
+		if spot_id.is_empty() or unique_spot_ids.has(spot_id):
+			_fail("Pontos de busca precisam de identificadores únicos e persistentes.")
+			return
+		unique_spot_ids.append(spot_id)
+		if str(spot.get("spot_kind")) == "bin":
+			bin_spot = spot
+		elif str(spot.get("spot_kind")) == "container":
+			container_spots.append(spot)
+	if not is_instance_valid(bin_spot) or container_spots.size() != 2:
+		_fail("A distribuição dos pontos de busca não corresponde a 1 lixeira e 2 contentores.")
+		return
+	if get_tree().get_nodes_in_group("street_search_containers").size() != 2 or get_tree().get_nodes_in_group("street_search_container_colliders").size() != 2:
+		_fail("Os dois contentores precisam de malha visual e colisão física.")
+		return
+	var bin_search: Area3D = bin_spot
+	bin_search.set("player_nearby", true)
+	var angel_points_before := int(AngelGameManager.get_snapshot().get("points", 0))
+	# Simula a Input Action usada pelo teclado E e pelo botão tátil de interação.
+	Input.action_press("interact")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release("interact")
+	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
+		_fail("A ação de interação não acionou a busca da lixeira ou não concedeu pontos.")
+		return
+	Input.action_press("interact")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	Input.action_release("interact")
+	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
+		_fail("A mesma lixeira concedeu recompensa duplicada.")
+		return
+	# Contentores concedem 40 pontos cada e também não podem ser explorados duas vezes.
+	var container_search := container_spots[0]
+	container_search.set("player_nearby", true)
+	if not container_search.try_search():
+		_fail("O primeiro contentor não concedeu a busca.")
+		return
+	if container_search.try_search():
+		_fail("O mesmo contentor concedeu recompensa duplicada.")
+		return
+	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 60:
+		_fail("A pontuação da lixeira e do contentor não corresponde às regras 20 + 40.")
+		return
+	var second_container := container_spots[1]
+	second_container.set("player_nearby", true)
+	if not second_container.try_search() or int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 100:
+		_fail("O segundo contentor não concedeu os 40 pontos previstos.")
+		return
+	# A busca também concede Créditos aleatórios; medir o saldo imediatamente antes da derrota.
+	var credits_before_respawn := int(SaveManager.state.get("player", {}).get("credits", 0))
+	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
+		_fail("Raider derrotado não foi removido da cena.")
+		return
+	# Testa derrota e persistência do ponto de reaparecimento, não apenas a vida em memória.
+	player.global_position = Vector3(4.0, 0.0, 2.0)
+	SaveManager.set_player_transform(player.scene_id, player.global_position, 0.0)
+	player.call("apply_damage", 200)
+	var respawn_data: Dictionary = SaveManager.state.get("player", {})
+	if int(respawn_data.get("hp", 0)) != int(respawn_data.get("max_hp", 100)):
+		_fail("Derrota não restaurou a integridade do protagonista.")
+		return
+	if not SaveManager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 3.0)):
+		_fail("Ponto de reaparecimento não foi gravado no salvamento.")
+		return
+	var expected_respawn_credits := maxi(0, credits_before_respawn - 50)
+	var actual_respawn_credits := int(respawn_data.get("credits", 0))
+	if actual_respawn_credits != expected_respawn_credits:
+		_fail("Penalidade de derrota divergente: antes=%d, esperado=%d, atual=%d, HP=%d." % [credits_before_respawn, expected_respawn_credits, actual_respawn_credits, int(respawn_data.get("hp", -1))])
+		return
+	# Reabrir o arquivo em outro SaveManager prova que o ponto de retorno sobrevive ao reinício.
+	var manager_script: Script = load("res://scripts/save_manager.gd")
+	var restored_manager: Node = manager_script.new()
+	get_tree().root.add_child(restored_manager)
+	await get_tree().process_frame
+	if not restored_manager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 3.0)):
+		_fail("Ponto de reaparecimento não sobreviveu ao recarregamento do arquivo.")
+		return
+	var restored_player: Dictionary = restored_manager.state.get("player", {})
+	if int(restored_player.get("credits", 0)) != credits_before_respawn - 50 or int(restored_player.get("hp", 0)) != int(restored_player.get("max_hp", 100)):
+		_fail("Vida ou penalidade de 50 Créditos não persistiu após reiniciar o salvamento.")
+		return
+	restored_manager.queue_free()
+	world.queue_free()
+	await get_tree().process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
+	print("WORLD_SCENE_OK: five facade modules, three street props, street-facing orientation, %d material surfaces, home entrance, player, raider, credits and XP." % total_surfaces)
+	get_tree().quit(0)
+
+func _fail(message: String) -> void:
+	push_error("WORLD_SCENE_VALIDATION_FAILED: " + message)
+	get_tree().quit(1)

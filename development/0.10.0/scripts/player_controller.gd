@@ -1,6 +1,6 @@
 extends CharacterBody3D
-## Controlador reutilizável do protagonista. A malha atual é apenas placeholder;
-## o nó VisualRoot será substituído por um personagem humano rigado (GLB).
+## Controlador reutilizável do protagonista. O modelo humano GLB é instanciado sob VisualRoot;
+## colisão, física e persistência permanecem independentes da camada visual. Testado no pipeline 0.10.0.
 
 @export var walk_speed: float = 4.2
 @export var acceleration: float = 18.0
@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 
 	if direction.length_squared() > 0.0025:
-		var target_yaw := atan2(direction.x, direction.z)
+		var target_yaw := atan2(-direction.x, -direction.z)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, target_yaw, minf(turn_speed * delta, 1.0))
 
 	move_and_slide()
@@ -51,3 +51,23 @@ func _save_player_state() -> void:
 
 func _exit_tree() -> void:
 	_save_player_state()
+
+
+func apply_damage(amount: int) -> void:
+	if amount <= 0:
+		return
+	var player_data: Dictionary = SaveManager.state.get("player", {})
+	var protection := int(player_data.get("armor_level", 0))
+	var hp := int(player_data.get("hp", 100))
+	var max_hp := int(player_data.get("max_hp", 100))
+	hp = maxi(0, hp - maxi(1, amount - protection))
+	if hp <= 0:
+		hp = max_hp
+		player_data["credits"] = maxi(0, int(player_data.get("credits", 0)) - 50)
+		global_position = Vector3(0, 0, 3)
+		velocity = Vector3.ZERO
+	player_data["hp"] = hp
+	SaveManager.state["player"] = player_data
+	# Persistir o ponto de reaparecimento evita voltar ao local da derrota após reiniciar.
+	SaveManager.set_player_transform(scene_id, global_position, visual_root.rotation.y)
+	SaveManager.save_game()

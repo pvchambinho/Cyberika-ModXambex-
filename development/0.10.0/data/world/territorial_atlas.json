@@ -36,7 +36,7 @@
     "factions": [
       {
         "id": "faction_a",
-        "name": "A definir",
+        "name": "Consórcio Vértice",
         "dominant_zone_id": "zone_a",
         "gang_ids": [
           "gang_a1",
@@ -45,7 +45,7 @@
       },
       {
         "id": "faction_b",
-        "name": "A definir",
+        "name": "Liga da Ferrugem",
         "dominant_zone_id": "zone_b",
         "gang_ids": [
           "gang_b1",
@@ -54,7 +54,7 @@
       },
       {
         "id": "faction_c",
-        "name": "A definir",
+        "name": "Coletivo Nébula",
         "dominant_zone_id": "zone_c",
         "gang_ids": [
           "gang_c1",
@@ -63,7 +63,7 @@
       },
       {
         "id": "faction_d",
-        "name": "A definir",
+        "name": "Clã da Maré",
         "dominant_zone_id": "zone_d",
         "gang_ids": [
           "gang_d1",
@@ -74,49 +74,49 @@
     "gangs": [
       {
         "id": "gang_a1",
-        "name": "A definir",
+        "name": "Cães de Vidro",
         "zone_id": "zone_a",
         "faction_id": "faction_a"
       },
       {
         "id": "gang_a2",
-        "name": "A definir",
+        "name": "Linha de Choque",
         "zone_id": "zone_a",
         "faction_id": "faction_a"
       },
       {
         "id": "gang_b1",
-        "name": "A definir",
+        "name": "Forja Baixa",
         "zone_id": "zone_b",
         "faction_id": "faction_b"
       },
       {
         "id": "gang_b2",
-        "name": "A definir",
+        "name": "Martelo Cinza",
         "zone_id": "zone_b",
         "faction_id": "faction_b"
       },
       {
         "id": "gang_c1",
-        "name": "A definir",
+        "name": "Sinal Fantasma",
         "zone_id": "zone_c",
         "faction_id": "faction_c"
       },
       {
         "id": "gang_c2",
-        "name": "A definir",
+        "name": "Máscaras de Dados",
         "zone_id": "zone_c",
         "faction_id": "faction_c"
       },
       {
         "id": "gang_d1",
-        "name": "A definir",
+        "name": "Cais Seco",
         "zone_id": "zone_d",
         "faction_id": "faction_d"
       },
       {
         "id": "gang_d2",
-        "name": "A definir",
+        "name": "Dentes do Rio",
         "zone_id": "zone_d",
         "faction_id": "faction_d"
       }

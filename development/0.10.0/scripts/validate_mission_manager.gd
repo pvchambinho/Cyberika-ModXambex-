@@ -1,0 +1,84 @@
+extends Node
+## Valida aceitação, progressão, desbloqueio e resgate idempotente de missões.
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	SaveManager.new_game()
+	MissionManager.initialize_campaign()
+	await get_tree().process_frame
+	var snapshot := MissionManager.get_mission_snapshot()
+	if snapshot.size() != 2 or snapshot[0].get("status", "") != "active":
+		_fail("a missão introdutória não foi aceita automaticamente")
+		return
+	if MissionManager.report_event("unrelated_event", 1) != 0:
+		_fail("evento desconhecido avançou missão")
+		return
+	if MissionManager.report_event("raider_defeated", 3) != 3:
+		_fail("derrotar três saqueadores não avançou o objetivo")
+		return
+	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
+		_fail("objetivo concluído não liberou resgate")
+		return
+	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
+	var level_before := int(SaveManager.state.get("player", {}).get("level", 1))
+	var max_hp_before := int(SaveManager.state.get("player", {}).get("max_hp", 100))
+	if not MissionManager.claim_reward("first_contact"):
+		_fail("recompensa da missão introdutória não foi resgatada")
+		return
+	if MissionManager.claim_reward("first_contact"):
+		_fail("recompensa da missão foi duplicada")
+		return
+	var player: Dictionary = SaveManager.state.get("player", {})
+	if int(player.get("credits", 0)) != credits_before + 300 or int(player.get("level", 1)) != level_before + 1 or int(player.get("max_hp", 100)) != max_hp_before + 10:
+		_fail("créditos ou XP da missão não foram concedidos corretamente")
+		return
+	if SaveManager.get_inventory_quantity("scrap") != 5:
+		_fail("itens da recompensa não foram adicionados ao inventário")
+		return
+	snapshot = MissionManager.get_mission_snapshot()
+	if snapshot[0].get("status", "") != "completed" or snapshot[1].get("status", "") != "active":
+		_fail("missão seguinte não foi desbloqueada após resgate")
+		return
+	if MissionManager.report_event("street_search_completed", 2) != 2:
+		_fail("evento de busca não avançou a missão seguinte")
+		return
+	if not MissionManager.claim_reward("street_cleanup"):
+		_fail("recompensa do contrato de rua não pôde ser resgatada")
+		return
+	if SaveManager.get_inventory_quantity("ammo_cell") != 2:
+		_fail("recompensa de células de energia não foi adicionada")
+		return
+	var manager_script: Script = load("res://scripts/save_manager.gd")
+	var restored: Node = manager_script.new()
+	get_tree().root.add_child(restored)
+	await get_tree().process_frame
+	var completed: Array = restored.state.get("world", {}).get("completed_missions", [])
+	if not completed.has("first_contact") or not completed.has("street_cleanup"):
+		_fail("missões concluídas não sobreviveram ao recarregamento do save")
+		return
+	restored.queue_free()
+	# Simula um save 0.9.3 que já concluiu o contrato principal.
+	SaveManager.new_game()
+	var legacy_world: Dictionary = SaveManager.state.get("world", {})
+	legacy_world["mission_complete"] = true
+	legacy_world["missions"] = {}
+	legacy_world["completed_missions"] = []
+	SaveManager.state["world"] = legacy_world
+	MissionManager.initialize_campaign()
+	snapshot = MissionManager.get_mission_snapshot()
+	if snapshot[0].get("status", "") != "completed" or snapshot[1].get("status", "") != "active":
+		_fail("save legado com contrato concluído não foi preservado sem repetição")
+		return
+	if MissionManager.claim_reward("first_contact"):
+		_fail("migração concedeu novamente a recompensa do contrato legado")
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
+	print("MISSION_MANAGER_OK: auto-accept, event progress, prerequisites, rewards, anti-duplication and persistence.")
+	get_tree().quit(0)
+
+func _fail(message: String) -> void:
+	push_error("MISSION_VALIDATION_FAILED: " + message)
+	get_tree().quit(1)

@@ -5,66 +5,222 @@ extends Node
 const SAVE_PATH := "user://tobias_city_save.json"
 const TEMP_PATH := "user://tobias_city_save.tmp"
 const BACKUP_PATH := "user://tobias_city_save.bak"
-const SAVE_VERSION := 1
+const LEGACY_BACKUP_PATH := "user://tobias_city_save.0.9.3.bak"
+const SAVE_VERSION := 2
 
 var state: Dictionary = {}
+var save_write_blocked := false
 
 func _ready() -> void:
 	load_game()
 
 func new_game() -> void:
-	state = {
+	save_write_blocked = false
+	state = _default_state()
+
+func _default_state() -> Dictionary:
+	return {
 		"save_version": SAVE_VERSION,
 		"player": {
 			"scene_id": "lagoa_da_porta_outside",
-			"position": [0.0, 0.0, 0.0],
+			"position": [0.0, 0.0, 3.0],
 			"rotation_y": 0.0,
-			"credits": 0,
+			"hp": 100,
+			"max_hp": 100,
+			"credits": 250,
 			"hypercoins": 0,
 			"angel_tokens": 0,
+			"inventory": [
+				{"id": "medkit", "quantity": 2},
+				{"id": "scrap", "quantity": 3}
+			],
+			"equipped_weapon": "pistol_mk1",
+			"weapon_damage": 28,
+			"armor_level": 0,
 			"level": 1,
-			"experience": 0
+			"experience": 0,
+			"kills": 0
 		},
 		"home": {
 			"unlocked": true,
 			"storage": [],
+			"storage_capacity": 40,
 			"customization": {}
 		},
 		"world": {
+			"district_id": "centro",
 			"completed_missions": [],
-			"discovered_locations": ["lagoa_da_porta"]
+			"discovered_locations": ["lagoa_da_porta"],
+			"district_kills": {"centro": 0, "industrial": 0, "porto": 0},
+			"district_contract_claimed": {"centro": false, "industrial": false, "porto": false},
+			"interior_rewards": {},
+			"mission_complete": false,
+			"razor_reward_claimed": false
 		},
+		"angel_game": {
+			"points": 0,
+			"shared_points": 0,
+			"personal_claimed": false,
+			"shared_claimed": false,
+			"rank_reward_claimed": false,
+			"week_id": "",
+			"week_history": [],
+			"searched_spots": []
+		},
+		"modxambex": {"assist_enabled": true},
 		"updated_at_unix": 0
 	}
 
+func _merge_defaults(target: Dictionary, defaults: Dictionary) -> void:
+	for key in defaults:
+		if not target.has(key):
+			var value = defaults[key]
+			target[key] = value.duplicate(true) if value is Dictionary or value is Array else value
+		elif target[key] is Dictionary and defaults[key] is Dictionary:
+			_merge_defaults(target[key], defaults[key])
+
 func load_game() -> bool:
+	save_write_blocked = false
 	if not FileAccess.file_exists(SAVE_PATH):
+		if FileAccess.file_exists(BACKUP_PATH):
+			if _load_from_path(BACKUP_PATH):
+				return true
+			new_game()
+			save_write_blocked = true
+			return false
 		new_game()
 		return true
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	if _load_from_path(SAVE_PATH):
+		return true
+	push_warning("SaveManager: tentando recuperar o backup.")
+	if FileAccess.file_exists(BACKUP_PATH) and _load_from_path(BACKUP_PATH):
+		return true
+	# Never replace an unreadable or unsupported existing save with a fresh game.
+	new_game()
+	save_write_blocked = true
+	return false
+
+func _load_from_path(path: String) -> bool:
+	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
-		push_error("SaveManager: não foi possível abrir o salvamento.")
-		new_game()
 		return false
-	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	var raw_text := file.get_as_text()
+	var parser := JSON.new()
+	var parse_result := parser.parse(raw_text)
 	file.close()
-	if not parsed is Dictionary:
-		push_error("SaveManager: arquivo de salvamento inválido.")
-		new_game()
+	if parse_result != OK or not parser.data is Dictionary:
 		return false
-	var loaded: Dictionary = parsed
-	if int(loaded.get("save_version", -1)) != SAVE_VERSION:
-		push_error("SaveManager: versão de salvamento incompatível.")
-		new_game()
+	var loaded: Dictionary = parser.data
+	# 0.9.3 used a flat save_schema_version payload rather than the nested
+	# save_version/player schema. Preserve the original bytes before migration.
+	if not loaded.has("save_version") and loaded.has("save_schema_version") and not loaded.has("player"):
+		if not _preserve_legacy_save(raw_text):
+			push_error("SaveManager: não foi possível preservar o save 0.9.3 original; migração cancelada.")
+			return false
+		state = _migrate_legacy_093(loaded)
+		return true
+	var version := int(loaded.get("save_version", -1))
+	if version < 1 or version > SAVE_VERSION:
 		return false
 	if not loaded.has("player") or not loaded["player"] is Dictionary:
-		push_error("SaveManager: dados do jogador ausentes.")
-		new_game()
 		return false
+	_merge_defaults(loaded, _default_state())
+	loaded["save_version"] = SAVE_VERSION
 	state = loaded
 	return true
 
+func _preserve_legacy_save(raw_text: String) -> bool:
+	if FileAccess.file_exists(LEGACY_BACKUP_PATH):
+		var existing := FileAccess.open(LEGACY_BACKUP_PATH, FileAccess.READ)
+		if existing != null:
+			var same_content := existing.get_as_text() == raw_text
+			existing.close()
+			if same_content:
+				return true
+			push_error("SaveManager: já existe um backup legado diferente; não será sobrescrito.")
+			return false
+	var backup := FileAccess.open(LEGACY_BACKUP_PATH, FileAccess.WRITE)
+	if backup == null:
+		return false
+	backup.store_string(raw_text)
+	backup.flush()
+	backup.close()
+	return FileAccess.file_exists(LEGACY_BACKUP_PATH)
+
+func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
+	var migrated := _default_state()
+	var player: Dictionary = migrated["player"]
+	player["max_hp"] = clampi(int(legacy.get("max_hp", player["max_hp"])), 1, 9999)
+	player["hp"] = clampi(int(legacy.get("hp", player["hp"])), 0, int(player["max_hp"]))
+	player["credits"] = maxi(0, int(legacy.get("credits", player["credits"])))
+	player["hypercoins"] = maxi(0, int(legacy.get("hypercoins", player["hypercoins"])))
+	player["angel_tokens"] = maxi(0, int(legacy.get("archangel_tokens", player["angel_tokens"])))
+	player["inventory"] = _migrate_legacy_inventory(legacy.get("inventory", player["inventory"]))
+	player["equipped_weapon"] = str(legacy.get("equipped_weapon", player["equipped_weapon"]))
+	player["weapon_damage"] = 42 if player["equipped_weapon"] == "pistol_mk2" else int(player.get("weapon_damage", 28))
+	player["armor_level"] = maxi(0, int(legacy.get("armor_level", player["armor_level"])))
+	player["level"] = clampi(int(legacy.get("level", player["level"])), 1, 999)
+	player["experience"] = clampi(int(legacy.get("xp", player["experience"])), 0, 999999)
+	player["kills"] = maxi(0, int(legacy.get("kills", player["kills"])))
+	migrated["player"] = player
+
+	var world: Dictionary = migrated["world"]
+	var old_district := str(legacy.get("district_id", "centro"))
+	world["district_id"] = old_district if ["centro", "industrial", "porto"].has(old_district) else "centro"
+	world["district_kills"] = legacy.get("district_kills", world["district_kills"]).duplicate(true) if legacy.get("district_kills", world["district_kills"]) is Dictionary else world["district_kills"]
+	world["district_contract_claimed"] = legacy.get("district_contract_claimed", world["district_contract_claimed"]).duplicate(true) if legacy.get("district_contract_claimed", world["district_contract_claimed"]) is Dictionary else world["district_contract_claimed"]
+	world["interior_rewards"] = legacy.get("interior_rewards", {}).duplicate(true) if legacy.get("interior_rewards", {}) is Dictionary else {}
+	world["mission_complete"] = bool(legacy.get("mission_complete", false))
+	world["razor_reward_claimed"] = bool(legacy.get("razor_reward_claimed", false))
+	world["legacy_position_2d"] = {
+		"x": float(legacy.get("player_x", 11.0)),
+		"y": float(legacy.get("player_y", 11.0))
+	}
+	world["legacy_outdoor_position_2d"] = {
+		"x": float(legacy.get("outdoor_x", 11.0)),
+		"y": float(legacy.get("outdoor_y", 11.0))
+	}
+	world["legacy_interior_id"] = str(legacy.get("interior_id", ""))
+	migrated["world"] = world
+
+	var angel: Dictionary = migrated["angel_game"]
+	angel["points"] = maxi(0, int(legacy.get("angel_points", 0)))
+	angel["shared_points"] = maxi(0, int(legacy.get("angel_shared_points", 0)))
+	angel["personal_claimed"] = bool(legacy.get("angel_personal_claimed", false))
+	angel["shared_claimed"] = bool(legacy.get("angel_shared_claimed", false))
+	angel["rank_reward_claimed"] = bool(legacy.get("angel_rank_reward_claimed", false))
+	angel["week_id"] = str(legacy.get("angel_week_id", ""))
+	angel["week_history"] = legacy.get("angel_week_history", []).duplicate(true) if legacy.get("angel_week_history", []) is Array else []
+	angel["searched_spots"] = legacy.get("searched_spots", []).duplicate(true) if legacy.get("searched_spots", []) is Array else []
+	migrated["angel_game"] = angel
+	migrated["modxambex"] = {"assist_enabled": bool(legacy.get("mod_assist_enabled", true))}
+	# Keep the complete source payload for audit/recovery, including future fields.
+	migrated["legacy_0_9_3"] = legacy.duplicate(true)
+	return migrated
+
+
+func _migrate_legacy_inventory(raw_inventory: Variant) -> Array:
+	var migrated_inventory: Array = []
+	if not raw_inventory is Array:
+		return migrated_inventory
+	for raw_item in raw_inventory:
+		if not raw_item is Dictionary:
+			continue
+		var item: Dictionary = raw_item.duplicate(true)
+		var item_id := str(item.get("id", "")).strip_edges()
+		var quantity := maxi(0, int(item.get("qty", item.get("quantity", 0))))
+		if item_id.is_empty() or quantity <= 0:
+			continue
+		item.erase("qty")
+		item["id"] = item_id
+		item["quantity"] = quantity
+		migrated_inventory.append(item)
+	return migrated_inventory
+
 func save_game() -> bool:
+	if save_write_blocked:
+		push_error("SaveManager: gravação bloqueada para proteger um salvamento existente que não pôde ser lido.")
+		return false
 	if state.is_empty():
 		new_game()
 	state["save_version"] = SAVE_VERSION
@@ -121,3 +277,109 @@ func set_currency(credits: int, hypercoins: int, angel_tokens: int) -> void:
 	player["hypercoins"] = maxi(hypercoins, 0)
 	player["angel_tokens"] = maxi(angel_tokens, 0)
 	state["player"] = player
+
+
+func store_home_item(item_id: String, quantity: int = 1) -> bool:
+	if item_id.strip_edges().is_empty() or quantity <= 0:
+		return false
+	if state.is_empty():
+		new_game()
+	var home: Dictionary = state.get("home", {})
+	var storage: Array = home.get("storage", [])
+	for item in storage:
+		if item is Dictionary and item.get("id", "") == item_id:
+			item["quantity"] = int(item.get("quantity", 0)) + quantity
+			home["storage"] = storage
+			state["home"] = home
+			return true
+	var capacity := int(home.get("storage_capacity", 40))
+	if storage.size() >= capacity:
+		return false
+	storage.append({"id": item_id, "quantity": quantity})
+	home["storage"] = storage
+	state["home"] = home
+	return true
+
+func take_home_item(item_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0 or not state.has("home"):
+		return false
+	var home: Dictionary = state["home"]
+	var storage: Array = home.get("storage", [])
+	for index in range(storage.size()):
+		var item = storage[index]
+		if item is Dictionary and item.get("id", "") == item_id:
+			var available := int(item.get("quantity", 0))
+			if available < quantity:
+				return false
+			available -= quantity
+			if available == 0:
+				storage.remove_at(index)
+			else:
+				item["quantity"] = available
+			home["storage"] = storage
+			state["home"] = home
+			return true
+	return false
+
+func get_home_storage() -> Array:
+	var home: Dictionary = state.get("home", {})
+	return home.get("storage", []).duplicate(true)
+
+
+func add_inventory_item(item_id: String, quantity: int = 1) -> bool:
+	if item_id.strip_edges().is_empty() or quantity <= 0:
+		return false
+	if state.is_empty():
+		new_game()
+	var player: Dictionary = state.get("player", {})
+	var inventory: Array = player.get("inventory", [])
+	for item in inventory:
+		if item is Dictionary and item.get("id", "") == item_id:
+			item["quantity"] = int(item.get("quantity", 0)) + quantity
+			player["inventory"] = inventory
+			state["player"] = player
+			return true
+	inventory.append({"id": item_id, "quantity": quantity})
+	player["inventory"] = inventory
+	state["player"] = player
+	return true
+
+func remove_inventory_item(item_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0 or not state.has("player"):
+		return false
+	var player: Dictionary = state["player"]
+	var inventory: Array = player.get("inventory", [])
+	for index in range(inventory.size()):
+		var item = inventory[index]
+		if item is Dictionary and item.get("id", "") == item_id:
+			var available := int(item.get("quantity", 0))
+			if available < quantity:
+				return false
+			available -= quantity
+			if available == 0:
+				inventory.remove_at(index)
+			else:
+				item["quantity"] = available
+			player["inventory"] = inventory
+			state["player"] = player
+			return true
+	return false
+
+func get_inventory_quantity(item_id: String) -> int:
+	var player: Dictionary = state.get("player", {})
+	for item in player.get("inventory", []):
+		if item is Dictionary and item.get("id", "") == item_id:
+			return int(item.get("quantity", 0))
+	return 0
+
+func deposit_inventory_item(item_id: String, quantity: int = 1) -> bool:
+	if get_inventory_quantity(item_id) < quantity:
+		return false
+	if not store_home_item(item_id, quantity):
+		return false
+	return remove_inventory_item(item_id, quantity)
+
+func withdraw_home_item(item_id: String, quantity: int = 1) -> bool:
+	if not take_home_item(item_id, quantity):
+		return false
+	return add_inventory_item(item_id, quantity)

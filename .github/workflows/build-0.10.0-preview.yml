@@ -1,0 +1,120 @@
+name: Build Tobias City 0.10.0 Android Visual Preview
+
+on:
+  push:
+    branches: [ development/0.10.0-visual-world-apartment ]
+    paths:
+      - 'development/0.10.0/**'
+      - '.github/workflows/build-0.10.0-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tobias-city-0-10-android-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install download tools
+        timeout-minutes: 5
+        run: |
+          apt-get update
+          apt-get install -y curl ca-certificates unzip
+
+      - name: Prepare Godot 0.10.0 visual preview project
+        run: |
+          mkdir -p project
+          cp -a development/0.10.0/. project/
+          test -s project/project.godot
+          test -s project/export_presets.cfg
+          test -s project/scenes/visual_foundation.tscn
+          # Match the proven Android texture import setting used by 0.9.3.
+          if ! grep -q '^textures/vram_compression/import_etc2_astc=' project/project.godot; then
+            if grep -Fq '[rendering]' project/project.godot; then
+              sed -i '/rendering]/a textures/vram_compression/import_etc2_astc=true' project/project.godot
+            else
+              printf '%s\n' '' '[rendering]' 'textures/vram_compression/import_etc2_astc=true' >> project/project.godot
+            fi
+          fi
+          grep -q '^textures/vram_compression/import_etc2_astc=true$' project/project.godot
+          grep -q 'version/code=13' project/export_presets.cfg
+          grep -q 'version/name="0.10.0-visual-preview"' project/export_presets.cfg
+          mkdir -p project/build
+
+      - name: Configure Android SDK, Java and debug signing
+        run: |
+          test -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java
+          test -d /usr/lib/android-sdk/platform-tools
+          test -s /root/debug.keystore
+          mkdir -p "$HOME/.config/godot"
+          if [ ! -f "$HOME/.config/godot/editor_settings-4.tres" ]; then
+            printf '[gd_resource type="EditorSettings" format=3]\n[resource]\n' > "$HOME/.config/godot/editor_settings-4.tres"
+          fi
+          cat >> "$HOME/.config/godot/editor_settings-4.tres" <<'EOF'
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "/usr/lib/android-sdk"
+          export/android/debug_keystore = "/root/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          export/android/force_system_user = false
+          EOF
+          java -version
+          sdkmanager --version
+          yes | sdkmanager --licenses >/tmp/android-licenses.log || true
+          sdkmanager --install "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          test -x /usr/lib/android-sdk/build-tools/33.0.2/aapt
+          test -d /usr/lib/android-sdk/platforms/android-33
+
+      - name: Prepare official Godot 4.3 Android export templates
+        timeout-minutes: 10
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
+          curl -fL --retry 3 --connect-timeout 20 --max-time 240 -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -oq /tmp/godot-templates.tpz -d /tmp/godot-templates
+          TEMPLATE_DIR=$(find /tmp/godot-templates -type f -name 'android_debug.apk' -printf '%h' | head -n 1)
+          test -n "$TEMPLATE_DIR"
+          cp -a "$TEMPLATE_DIR"/. "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
+
+      - name: Import and validate Godot project
+        timeout-minutes: 8
+        run: |
+          if ! godot --headless --editor --path project --quit > /tmp/godot-validation.log 2>&1; then
+            cat /tmp/godot-validation.log
+            exit 1
+          fi
+          cat /tmp/godot-validation.log
+          if grep -E 'SCRIPT ERROR:|Parse Error:|ERROR: Failed to load script' /tmp/godot-validation.log; then
+            echo "Godot reported script errors during import."
+            exit 1
+          fi
+
+      - name: Export Android visual preview APK
+        timeout-minutes: 15
+        run: godot --verbose --headless --path project --export-debug "Android" build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk
+
+      - name: Verify APK
+        run: |
+          APK="project/build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          /usr/lib/android-sdk/build-tools/33.0.2/apksigner verify --verbose "$APK"
+          /usr/lib/android-sdk/build-tools/33.0.2/aapt dump badging "$APK" | grep -E "^package: name='com.modxambex.tobiascity'"
+
+      - name: Upload visual preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cyberika-TobiasCity-0.10.0-visual-preview-Android-debug
+          path: project/build/Cyberika-TobiasCity-0.10.0-visual-preview-debug.apk
+          if-no-files-found: error

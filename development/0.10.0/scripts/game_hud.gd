@@ -1,0 +1,489 @@
+extends CanvasLayer
+## HUD de campanha original: vida, nível, moedas e inventário persistente.
+
+var hp_bar: ProgressBar
+var hp_label: Label
+var progression_label: Label
+var currency_label: Label
+var inventory_panel: PanelContainer
+var inventory_list: VBoxContainer
+var economy_panel: PanelContainer
+var economy_list: VBoxContainer
+var economy_mode := ""
+var catalog: Dictionary = {}
+var refresh_elapsed := 0.0
+var mission_refresh_elapsed := 0.0
+var mission_title_label: Label
+var mission_detail_label: Label
+var mission_claim_button: Button
+var mission_accept_button: Button
+var mission_action_id := ""
+var mission_action_status := ""
+
+func _ready() -> void:
+	add_to_group("game_hud")
+	_load_catalog()
+	_build_hud()
+	_build_mission_tracker()
+	_refresh_stats()
+	_refresh_mission_tracker()
+
+func _process(delta: float) -> void:
+	refresh_elapsed += delta
+	if refresh_elapsed >= 0.2:
+		refresh_elapsed = 0.0
+		_refresh_stats()
+	mission_refresh_elapsed += delta
+	if mission_refresh_elapsed >= 0.5:
+		mission_refresh_elapsed = 0.0
+		_refresh_mission_tracker()
+
+func _load_catalog() -> void:
+	var file := FileAccess.open("res://data/items/item_catalog.json", FileAccess.READ)
+	if file == null:
+		return
+	var parsed = JSON.parse_string(file.get_as_text())
+	file.close()
+	if parsed is Dictionary:
+		catalog = parsed.get("items", {})
+
+func _build_hud() -> void:
+	var panel := PanelContainer.new()
+	panel.position = Vector2(22, 82)
+	panel.custom_minimum_size = Vector2(300, 122)
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	add_child(panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 9)
+	margin.add_theme_constant_override("margin_bottom", 9)
+	panel.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 5)
+	margin.add_child(stack)
+	hp_label = Label.new()
+	hp_label.add_theme_color_override("font_color", Color(0.95, 0.94, 0.9))
+	stack.add_child(hp_label)
+	hp_bar = ProgressBar.new()
+	hp_bar.custom_minimum_size = Vector2(0, 13)
+	hp_bar.show_percentage = false
+	stack.add_child(hp_bar)
+	progression_label = Label.new()
+	progression_label.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
+	stack.add_child(progression_label)
+	currency_label = Label.new()
+	currency_label.add_theme_color_override("font_color", Color(0.96, 0.82, 0.5))
+	stack.add_child(currency_label)
+
+	var inventory_button := Button.new()
+	inventory_button.text = "INVENTÁRIO  //  EQUIPAMENTOS"
+	inventory_button.position = Vector2(22, 214)
+	inventory_button.custom_minimum_size = Vector2(300, 40)
+	inventory_button.add_theme_font_size_override("font_size", 13)
+	inventory_button.pressed.connect(_toggle_inventory)
+	add_child(inventory_button)
+
+	inventory_panel = PanelContainer.new()
+	inventory_panel.position = Vector2(22, 262)
+	inventory_panel.custom_minimum_size = Vector2(330, 390)
+	inventory_panel.add_theme_stylebox_override("panel", _panel_style())
+	add_child(inventory_panel)
+	var inv_margin := MarginContainer.new()
+	inv_margin.add_theme_constant_override("margin_left", 14)
+	inv_margin.add_theme_constant_override("margin_right", 14)
+	inv_margin.add_theme_constant_override("margin_top", 12)
+	inv_margin.add_theme_constant_override("margin_bottom", 12)
+	inventory_panel.add_child(inv_margin)
+	var inv_stack := VBoxContainer.new()
+	inv_stack.add_theme_constant_override("separation", 8)
+	inv_margin.add_child(inv_stack)
+	var title := Label.new()
+	title.text = "INVENTÁRIO // EQUIPAMENTOS"
+	title.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
+	title.add_theme_font_size_override("font_size", 17)
+	inv_stack.add_child(title)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inv_stack.add_child(scroll)
+	inventory_list = VBoxContainer.new()
+	inventory_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(inventory_list)
+	var close := Button.new()
+	close.text = "FECHAR"
+	close.pressed.connect(_toggle_inventory)
+	inv_stack.add_child(close)
+	inventory_panel.visible = false
+	_build_service_access()
+
+func _build_service_access() -> void:
+	var row := HBoxContainer.new()
+	row.position = Vector2(370, 244)
+	row.custom_minimum_size = Vector2(330, 36)
+	row.add_theme_constant_override("separation", 6)
+	add_child(row)
+	_add_service_access_button(row, "MERCADO", "shop")
+	_add_service_access_button(row, "OFICINA", "crafting")
+	_add_service_access_button(row, "CLÍNICA", "clinic")
+	_add_service_access_button(row, "ANJO", "angel")
+	economy_panel = PanelContainer.new()
+	economy_panel.name = "EconomyServicesPanel"
+	economy_panel.position = Vector2(370, 286)
+	economy_panel.custom_minimum_size = Vector2(330, 360)
+	economy_panel.add_theme_stylebox_override("panel", _panel_style())
+	add_child(economy_panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	economy_panel.add_child(margin)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(300, 330)
+	margin.add_child(scroll)
+	economy_list = VBoxContainer.new()
+	economy_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	economy_list.add_theme_constant_override("separation", 6)
+	scroll.add_child(economy_list)
+	economy_panel.visible = false
+
+func _add_service_access_button(parent: HBoxContainer, caption: String, mode: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0, 36)
+	button.add_theme_font_size_override("font_size", 12)
+	button.pressed.connect(_open_economy_panel.bind(mode))
+	parent.add_child(button)
+
+func _open_economy_panel(mode: String) -> void:
+	economy_mode = mode
+	economy_panel.visible = true
+	for child in economy_list.get_children():
+		child.queue_free()
+	var heading := Label.new()
+	heading.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
+	heading.add_theme_font_size_override("font_size", 17)
+	economy_list.add_child(heading)
+	match mode:
+		"shop":
+			heading.text = "MERCADO // MAYA"
+			for item_id in catalog:
+				var item: Dictionary = catalog[item_id]
+				_add_service_text("%s — %d créditos\\n%s" % [str(item.get("name", item_id)), int(item.get("price", 0)), str(item.get("description", ""))])
+				_add_service_action("COMPRAR " + str(item.get("name", item_id)).to_upper(), _service_buy_item.bind(str(item_id)))
+		"crafting":
+			heading.text = "OFICINA // FABRICAÇÃO"
+			for recipe_id in EconomyManager.get_recipes():
+				var recipe: Dictionary = EconomyManager.get_recipes()[recipe_id]
+				_add_service_text("%s — %d créditos\\n%s" % [str(recipe.get("name", recipe_id)), int(recipe.get("credits", 0)), str(recipe.get("description", ""))])
+				_add_service_action("FABRICAR " + str(recipe.get("name", recipe_id)).to_upper(), _service_craft_item.bind(str(recipe_id)))
+		"clinic":
+			heading.text = "CLÍNICA // DR. ÍCARO"
+			_add_service_text("Tratamento completo por 30 créditos. Restaura toda a integridade.")
+			_add_service_action("RESTAURAR VIDA — 30 CRÉDITOS", _service_clinic_treatment)
+		"angel":
+			heading.text = "JOGO DO ANJO // CICLO SEMANAL"
+			var angel_snapshot: Dictionary = AngelGameManager.get_snapshot()
+			var angel_state: Dictionary = SaveManager.state.get("angel_game", {})
+			_add_service_text("Pontos: %d | Ranking local: %dº\\nMeta pessoal: 1.000 | Meta compartilhada simulada: 5.000\\nFichas do Arcanjo: %d\\nSemana: %s" % [int(angel_snapshot.get("points", 0)), int(angel_snapshot.get("rank", 0)), int(angel_snapshot.get("tokens", 0)), str(angel_snapshot.get("week_id", ""))])
+			if int(angel_snapshot.get("points", 0)) >= 1000 and not bool(angel_state.get("personal_claimed", false)):
+				_add_service_action("RESGATAR META PESSOAL", _claim_angel_reward.bind("personal"))
+			if int(angel_snapshot.get("shared_points", 0)) >= 5000 and not bool(angel_state.get("shared_claimed", false)):
+				_add_service_action("RESGATAR META COMPARTILHADA", _claim_angel_reward.bind("shared"))
+			if int(angel_snapshot.get("points", 0)) >= 300 and not bool(angel_state.get("rank_reward_claimed", false)):
+				_add_service_action("RESGATAR PRÊMIO DO RANKING", _claim_angel_reward.bind("ranking"))
+			_add_service_action("LOJA EXCLUSIVA DO ANJO", _open_angel_shop)
+			_add_service_text("Ranking e meta compartilhada são simulados localmente/offline. O Anjo recebe participantes na boate de Downtown; este painel é um acesso provisório da prévia.")
+			var history: Array = angel_snapshot.get("week_history", [])
+			for entry in history:
+				if entry is Dictionary:
+					_add_service_text("Semana %s — %d pontos | posição %d" % [str(entry.get("week", "")), int(entry.get("points", 0)), int(entry.get("rank", 0))])
+		"angel_shop":
+			heading.text = "RECOMPENSAS EXCLUSIVAS // ANJO"
+			var tokens := int(SaveManager.state.get("player", {}).get("angel_tokens", 0))
+			_add_service_text("Fichas do Arcanjo disponíveis: %d" % tokens)
+			_add_service_text("Injetor médico — 8 fichas. Recupera 45 pontos de vida.")
+			_add_service_action("RESGATAR INJETOR — 8 FICHAS", _purchase_angel_reward.bind("medkit"))
+			_add_service_text("Caixa de componentes — 15 fichas. Contém 100 créditos e 4 sucatas.")
+			_add_service_action("RESGATAR CAIXA — 15 FICHAS", _purchase_angel_reward.bind("component_crate"))
+			_add_service_action("VOLTAR AO JOGO DO ANJO", _open_economy_panel.bind("angel"))
+		"missions":
+			heading.text = "RAZOR // QUADRO DE CONTRATOS"
+			for mission in MissionManager.get_mission_snapshot():
+				var mission_id := str(mission.get("id", ""))
+				var status := str(mission.get("status", "locked"))
+				var objective_text := ""
+				for objective_line in mission.get("objectives", []):
+					objective_text += str(objective_line) + "\\n"
+				_add_service_text("%s [%s]\\n%s\\n%s" % [str(mission.get("title", mission_id)), status.to_upper(), str(mission.get("description", "")), objective_text])
+				if status == "available":
+					_add_service_action("ACEITAR " + str(mission.get("title", mission_id)).to_upper(), _board_accept_mission.bind(mission_id))
+				elif status == "ready":
+					_add_service_action("RESGATAR " + str(mission.get("title", mission_id)).to_upper(), _board_claim_mission.bind(mission_id))
+	_add_service_action("FECHAR", _close_economy_panel)
+
+func _add_service_text(value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98))
+	economy_list.add_child(label)
+
+func _add_service_action(caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0, 34)
+	button.pressed.connect(callback)
+	economy_list.add_child(button)
+
+func _close_economy_panel() -> void:
+	economy_panel.visible = false
+
+func _service_buy_item(item_id: String) -> void:
+	var success := EconomyManager.buy_item(item_id, 1)
+	_refresh_stats()
+	if inventory_panel.visible:
+		_refresh_inventory()
+	_open_economy_panel("shop")
+	if not success:
+		_add_service_text("Compra não realizada: saldo ou item inválido.")
+
+func _service_craft_item(recipe_id: String) -> void:
+	var success := EconomyManager.craft_item(recipe_id)
+	_refresh_stats()
+	if inventory_panel.visible:
+		_refresh_inventory()
+	_open_economy_panel("crafting")
+	if not success:
+		_add_service_text("Fabricação não realizada: confira créditos e materiais.")
+
+func _service_clinic_treatment() -> void:
+	var success := EconomyManager.clinic_treatment()
+	_refresh_stats()
+	_open_economy_panel("clinic")
+	_add_service_text("Tratamento concluído." if success else "Tratamento indisponível: vida cheia ou créditos insuficientes.")
+
+func _claim_angel_reward(goal: String) -> void:
+	var success := AngelGameManager.claim_reward(goal)
+	_refresh_stats()
+	_open_economy_panel("angel")
+	if not success:
+		_add_service_text("Meta ainda não concluída ou recompensa já resgatada.")
+
+func _open_angel_shop() -> void:
+	_open_economy_panel("angel_shop")
+
+func _purchase_angel_reward(item_id: String) -> void:
+	var success := AngelGameManager.purchase_exclusive_reward(item_id)
+	_refresh_stats()
+	_open_economy_panel("angel_shop")
+	if not success:
+		_add_service_text("Compra não realizada: fichas insuficientes ou oferta inválida.")
+
+func open_contact(contact_id: String) -> void:
+	var mode := ""
+	match contact_id:
+		"maya":
+			mode = "shop"
+		"dr_icaro":
+			mode = "clinic"
+		"razor":
+			mode = "missions"
+		_:
+			return
+	_open_economy_panel(mode)
+	match contact_id:
+		"maya":
+			_add_service_text("MAYA: Tenho suprimentos e equipamentos. Nada é de graça nesta cidade.")
+		"dr_icaro":
+			_add_service_text("DR. ÍCARO: A cidade machuca. Eu conserto pessoas, mas não faço milagres.")
+		"razor":
+			_add_service_text("RAZOR: Quer trabalho? Limpe as ruas e prove seu valor.")
+
+func _board_accept_mission(mission_id: String) -> void:
+	MissionManager.accept_mission(mission_id)
+	_refresh_mission_tracker()
+	_open_economy_panel("missions")
+
+func _board_claim_mission(mission_id: String) -> void:
+	MissionManager.claim_reward(mission_id)
+	_refresh_stats()
+	_refresh_mission_tracker()
+	_open_economy_panel("missions")
+
+func _build_mission_tracker() -> void:
+	var panel := PanelContainer.new()
+	panel.name = "MissionTracker"
+	panel.position = Vector2(370, 82)
+	panel.custom_minimum_size = Vector2(330, 154)
+	panel.add_theme_stylebox_override("panel", _panel_style())
+	add_child(panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 9)
+	margin.add_theme_constant_override("margin_bottom", 9)
+	panel.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 5)
+	margin.add_child(stack)
+	mission_title_label = Label.new()
+	mission_title_label.text = "CONTRATOS // CAMPANHA"
+	mission_title_label.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
+	mission_title_label.add_theme_font_size_override("font_size", 15)
+	stack.add_child(mission_title_label)
+	mission_detail_label = Label.new()
+	mission_detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mission_detail_label.custom_minimum_size = Vector2(0, 62)
+	mission_detail_label.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98))
+	stack.add_child(mission_detail_label)
+	mission_accept_button = Button.new()
+	mission_accept_button.text = "ACEITAR CONTRATO"
+	mission_accept_button.custom_minimum_size = Vector2(0, 32)
+	mission_accept_button.pressed.connect(_accept_tracked_mission)
+	stack.add_child(mission_accept_button)
+	mission_claim_button = Button.new()
+	mission_claim_button.text = "RESGATAR RECOMPENSA"
+	mission_claim_button.custom_minimum_size = Vector2(0, 32)
+	mission_claim_button.pressed.connect(_claim_tracked_mission)
+	stack.add_child(mission_claim_button)
+
+func _refresh_mission_tracker() -> void:
+	if not is_instance_valid(mission_title_label) or not is_instance_valid(MissionManager):
+		return
+	var missions: Array[Dictionary] = MissionManager.get_mission_snapshot()
+	var selected: Dictionary = {}
+	for mission in missions:
+		if str(mission.get("status", "")) in ["active", "ready"]:
+			selected = mission
+			break
+	if selected.is_empty():
+		for mission in missions:
+			if str(mission.get("status", "")) == "available":
+				selected = mission
+				break
+	if selected.is_empty():
+		mission_action_id = ""
+		mission_action_status = ""
+		mission_title_label.text = "CONTRATOS // CAMPANHA"
+		mission_detail_label.text = "Nenhum contrato disponível no momento."
+		mission_accept_button.visible = false
+		mission_claim_button.visible = false
+		return
+	mission_action_id = str(selected.get("id", ""))
+	mission_action_status = str(selected.get("status", ""))
+	mission_title_label.text = str(selected.get("title", "Contrato"))
+	var details := str(selected.get("description", ""))
+	for objective in selected.get("objectives", []):
+		details += "\n" + str(objective)
+	if mission_action_status == "ready":
+		details += "\nOBJETIVO CONCLUÍDO — recompensa disponível."
+	mission_detail_label.text = details
+	mission_accept_button.visible = mission_action_status == "available"
+	mission_claim_button.visible = mission_action_status == "ready"
+	mission_claim_button.disabled = mission_action_status != "ready"
+
+func _accept_tracked_mission() -> void:
+	if mission_action_status == "available" and MissionManager.accept_mission(mission_action_id):
+		_refresh_mission_tracker()
+
+func _claim_tracked_mission() -> void:
+	if mission_action_status == "ready" and MissionManager.claim_reward(mission_action_id):
+		_refresh_stats()
+		_refresh_mission_tracker()
+
+func _panel_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.018, 0.035, 0.065, 0.94)
+	style.border_color = Color(0.12, 0.62, 0.78, 0.72)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(10)
+	return style
+
+func _refresh_stats() -> void:
+	var player: Dictionary = SaveManager.state.get("player", {})
+	var hp := int(player.get("hp", 100))
+	var max_hp := maxi(1, int(player.get("max_hp", 100)))
+	hp_label.text = "INTEGRIDADE  %d / %d" % [hp, max_hp]
+	hp_bar.max_value = max_hp
+	hp_bar.value = clampi(hp, 0, max_hp)
+	var level := int(player.get("level", 1))
+	var xp := int(player.get("experience", 0))
+	progression_label.text = "NÍVEL %d  •  XP %d / %d" % [level, xp, level * 100]
+	currency_label.text = "¢ %d     H %d     FICHAS %d" % [int(player.get("credits", 0)), int(player.get("hypercoins", 0)), int(player.get("angel_tokens", 0))]
+
+func _toggle_inventory() -> void:
+	inventory_panel.visible = not inventory_panel.visible
+	if inventory_panel.visible:
+		_refresh_inventory()
+
+func _refresh_inventory() -> void:
+	for child in inventory_list.get_children():
+		child.queue_free()
+	var player: Dictionary = SaveManager.state.get("player", {})
+	var weapon := str(player.get("equipped_weapon", "pistol_mk1"))
+	var damage := int(player.get("weapon_damage", 28))
+	var armor := int(player.get("armor_level", 0))
+	_add_inventory_label("ARMA: %s  •  DANO %d  •  PROTEÇÃO %d" % [weapon, damage, armor])
+	var inventory: Array = player.get("inventory", [])
+	if inventory.is_empty():
+		_add_inventory_label("Nenhum item no inventário.")
+	for item in inventory:
+		if not item is Dictionary:
+			continue
+		var item_id := str(item.get("id", ""))
+		var quantity := int(item.get("quantity", 0))
+		var item_name := str(catalog.get(item_id, {}).get("name", item_id))
+		_add_inventory_label("%s  x%d" % [item_name, quantity])
+		if item_id == "medkit":
+			_add_inventory_button("USAR INJETOR MÉDICO", _use_medkit)
+		if item_id == "pistol_mk2":
+			_add_inventory_button("EQUIPAR VÍBORA MK-II", _equip_mk2)
+		if item_id == "armor_patch":
+			_add_inventory_button("EQUIPAR PLACA BALÍSTICA", _equip_armor)
+
+func _add_inventory_label(value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98))
+	inventory_list.add_child(label)
+
+func _add_inventory_button(value: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = value
+	button.custom_minimum_size = Vector2(0, 34)
+	button.pressed.connect(callback)
+	inventory_list.add_child(button)
+
+func _use_medkit() -> void:
+	var player: Dictionary = SaveManager.state.get("player", {})
+	var hp := int(player.get("hp", 100))
+	var max_hp := int(player.get("max_hp", 100))
+	if hp >= max_hp or not SaveManager.remove_inventory_item("medkit", 1):
+		return
+	player["hp"] = mini(max_hp, hp + 45)
+	SaveManager.state["player"] = player
+	SaveManager.save_game()
+	_refresh_inventory()
+	_refresh_stats()
+
+func _equip_mk2() -> void:
+	# Equipamento é consumido ao instalar; não pode ser duplicado pelo botão da HUD.
+	if not SaveManager.remove_inventory_item("pistol_mk2", 1):
+		return
+	var player: Dictionary = SaveManager.state.get("player", {})
+	player["equipped_weapon"] = "pistol_mk2"
+	player["weapon_damage"] = 42
+	SaveManager.state["player"] = player
+	SaveManager.save_game()
+	_refresh_inventory()
+
+func _equip_armor() -> void:
+	if not SaveManager.remove_inventory_item("armor_patch", 1):
+		return
+	var player: Dictionary = SaveManager.state.get("player", {})
+	player["armor_level"] = 5
+	SaveManager.state["player"] = player
+	SaveManager.save_game()
+	_refresh_inventory()
