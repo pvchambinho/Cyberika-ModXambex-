@@ -8,9 +8,9 @@
       "auto_accept": true,
       "prerequisites": [],
       "objectives": [
-        {"id": "raiders", "event": "raider_defeated", "description": "Saqueadores derrotados", "target": 1}
+        {"id": "raiders", "event": "raider_defeated", "description": "Saqueadores derrotados", "target": 3}
       ],
-      "rewards": {"credits": 150, "xp": 80, "items": [{"id": "scrap", "quantity": 2}]}
+      "rewards": {"credits": 300, "xp": 100, "items": [{"id": "scrap", "quantity": 2}]}
     },
     "street_cleanup": {
       "title": "Varredura de rua",
