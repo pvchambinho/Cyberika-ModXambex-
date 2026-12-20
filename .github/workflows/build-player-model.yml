@@ -5,6 +5,7 @@ on:
     branches: [ development/0.10.0-visual-world-apartment ]
     paths:
       - 'development/0.10.0/art/characters/player/build_player.py'
+      - 'development/0.10.0/art/characters/enemies/raider/build_raider.py'
       - '.github/workflows/build-player-model.yml'
   workflow_dispatch:
 
@@ -32,13 +33,15 @@ jobs:
           TOBIAS_PLAYER_GLB: development/0.10.0/art/characters/player/player.glb
         run: |
           blender --background --factory-startup --python development/0.10.0/art/characters/player/build_player.py
+          blender --background --factory-startup --python development/0.10.0/art/characters/enemies/raider/build_raider.py
           test -s development/0.10.0/art/characters/player/player.glb
+          test -s development/0.10.0/art/characters/enemies/raider/raider.glb
 
       - name: Commit generated model
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add development/0.10.0/art/characters/player/player.glb
+          git add development/0.10.0/art/characters/player/player.glb development/0.10.0/art/characters/enemies/raider/raider.glb
           if git diff --cached --quiet; then
             echo "Generated player model is unchanged."
           else
