@@ -15,6 +15,9 @@ func _ready() -> void:
 	_build_camera_and_hud()
 	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
 	add_child(touch_controls)
+	var mod_menu: CanvasLayer = load("res://scripts/modxambex_menu.gd").new()
+	mod_menu.name = "ModXambexMenu"
+	add_child(mod_menu)
 
 func _process(delta: float) -> void:
 	if is_instance_valid(camera) and is_instance_valid(player):
