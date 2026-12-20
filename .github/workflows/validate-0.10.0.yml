@@ -28,6 +28,8 @@ jobs:
           test -s development/0.10.0/project.godot
           test -s development/0.10.0/scenes/visual_foundation.tscn
           test -s development/0.10.0/scripts/visual_foundation.gd
+          test -s development/0.10.0/scenes/home_interior.tscn
+          test -s development/0.10.0/data/world/home_lagoa_da_porta.json
 
       - name: Import project and validate GDScript
         run: |
@@ -36,6 +38,10 @@ jobs:
       - name: Validate local save and restore cycle
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_save_manager.gd
+
+      - name: Validate Lagoa da Porta home and transitions
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_home_data.gd
 
       - name: Validate territorial atlas rules
         run: |
