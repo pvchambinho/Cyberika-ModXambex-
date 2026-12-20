@@ -184,11 +184,27 @@ def build_residential():
 def export_objects(before, path):
     bpy.ops.object.select_all(action="DESELECT")
     created = [obj for obj in bpy.context.scene.objects if obj not in before]
-    for obj in created:
+    mesh_objects = [obj for obj in created if obj.type == "MESH"]
+    if not mesh_objects:
+        raise RuntimeError("No mesh geometry generated for " + path.name)
+
+    # Apply edge treatment before joining so every part retains its bevels.
+    for obj in mesh_objects:
+        bpy.ops.object.select_all(action="DESELECT")
         obj.select_set(True)
-    if not created:
-        raise RuntimeError("No geometry generated for " + path.name)
-    bpy.context.view_layer.objects.active = created[0]
+        bpy.context.view_layer.objects.active = obj
+        for modifier in list(obj.modifiers):
+            bpy.ops.object.modifier_apply(modifier=modifier.name)
+
+    # One mesh object per building, with material surfaces preserved.
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in mesh_objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = mesh_objects[0]
+    bpy.ops.object.join()
+    joined = bpy.context.object
+    joined.name = path.stem + "_CombinedMesh"
+
     bpy.ops.export_scene.gltf(
         filepath=str(path),
         export_format="GLB",
