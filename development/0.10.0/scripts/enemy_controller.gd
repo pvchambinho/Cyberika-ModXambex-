@@ -69,12 +69,16 @@ func _physics_process(delta: float) -> void:
 		return
 	var offset := target.global_position - global_position
 	var distance := Vector2(offset.x, offset.z).length()
-	if distance > detection_range:
+	var profile := _archetype_profile()
+	var effective_detection := detection_range * float(profile.get("detection", 1.0))
+	var effective_speed := move_speed * float(profile.get("speed", 1.0))
+	var effective_attack_range := attack_range * float(profile.get("range", 1.0))
+	if distance > effective_detection:
 		_patrol(delta)
-	elif distance > attack_range:
+	elif distance > effective_attack_range:
 		var direction := Vector3(offset.x, 0.0, offset.z).normalized()
-		velocity.x = direction.x * move_speed
-		velocity.z = direction.z * move_speed
+		velocity.x = direction.x * effective_speed
+		velocity.z = direction.z * effective_speed
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 8.0, 1.0))
 		_play("walk")
 	else:
@@ -82,11 +86,33 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-offset.x, -offset.z), minf(delta * 8.0, 1.0))
 		if attack_timer <= 0.0:
-			attack_timer = attack_interval
+			attack_timer = attack_interval * float(profile.get("interval", 1.0))
 			_play("attack")
 			if target.has_method("apply_damage"):
-				target.call("apply_damage", attack_damage)
+				var effective_damage := maxi(1, roundi(float(attack_damage) * float(profile.get("damage", 1.0))))
+				target.call("apply_damage", effective_damage)
 	move_and_slide()
+
+func _archetype_profile() -> Dictionary:
+	# Cada gangue preserva seus atributos-base do roster e recebe uma assinatura
+	# tática legível, sem depender de recursos externos ou conectividade.
+	match combat_archetype:
+		"scout":
+			return {"speed": 1.18, "detection": 1.35, "range": 0.9, "damage": 0.85, "interval": 0.9}
+		"armored_guard":
+			return {"speed": 0.72, "detection": 1.05, "range": 1.12, "damage": 1.2, "interval": 1.18}
+		"technician":
+			return {"speed": 0.9, "detection": 1.12, "range": 1.0, "damage": 0.95, "interval": 0.92}
+		"bruiser":
+			return {"speed": 0.72, "detection": 0.92, "range": 0.92, "damage": 1.45, "interval": 1.28}
+		"disruptor":
+			return {"speed": 1.0, "detection": 1.22, "range": 1.15, "damage": 0.88, "interval": 0.86}
+		"infiltrator":
+			return {"speed": 1.28, "detection": 1.08, "range": 0.88, "damage": 1.12, "interval": 0.82}
+		"roadblocker":
+			return {"speed": 0.78, "detection": 0.95, "range": 1.18, "damage": 1.18, "interval": 1.15}
+		_:
+			return {"speed": 1.0, "detection": 1.0, "range": 1.0, "damage": 1.0, "interval": 1.0}
 
 func _patrol(delta: float) -> void:
 	var offset := patrol_destination - global_position
@@ -104,8 +130,9 @@ func _patrol(delta: float) -> void:
 		return
 	patrol_pause_left = 0.0
 	var direction := offset.normalized()
-	velocity.x = direction.x * move_speed
-	velocity.z = direction.z * move_speed
+	var patrol_speed := move_speed * float(_archetype_profile().get("speed", 1.0))
+	velocity.x = direction.x * patrol_speed
+	velocity.z = direction.z * patrol_speed
 	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 6.0, 1.0))
 	_play("walk")
 
