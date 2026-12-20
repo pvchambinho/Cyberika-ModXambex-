@@ -121,16 +121,10 @@ func reset_week_if_needed() -> void:
 	if SaveManager.state.is_empty():
 		SaveManager.new_game()
 	var angel := _angel_state()
-	var now_unix := int(Time.get_unix_time_from_system())
-	var timezone_bias := int(Time.get_time_zone_from_system().get("bias", 0))
-	var local_clock := now_unix + timezone_bias * 60
-	var local_now: Dictionary = Time.get_datetime_dict_from_unix_time(local_clock)
-	var weekday := int(local_now.get("weekday", 1))
-	var days_since_monday := (weekday + 6) % 7
-	var seconds_today := int(local_now.hour) * 3600 + int(local_now.minute) * 60 + int(local_now.second)
-	var monday_unix := local_clock - seconds_today - days_since_monday * 86400
-	var monday: Dictionary = Time.get_datetime_dict_from_unix_time(monday_unix)
-	var week_key := "WEEK-%04d-%02d-%02d" % [int(monday.year), int(monday.month), int(monday.day)]
+	# Usa diretamente o calendário local do aparelho; não depende do sinal de UTC bias,
+	# que varia entre plataformas e pode deslocar a virada semanal para o dia errado.
+	var local_now: Dictionary = Time.get_datetime_dict_from_system()
+	var week_key := _week_id_for_datetime(local_now)
 	var previous_week := str(angel.get("week_id", ""))
 	if previous_week == "":
 		angel["week_id"] = week_key
@@ -154,6 +148,17 @@ func reset_week_if_needed() -> void:
 		angel["rank_reward_claimed"] = false
 		angel["searched_spots"] = []
 	_store_angel_state(angel, false)
+
+func _week_id_for_datetime(local_now: Dictionary) -> String:
+	var weekday := int(local_now.get("weekday", 1))
+	var days_since_monday := (weekday + 6) % 7
+	var seconds_today := int(local_now.get("hour", 0)) * 3600 + int(local_now.get("minute", 0)) * 60 + int(local_now.get("second", 0))
+	# Tratar a data civil local como UTC só para aritmética de calendário mantém
+	# ano/mês/dia corretos ao atravessar domingo, mês e ano.
+	var local_date_as_unix := Time.get_unix_time_from_datetime_dict(local_now)
+	var monday_unix := local_date_as_unix - seconds_today - days_since_monday * 86400
+	var monday: Dictionary = Time.get_datetime_dict_from_unix_time(monday_unix)
+	return "WEEK-%04d-%02d-%02d" % [int(monday.year), int(monday.month), int(monday.day)]
 
 func get_snapshot() -> Dictionary:
 	var angel := _angel_state()
