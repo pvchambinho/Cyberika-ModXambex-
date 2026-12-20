@@ -22,8 +22,9 @@ func _ready() -> void:
 	prompt.visible = false
 	add_child(prompt)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if player_nearby and event.is_action_pressed("interact") and not event.is_echo():
+func _process(_delta: float) -> void:
+	# Polling da Input Action também recebe Input.action_press dos botões táteis.
+	if player_nearby and Input.is_action_just_pressed("interact"):
 		try_search()
 
 func _on_body_entered(body: Node3D) -> void:
