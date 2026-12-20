@@ -50,6 +50,9 @@ jobs:
           test -s development/0.10.0/project.godot
           test -s development/0.10.0/scenes/visual_foundation.tscn
           test -s development/0.10.0/scripts/visual_foundation.gd
+          test -s development/0.10.0/scripts/mission_manager.gd
+          test -s development/0.10.0/scripts/validate_mission_manager.gd
+          test -s development/0.10.0/data/systems/missions.json
           test -s development/0.10.0/scripts/street_search_spot.gd
           test -s development/0.10.0/scenes/home_interior.tscn
           test -s development/0.10.0/scenes/validate_home_scene.tscn
@@ -93,6 +96,10 @@ jobs:
       - name: Validate local save and restore cycle
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_save_manager.gd
+
+      - name: Validate persistent mission progression and rewards
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_mission_manager.gd
 
       - name: Validate Lagoa da Porta home and transitions
         run: |
