@@ -19,6 +19,9 @@ func _ready() -> void:
 	var mod_menu: CanvasLayer = load("res://scripts/modxambex_menu.gd").new()
 	mod_menu.name = "ModXambexMenu"
 	add_child(mod_menu)
+	var game_hud: CanvasLayer = load("res://scripts/game_hud.gd").new()
+	game_hud.name = "GameHUD"
+	add_child(game_hud)
 
 func _process(delta: float) -> void:
 	if is_instance_valid(camera) and is_instance_valid(player):
