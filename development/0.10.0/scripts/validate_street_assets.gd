@@ -1,5 +1,5 @@
 extends SceneTree
-## Confere os três módulos arquitetônicos GLB usados na rua inicial.
+## Valida integridade geométrica e materiais dos três módulos GLB da rua.
 
 func _initialize() -> void:
 	var paths := [
@@ -15,20 +15,30 @@ func _initialize() -> void:
 		var instance: Node3D = packed.instantiate()
 		var meshes := instance.find_children("*", "MeshInstance3D", true, false)
 		if meshes.is_empty():
-			_fail("Módulo arquitetônico sem malha combinada: " + asset_path)
+			_fail("Módulo arquitetônico sem MeshInstance3D: " + asset_path)
 			return
+		var surface_count := 0
 		var material_surfaces := 0
+		var valid_bounds := false
 		for mesh_node in meshes:
 			var mesh_instance := mesh_node as MeshInstance3D
 			if mesh_instance.mesh == null:
-				continue
+				_fail("MeshInstance3D sem malha: " + asset_path + " / " + mesh_instance.name)
+				return
+			var bounds := mesh_instance.mesh.get_aabb()
+			if bounds.size.length() > 1.0:
+				valid_bounds = true
 			for surface in range(mesh_instance.mesh.get_surface_count()):
+				surface_count += 1
 				if mesh_instance.mesh.surface_get_material(surface) != null:
 					material_surfaces += 1
-		if material_surfaces < 5:
-			_fail("Módulo sem superfícies PBR suficientes: " + asset_path)
+		if not valid_bounds:
+			_fail("Módulo com bounds vazios ou escala inválida: " + asset_path)
 			return
-		print("STREET_ASSET_OK: %s — %d combined meshes, %d material surfaces." % [asset_path, meshes.size(), material_surfaces])
+		if surface_count < 5 or material_surfaces < 5:
+			_fail("Módulo sem geometria/material PBR suficiente: " + asset_path)
+			return
+		print("STREET_ASSET_OK: %s — %d meshes, %d surfaces, %d materials." % [asset_path, meshes.size(), surface_count, material_surfaces])
 		instance.free()
 	quit(0)
 
