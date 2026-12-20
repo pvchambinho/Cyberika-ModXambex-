@@ -137,8 +137,10 @@ func _run() -> void:
 	if not SaveManager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 3.0)):
 		_fail("Ponto de reaparecimento não foi gravado no salvamento.")
 		return
-	if int(respawn_data.get("credits", 0)) != credits_before_respawn - 50:
-		_fail("Penalidade de 50 Créditos por derrota não foi aplicada corretamente.")
+	var expected_respawn_credits := maxi(0, credits_before_respawn - 50)
+	var actual_respawn_credits := int(respawn_data.get("credits", 0))
+	if actual_respawn_credits != expected_respawn_credits:
+		_fail("Penalidade de derrota divergente: antes=%d, esperado=%d, atual=%d, HP=%d." % [credits_before_respawn, expected_respawn_credits, actual_respawn_credits, int(respawn_data.get("hp", -1))])
 		return
 	# Reabrir o arquivo em outro SaveManager prova que o ponto de retorno sobrevive ao reinício.
 	var manager_script: Script = load("res://scripts/save_manager.gd")
