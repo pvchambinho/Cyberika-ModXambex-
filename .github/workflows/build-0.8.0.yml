@@ -123,7 +123,7 @@ jobs:
           mkdir -p project/android/build
           unzip -oq "$ANDROID_SOURCE" -d project/android/build
           # Godot requires this marker in res://android (not inside android/build).
-          printf '4.3.stable\\n' > project/android/.build_version
+          printf '4.3.stable\n' > project/android/.build_version
           touch project/android/.gdignore
           echo "Installed Android Gradle template and Godot version marker:"
           find project/android -maxdepth 2 -type f | sort | head -n 80
