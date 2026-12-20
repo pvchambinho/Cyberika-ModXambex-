@@ -223,7 +223,21 @@ attack = {
     9: {"chest": (0.16, 0, 0), "upper_arm.R": (0.75, 0, 0), "forearm.R": (-0.45, 0, 0)},
     15: {}
 }
-clips = [("idle", idle), ("walk", walk), ("attack", attack)]
+run = {
+    1: {"upper_arm.L": (0.62, 0, 0), "upper_arm.R": (-0.62, 0, 0), "thigh.L": (-0.72, 0, 0), "thigh.R": (0.72, 0, 0), "chest": (0.06, 0, 0)},
+    5: {"upper_arm.L": (-0.62, 0, 0), "upper_arm.R": (0.62, 0, 0), "thigh.L": (0.72, 0, 0), "thigh.R": (-0.72, 0, 0), "chest": (-0.04, 0, 0)},
+    9: {"upper_arm.L": (0.62, 0, 0), "upper_arm.R": (-0.62, 0, 0), "thigh.L": (-0.72, 0, 0), "thigh.R": (0.72, 0, 0), "chest": (0.06, 0, 0)}
+}
+hit = {
+    1: {}, 4: {"chest": (-0.22, 0, 0), "head": (0.12, 0, 0)},
+    8: {"chest": (0.08, 0, 0), "head": (-0.06, 0, 0)}, 14: {}
+}
+death = {
+    1: {}, 5: {"chest": (0.28, 0, 0), "head": (-0.18, 0, 0)},
+    12: {"chest": (0.9, 0, 0), "head": (-0.35, 0, 0)},
+    24: {"chest": (1.2, 0, 0), "head": (-0.5, 0, 0)}
+}
+clips = [("idle", idle), ("walk", walk), ("run", run), ("attack", attack), ("hit", hit), ("death", death)]
 for clip_name, keys in clips:
     action_clip(clip_name, keys)
     if rig.animation_data.action:
