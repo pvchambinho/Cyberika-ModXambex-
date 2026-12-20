@@ -6,6 +6,14 @@ func _initialize() -> void:
 
 func _run() -> void:
 	SaveManager.new_game()
+	var sunday := {"year": 2026, "month": 12, "day": 20, "weekday": 0, "hour": 23, "minute": 59, "second": 0}
+	if AngelGameManager._week_id_for_datetime(sunday) != "WEEK-2026-12-14":
+		_fail("ciclo semanal não identificou a segunda-feira anterior ao domingo.")
+		return
+	var new_year_friday := {"year": 2027, "month": 1, "day": 1, "weekday": 5, "hour": 12, "minute": 0, "second": 0}
+	if AngelGameManager._week_id_for_datetime(new_year_friday) != "WEEK-2026-12-28":
+		_fail("ciclo semanal falhou ao atravessar a virada do ano.")
+		return
 	AngelGameManager.reset_week_if_needed()
 	AngelGameManager.add_points(300, "test")
 	if AngelGameManager.get_rank() != 4 or not AngelGameManager.claim_reward("ranking"):
