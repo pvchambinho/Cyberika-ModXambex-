@@ -30,6 +30,24 @@ func _run() -> void:
 	if mod_menu == null:
 		_fail("Menu flutuante ModXambex não foi instanciado no interior.")
 		return
+	SaveManager.new_game()
+	mod_menu.call("_emergency_credits")
+	if int(SaveManager.state["player"].get("credits", 0)) != 350:
+		_fail("menu ModXambex não aplicou crédito de emergência.")
+		return
+	mod_menu.call("_toggle_assistance")
+	if bool(SaveManager.state["modxambex"].get("assist_enabled", true)):
+		_fail("menu ModXambex não desativou a assistência.")
+		return
+	mod_menu.call("_emergency_credits")
+	if int(SaveManager.state["player"].get("credits", 0)) != 350:
+		_fail("assistência desativada ainda aplicou benefício.")
+		return
+	mod_menu.call("_toggle_assistance")
+	mod_menu.call("_emergency_medkit")
+	if SaveManager.get_inventory_quantity("medkit") != 3:
+		_fail("menu ModXambex não adicionou injetor de emergência.")
+		return
 	var cameras := home.find_children("*", "Camera3D", true, false)
 	if cameras.is_empty():
 		_fail("Câmera isométrica da residência ausente.")
