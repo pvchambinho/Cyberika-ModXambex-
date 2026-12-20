@@ -186,7 +186,10 @@ func _open_economy_panel(mode: String) -> void:
 			for mission in MissionManager.get_mission_snapshot():
 				var mission_id := str(mission.get("id", ""))
 				var status := str(mission.get("status", "locked"))
-				_add_service_text("%s [%s]\\n%s\\n%s" % [str(mission.get("title", mission_id)), status.to_upper(), str(mission.get("description", "")), "\\n".join(mission.get("objectives", []))])
+				var objective_text := ""
+				for objective_line in mission.get("objectives", []):
+					objective_text += str(objective_line) + "\\n"
+				_add_service_text("%s [%s]\\n%s\\n%s" % [str(mission.get("title", mission_id)), status.to_upper(), str(mission.get("description", "")), objective_text])
 				if status == "available":
 					_add_service_action("ACEITAR " + str(mission.get("title", mission_id)).to_upper(), _board_accept_mission.bind(mission_id))
 				elif status == "ready":
