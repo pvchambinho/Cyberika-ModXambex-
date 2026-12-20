@@ -5,7 +5,6 @@ on:
     branches: [ development/0.10.0-visual-world-apartment ]
     paths:
       - 'development/0.10.0/art/environment/home/build_home_furniture.py'
-      - '.github/workflows/build-home-assets.yml'
   workflow_dispatch:
 
 concurrency:
@@ -14,6 +13,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   build-home-assets:
@@ -66,3 +66,8 @@ jobs:
             echo "Could not publish generated home furniture after five retries."
             exit 1
           fi
+
+      - name: Dispatch full Godot validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run validate-0.10.0.yml --ref development/0.10.0-visual-world-apartment
