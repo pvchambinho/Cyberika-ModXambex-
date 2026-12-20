@@ -1,6 +1,6 @@
 # Protagonista — pipeline de arte 3D
 
-Este diretório recebe o modelo original do protagonista de Tobias City. O placeholder atual existe somente para validar escala, colisão e câmera; não é um padrão de arte nem um modelo final.
+Este diretório recebe o modelo original do protagonista de Tobias City. O modelo humanoide original `player.glb` já está integrado à cena `player.tscn`. Ele substituiu o placeholder de cápsula usado na fundação inicial. O modelo atual é uma primeira versão estilizada low-poly, válida para a fatia jogável, mas ainda não representa o acabamento visual final pretendido.
 
 ## Entrega de arte
 
@@ -20,23 +20,28 @@ Usar nomes estáveis e sem espaços para facilitar retargeting:
 `Root`, `Hips`, `Spine`, `Chest`, `Neck`, `Head`, `UpperArm_L`, `LowerArm_L`, `Hand_L`, `UpperArm_R`, `LowerArm_R`, `Hand_R`, `UpperLeg_L`, `LowerLeg_L`, `Foot_L`, `UpperLeg_R`, `LowerLeg_R`, `Foot_R`.
 
 Clips mínimos:
-- `idle` — respiração e micro movimentos.
-- `walk` — ciclo contínuo.
-- `run` — ciclo contínuo.
-- `attack` — ação corpo inteiro ou camada superior conforme arma.
-- `hit` — reação curta.
-- `death` — queda legível e sem atravessar o chão.
+- `idle` — integrado ao controlador.
+- `walk` — integrado ao controlador.
+- `run` — presente no GLB; integração de seleção pendente.
+- `attack` — presente no GLB; seleção visual integrada ao controlador.
+- `hit` — presente no GLB; reação ainda pendente.
+- `death` — presente no GLB; reação ainda pendente.
 
 Adicionar `interact`, `dodge` e animações específicas de armas em iterações posteriores. Importar os clips no AnimationPlayer/AnimationTree; evitar lógica de animação baseada em deslocar vértices por script.
 
 ## Integração no Godot
 
-1. Colocar a exportação em `art/characters/player/player.glb`.
-2. Instanciar o GLB como filho de `VisualRoot` em `scenes/player.tscn`.
-3. Remover `PlaceholderBody` e `PlaceholderNotice` apenas quando o GLB tiver sido validado no editor e no Android.
-4. Manter `CharacterBody3D`, cápsula de colisão e `player_controller.gd` independentes da malha.
-5. Ligar parâmetros de movimento ao AnimationTree (idle/walk/run) e eventos de combate aos clips correspondentes.
-6. Conferir escala, pivô, orientação, sombras, materiais e legibilidade em resolução real de celular.
+1. `player.glb` está em `art/characters/player/player.glb` e é carregado em `scenes/player.tscn` sob `VisualRoot`.
+2. `CharacterBody3D`, cápsula de colisão e `player_controller.gd` permanecem independentes da malha.
+3. `player_animation_controller.gd` seleciona `idle`, `walk` e `attack`; `run`, `hit` e `death` ainda precisam de integração e testes específicos.
+4. A validação automatizada confirma a presença de rig e dos seis clips, mas a inspeção visual em dispositivo Android ainda está pendente.
+5. Conferir escala, pivô, orientação, sombras, materiais e legibilidade em resolução real de celular.
+
+## Estado atual e próximos passos
+
+- GLB original integrado; modelo com 27 partes de malha, rig humano e seis clips de animação conforme validação automatizada.
+- A primeira versão é low-poly estilizada e ainda precisa de mais detalhe de rosto, cabelo, roupas, materiais e acessórios para alcançar a meta de acabamento.
+- Validar a aparência e a performance em Android antes de considerar o modelo final.
 
 ## Critérios de aceite
 
