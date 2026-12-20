@@ -1,12 +1,13 @@
 import bpy
 import math
+import os
 from mathutils import Vector
 from pathlib import Path
 
 # Tobias City — original stylized-realistic street protagonist.
 # All geometry, materials, rig and motion clips are generated from this source.
 
-OUT = Path(bpy.path.abspath("//player.glb"))
+OUT = Path(os.environ.get("TOBIAS_PLAYER_GLB", bpy.path.abspath("//player.glb")) )
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 for datablocks in (bpy.data.meshes, bpy.data.curves, bpy.data.materials, bpy.data.armatures, bpy.data.actions):
