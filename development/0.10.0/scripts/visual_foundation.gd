@@ -108,14 +108,25 @@ func _build_street() -> void:
 	for x in range(-15, 17, 5):
 		_box(self, Vector3(2.4, 0.025, 0.12), Vector3(float(x), -0.035, 0), lane)
 
-	_build_facade(Vector3(-10.0, 0.0, -14.0), Vector3(10.0, 10.0, 6.0), Color(0.15, 0.18, 0.25), "OFICINA // 07", Color(0.1, 0.78, 0.92))
-	_build_facade(Vector3(2.0, 0.0, -14.0), Vector3(11.0, 14.0, 6.0), Color(0.19, 0.15, 0.23), "MERCADO LAGUS", Color(0.95, 0.35, 0.66))
-	_build_facade(Vector3(13.0, 0.0, -14.0), Vector3(9.0, 8.0, 6.0), Color(0.12, 0.2, 0.2), "TECNOLOGIA", Color(0.35, 0.88, 0.62))
-	_build_facade(Vector3(-8.0, 0.0, 14.0), Vector3(12.0, 9.0, 6.0), Color(0.22, 0.17, 0.14), "RESIDENCIAL", Color(0.92, 0.65, 0.32))
-	_build_facade(Vector3(7.0, 0.0, 14.0), Vector3(13.0, 12.0, 6.0), Color(0.13, 0.16, 0.24), "CENTRO DE SERVIÇOS", Color(0.18, 0.68, 0.96))
+	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), PI)
+	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), PI)
+	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(13.0, 0.0, -14.0), Vector3(0.9, 1.0, 0.9), PI)
+	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(-8.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), 0.0)
+	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), 0.0)
 
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
+
+func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vector3, facing_y: float) -> void:
+	var packed: PackedScene = load(asset_path)
+	if packed == null:
+		push_error("Asset arquitetônico não foi importado: " + asset_path)
+		return
+	var building: Node3D = packed.instantiate()
+	building.position = origin
+	building.scale = asset_scale
+	building.rotation.y = facing_y
+	add_child(building)
 
 func _build_facade(origin: Vector3, dimensions: Vector3, wall_color: Color, sign_text: String, neon_color: Color) -> void:
 	var building := Node3D.new()
