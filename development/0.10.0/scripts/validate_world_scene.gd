@@ -58,6 +58,13 @@ func _run() -> void:
 		if int(gang_member.get("max_health")) <= 0 or float(gang_member.get("move_speed")) <= 0.0:
 			_fail("Arquétipo de combate de gangue sem atributos válidos: " + gang_id)
 			return
+		var patrol_origin: Vector3 = gang_member.get("patrol_origin")
+		var patrol_destination: Vector3 = gang_member.get("patrol_destination")
+		var patrol_radius := float(gang_member.get("patrol_radius"))
+		var patrol_distance := Vector2(patrol_destination.x - patrol_origin.x, patrol_destination.z - patrol_origin.z).length()
+		if patrol_radius <= 0.0 or patrol_distance <= 0.1 or patrol_distance > patrol_radius + 0.1:
+			_fail("Patrulha sem rota local válida: " + gang_id)
+			return
 	for zone_id in expected_zones:
 		if int(gang_counts_by_zone.get(zone_id, 0)) != 2:
 			_fail("Cada zona precisa de duas patrulhas de gangue: " + zone_id)
