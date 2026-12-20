@@ -214,6 +214,8 @@ func _place_street_prop(asset_path: String, prop_name: String, origin: Vector3, 
 	prop.position = origin
 	prop.add_to_group("street_props")
 	add_child(prop)
+	if prop_name == "StreetBin_North":
+		_attach_angel_search_spot(prop)
 	var body := StaticBody3D.new()
 	body.name = prop_name + "_Collision"
 	body.add_to_group("street_prop_colliders")
@@ -224,6 +226,20 @@ func _place_street_prop(asset_path: String, prop_name: String, origin: Vector3, 
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
+
+func _attach_angel_search_spot(prop: Node3D) -> void:
+	var spot := Area3D.new()
+	spot.name = "AngelSearchSpot"
+	spot.set_script(load("res://scripts/street_search_spot.gd"))
+	spot.spot_id = "lagus_street_bin_01"
+	spot.spot_kind = "bin"
+	spot.position = Vector3(0.0, 0.75, 0.0)
+	var shape := SphereShape3D.new()
+	shape.radius = 1.7
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	spot.add_child(collision)
+	prop.add_child(spot)
 
 func _build_streetlight(position: Vector3) -> void:
 	var lamp := Node3D.new()
