@@ -1,23 +1,14 @@
-extends SceneTree
+extends Node
 ## Valida aceitação, progressão, desbloqueio e resgate idempotente de missões.
 
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
-	var save_script: Script = load("res://scripts/save_manager.gd")
-	var save_manager: Node = save_script.new()
-	save_manager.name = "SaveManager"
-	root.add_child(save_manager)
-	save_manager.new_game()
-	var mission_script: Script = load("res://scripts/mission_manager.gd")
-	var mission_manager: Node = mission_script.new()
-	mission_manager.name = "MissionManager"
-	root.add_child(mission_manager)
-	await process_frame
-	mission_manager.initialize_campaign()
-	await process_frame
-	var snapshot := mission_manager.get_mission_snapshot()
+	SaveManager.new_game()
+	MissionManager.initialize_campaign()
+	await get_tree().process_frame
+	var snapshot := MissionManager.get_mission_snapshot()
 	if snapshot.size() != 2 or snapshot[0].get("status", "") != "active":
 		_fail("a missão introdutória não foi aceita automaticamente")
 		return
@@ -30,7 +21,7 @@ func _run() -> void:
 	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
 		_fail("objetivo concluído não liberou resgate")
 		return
-	var credits_before := int(save_manager.state.get("player", {}).get("credits", 0))
+	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	var level_before := int(SaveManager.state.get("player", {}).get("level", 1))
 	var max_hp_before := int(SaveManager.state.get("player", {}).get("max_hp", 100))
 	if not MissionManager.claim_reward("first_contact"):
@@ -61,7 +52,7 @@ func _run() -> void:
 		return
 	var manager_script: Script = load("res://scripts/save_manager.gd")
 	var restored: Node = manager_script.new()
-	root.add_child(restored)
+	get_tree().root.add_child(restored)
 	await process_frame
 	var completed: Array = restored.state.get("world", {}).get("completed_missions", [])
 	if not completed.has("first_contact") or not completed.has("street_cleanup"):
@@ -86,8 +77,8 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
 	print("MISSION_MANAGER_OK: auto-accept, event progress, prerequisites, rewards, anti-duplication and persistence.")
-	quit(0)
+	get_tree().quit(0)
 
 func _fail(message: String) -> void:
 	push_error("MISSION_VALIDATION_FAILED: " + message)
-	quit(1)
+	get_tree().quit(1)
