@@ -110,6 +110,111 @@ func _build_hud() -> void:
 	close.pressed.connect(_toggle_inventory)
 	inv_stack.add_child(close)
 	inventory_panel.visible = false
+	_build_service_access()
+
+func _build_service_access() -> void:
+	var row := HBoxContainer.new()
+	row.position = Vector2(370, 244)
+	row.custom_minimum_size = Vector2(330, 36)
+	row.add_theme_constant_override("separation", 6)
+	add_child(row)
+	_add_service_access_button(row, "MERCADO", "shop")
+	_add_service_access_button(row, "OFICINA", "crafting")
+	_add_service_access_button(row, "CLÍNICA", "clinic")
+	economy_panel = PanelContainer.new()
+	economy_panel.name = "EconomyServicesPanel"
+	economy_panel.position = Vector2(370, 286)
+	economy_panel.custom_minimum_size = Vector2(330, 360)
+	economy_panel.add_theme_stylebox_override("panel", _panel_style())
+	add_child(economy_panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 12)
+	margin.add_theme_constant_override("margin_right", 12)
+	margin.add_theme_constant_override("margin_top", 10)
+	margin.add_theme_constant_override("margin_bottom", 10)
+	economy_panel.add_child(margin)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(300, 330)
+	margin.add_child(scroll)
+	economy_list = VBoxContainer.new()
+	economy_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	economy_list.add_theme_constant_override("separation", 6)
+	scroll.add_child(economy_list)
+	economy_panel.visible = false
+
+func _add_service_access_button(parent: HBoxContainer, caption: String, mode: String) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.custom_minimum_size = Vector2(0, 36)
+	button.add_theme_font_size_override("font_size", 12)
+	button.pressed.connect(_open_economy_panel.bind(mode))
+	parent.add_child(button)
+
+func _open_economy_panel(mode: String) -> void:
+	economy_mode = mode
+	economy_panel.visible = true
+	for child in economy_list.get_children():
+		child.queue_free()
+	var heading := Label.new()
+	heading.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
+	heading.add_theme_font_size_override("font_size", 17)
+	economy_list.add_child(heading)
+	match mode:
+		"shop":
+			heading.text = "MERCADO // MAYA"
+			for item_id in catalog:
+				var item: Dictionary = catalog[item_id]
+				_add_service_text("%s — %d créditos\\n%s" % [str(item.get("name", item_id)), int(item.get("price", 0)), str(item.get("description", ""))])
+				_add_service_action("COMPRAR " + str(item.get("name", item_id)).to_upper(), _service_buy_item.bind(str(item_id)))
+		"crafting":
+			heading.text = "OFICINA // FABRICAÇÃO"
+			for recipe_id in EconomyManager.get_recipes():
+				var recipe: Dictionary = EconomyManager.get_recipes()[recipe_id]
+				_add_service_text("%s — %d créditos\\n%s" % [str(recipe.get("name", recipe_id)), int(recipe.get("credits", 0)), str(recipe.get("description", ""))])
+				_add_service_action("FABRICAR " + str(recipe.get("name", recipe_id)).to_upper(), _service_craft_item.bind(str(recipe_id)))
+		"clinic":
+			heading.text = "CLÍNICA // DR. ÍCARO"
+			_add_service_text("Tratamento completo por 30 créditos. Restaura toda a integridade.")
+			_add_service_action("RESTAURAR VIDA — 30 CRÉDITOS", _service_clinic_treatment)
+	_add_service_action("FECHAR", _close_economy_panel)
+
+func _add_service_text(value: String) -> void:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_color_override("font_color", Color(0.88, 0.93, 0.98))
+	economy_list.add_child(label)
+
+func _add_service_action(caption: String, callback: Callable) -> void:
+	var button := Button.new()
+	button.text = caption
+	button.custom_minimum_size = Vector2(0, 34)
+	button.pressed.connect(callback)
+	economy_list.add_child(button)
+
+func _close_economy_panel() -> void:
+	economy_panel.visible = false
+
+func _service_buy_item(item_id: String) -> void:
+	var success := EconomyManager.buy_item(item_id, 1)
+	_refresh_stats()
+	_open_economy_panel("shop")
+	if not success:
+		_add_service_text("Compra não realizada: saldo ou item inválido.")
+
+func _service_craft_item(recipe_id: String) -> void:
+	var success := EconomyManager.craft_item(recipe_id)
+	_refresh_stats()
+	_open_economy_panel("crafting")
+	if not success:
+		_add_service_text("Fabricação não realizada: confira créditos e materiais.")
+
+func _service_clinic_treatment() -> void:
+	var success := EconomyManager.clinic_treatment()
+	_refresh_stats()
+	_open_economy_panel("clinic")
+	_add_service_text("Tratamento concluído." if success else "Tratamento indisponível: vida cheia ou créditos insuficientes.")
 
 func _build_mission_tracker() -> void:
 	var panel := PanelContainer.new()
