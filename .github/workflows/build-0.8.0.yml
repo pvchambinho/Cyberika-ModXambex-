@@ -143,7 +143,7 @@ jobs:
         timeout-minutes: 15
         run: |
           "$GODOT_BIN" --verbose --headless --path project \
-            --export-debug "Android" project/build/TobiasCity-0.8.0-debug.apk
+            --export-debug "Android" build/TobiasCity-0.8.0-debug.apk
 
       - name: Verify APK
         run: |
