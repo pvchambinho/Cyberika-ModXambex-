@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: tobias-city-0-10-android-preview-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-android-preview:
     runs-on: ubuntu-latest
