@@ -106,13 +106,17 @@ func _run() -> void:
 	var search_spot: Area3D = angel_spots[0] as Area3D
 	search_spot.set("player_nearby", true)
 	var angel_points_before := int(AngelGameManager.get_snapshot().get("points", 0))
-	if not bool(search_spot.call("try_search")):
-		_fail("Busca interativa da lixeira não foi registrada.")
-		return
+	# Simula a Input Action usada pelo teclado E e pelo botão tátil de interação.
+	Input.action_press("interact")
+	await get_tree().process_frame
+	Input.action_release("interact")
 	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
-		_fail("Busca da lixeira não concedeu os pontos esperados.")
+		_fail("A ação de interação não acionou a busca da lixeira ou não concedeu pontos.")
 		return
-	if bool(search_spot.call("try_search")):
+	Input.action_press("interact")
+	await get_tree().process_frame
+	Input.action_release("interact")
+	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
 		_fail("A mesma lixeira concedeu recompensa duplicada.")
 		return
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
