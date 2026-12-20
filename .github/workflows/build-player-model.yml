@@ -36,6 +36,14 @@ jobs:
           blender --background --factory-startup --python development/0.10.0/art/characters/enemies/raider/build_raider.py
           test -s development/0.10.0/art/characters/player/player.glb
           test -s development/0.10.0/art/characters/enemies/raider/raider.glb
+          python3 - <<'PY'
+          from pathlib import Path
+          for asset in [Path("development/0.10.0/art/characters/player/player.glb"), Path("development/0.10.0/art/characters/enemies/raider/raider.glb")]:
+              data = asset.read_bytes()
+              assert data[:4] == b"glTF", f"Invalid GLB header: {asset}"
+              assert len(data) > 10000, f"GLB unexpectedly small: {asset}"
+              print(f"Validated {asset}: {len(data)} bytes")
+          PY
 
       - name: Commit generated model
         run: |
