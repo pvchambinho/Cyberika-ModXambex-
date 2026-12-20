@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT
-# All modules are original, optimized for mobile isometric camera readability.
+# All modules are original, optimized for mobile isometric camera readability. Export uses Blender's glTF add-on and NumPy.
 
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
