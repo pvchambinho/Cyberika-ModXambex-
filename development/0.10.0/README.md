@@ -10,6 +10,8 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 - Jogo do Anjo offline, com pontos, metas locais, recompensas, ranking simulado e ciclo semanal.
 - Migração inicial do save plano da 0.9.3, com backup legado e bloqueio de gravação em falhas de leitura.
 - Sistema de contratos orientado a dados, com objetivos por eventos, pré-requisitos, recompensas e prevenção de resgate duplicado.
+- Serviços transacionais de mercado, fabricação e clínica, com validação de saldo/materiais e rollback em falha de gravação.
+- HUD com painéis acessíveis para Mercado, Oficina, Clínica e contratos.
 - CI para validação Godot e exportação Android de prévia visual.
 
 ## Limites conhecidos
@@ -17,7 +19,7 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 - A cidade ainda é uma pequena fatia de teste, não o mundo contínuo completo.
 - A arte de fachadas e residência ainda requer acabamento; o layout residencial está em graybox.
 - O atlas territorial e o elenco de facções/gangues continuam drafts pendentes de validação cartográfica e aprovação criativa.
-- Lojas, clínica, fabricação, economia completa, contratos por zona, missões narrativas, todos os interiores e integração integral dos sistemas da 0.9.3 ainda não foram concluídos.
+- As interfaces de serviço atuais são protótipos funcionais de HUD; ainda faltam interações diegéticas com NPCs/estações, economia completa, contratos por zona, missões narrativas, todos os interiores e integração integral dos sistemas da 0.9.3.
 - O Jogo do Anjo usa ranking e progresso compartilhado simulados localmente; não há multiplayer/servidor.
 - O APK atual é uma prévia visual debug, não o APK final de lançamento.
 
