@@ -79,7 +79,17 @@ func _run() -> void:
 	if raider.current_animation != "idle":
 		_fail("Animação do raider não retorna ao idle após o ataque.")
 		return
-	raider.call("take_damage", 90)
+	# Validar o caminho real de ataque do protagonista, não apenas chamar dano no inimigo.
+	raider.global_position = player.global_position + Vector3(0.0, 0.0, -1.25)
+	var combat: Node = player.get_node_or_null("PlayerCombat")
+	if combat == null:
+		_fail("Componente de combate do protagonista ausente.")
+		return
+	for _hit in range(4):
+		combat.call("_attack")
+	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
+		_fail("Ataques do protagonista não derrotaram o raider após quatro golpes.")
+		return
 	await get_tree().process_frame
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	if int(player_data.get("credits", 0)) != credits_before + 45:
