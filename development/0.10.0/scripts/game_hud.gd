@@ -174,6 +174,9 @@ func _use_medkit() -> void:
 	_refresh_stats()
 
 func _equip_mk2() -> void:
+	# Equipamento é consumido ao instalar; não pode ser duplicado pelo botão da HUD.
+	if not SaveManager.remove_inventory_item("pistol_mk2", 1):
+		return
 	var player: Dictionary = SaveManager.state.get("player", {})
 	player["equipped_weapon"] = "pistol_mk2"
 	player["weapon_damage"] = 42
@@ -182,6 +185,8 @@ func _equip_mk2() -> void:
 	_refresh_inventory()
 
 func _equip_armor() -> void:
+	if not SaveManager.remove_inventory_item("armor_patch", 1):
+		return
 	var player: Dictionary = SaveManager.state.get("player", {})
 	player["armor_level"] = 5
 	SaveManager.state["player"] = player
