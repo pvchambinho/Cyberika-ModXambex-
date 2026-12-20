@@ -7,6 +7,12 @@ var player: Node3D
 var camera: Camera3D
 
 func _ready() -> void:
+	var router_script: Script = load("res://scripts/scene_router.gd")
+	var router: RefCounted = router_script.new()
+	var saved_scene_id := str(SaveManager.state.get("player", {}).get("scene_id", "lagoa_da_porta_outside"))
+	if router.get_scene_path(saved_scene_id) == "res://scenes/home_interior.tscn":
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/home_interior.tscn")
+		return
 	_build_environment()
 	_build_street()
 	_build_player()
