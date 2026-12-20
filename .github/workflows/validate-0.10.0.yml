@@ -54,6 +54,8 @@ jobs:
           test -s development/0.10.0/scripts/validate_mission_manager.gd
           test -s development/0.10.0/scripts/economy_manager.gd
           test -s development/0.10.0/scripts/validate_economy_manager.gd
+          test -s development/0.10.0/scripts/scene_router.gd
+          test -s development/0.10.0/scripts/validate_scene_router.gd
           test -s development/0.10.0/data/systems/crafting_recipes.json
           test -s development/0.10.0/data/systems/missions.json
           test -s development/0.10.0/scripts/street_search_spot.gd
@@ -103,6 +105,10 @@ jobs:
       - name: Validate persistent mission progression and rewards
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_mission_manager.gd
+
+      - name: Validate save-aware scene restoration
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_scene_router.gd
 
       - name: Validate market, crafting and clinic transactions
         run: |
