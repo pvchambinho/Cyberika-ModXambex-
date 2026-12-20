@@ -1,19 +1,31 @@
 extends Area3D
-## Portal de porta interativa. A malha/arte da porta pode ser substituída sem alterar a lógica.
+## Porta interativa entre a rua e o interior residencial.
 
 @export_file("*.tscn") var destination_scene: String
 @export var destination_scene_id: String = ""
 @export var destination_spawn: Vector3 = Vector3.ZERO
-@export var prompt_text: String = "E — Entrar"
+@export var prompt_text: String = "E — Interagir"
 
 var nearby_player: CharacterBody3D
+var transition_started := false
+var prompt: Label3D
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+	prompt = Label3D.new()
+	prompt.text = prompt_text
+	prompt.font_size = 30
+	prompt.pixel_size = 0.01
+	prompt.modulate = Color(0.55, 0.9, 1.0)
+	prompt.position = Vector3(0, 2.3, 0)
+	prompt.visible = false
+	add_child(prompt)
 
 func _process(_delta: float) -> void:
-	if is_instance_valid(nearby_player) and Input.is_action_just_pressed("interact"):
+	if is_instance_valid(prompt):
+		prompt.visible = is_instance_valid(nearby_player) and not transition_started
+	if is_instance_valid(nearby_player) and not transition_started and Input.is_action_just_pressed("interact"):
 		_transition()
 
 func _on_body_entered(body: Node3D) -> void:
@@ -28,13 +40,21 @@ func _transition() -> void:
 	if destination_scene.is_empty() or destination_scene_id.is_empty():
 		push_error("DoorPortal: destino não configurado.")
 		return
+	transition_started = true
 	var player := nearby_player
+	var previous_scene_id: String = player.scene_id
+	var previous_position: Vector3 = player.global_position
 	SaveManager.set_player_transform(destination_scene_id, destination_spawn, 0.0)
-	SaveManager.save_game()
+	if not SaveManager.save_game():
+		transition_started = false
+		return
 	player.scene_id = destination_scene_id
 	player.global_position = destination_spawn
-	player.set_physics_process(false)
 	var result := get_tree().change_scene_to_file(destination_scene)
 	if result != OK:
-		player.set_physics_process(true)
+		player.scene_id = previous_scene_id
+		player.global_position = previous_position
+		SaveManager.set_player_transform(previous_scene_id, previous_position, player.visual_root.rotation.y)
+		SaveManager.save_game()
+		transition_started = false
 		push_error("DoorPortal: falha ao abrir destino: " + destination_scene)
