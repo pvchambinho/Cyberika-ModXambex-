@@ -7,6 +7,9 @@ var progression_label: Label
 var currency_label: Label
 var inventory_panel: PanelContainer
 var inventory_list: VBoxContainer
+var economy_panel: PanelContainer
+var economy_list: VBoxContainer
+var economy_mode := ""
 var catalog: Dictionary = {}
 var refresh_elapsed := 0.0
 var mission_refresh_elapsed := 0.0
