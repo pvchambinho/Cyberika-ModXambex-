@@ -18,7 +18,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	_move_player(delta)
 	if is_instance_valid(camera) and is_instance_valid(player):
 		var target := player.global_position + CAMERA_OFFSET
 		camera.global_position = camera.global_position.lerp(target, minf(delta * 4.0, 1.0))
@@ -88,6 +87,14 @@ func _build_street() -> void:
 	var dark_concrete := _mat(Color(0.095, 0.11, 0.15), 0.08, 0.82)
 	var lane := _mat(Color(0.7, 0.72, 0.66), 0.0, 0.8)
 	_box(self, Vector3(34.0, 0.22, 18.0), Vector3(0, -0.16, 0), asphalt)
+	var ground_body := StaticBody3D.new()
+	ground_body.position = Vector3(0.0, -0.16, 0.0)
+	var ground_collision := CollisionShape3D.new()
+	var ground_shape := BoxShape3D.new()
+	ground_shape.size = Vector3(34.0, 0.22, 18.0)
+	ground_collision.shape = ground_shape
+	ground_body.add_child(ground_collision)
+	add_child(ground_body)
 	_box(self, Vector3(34.0, 0.32, 4.0), Vector3(0, -0.08, -11.0), concrete)
 	_box(self, Vector3(34.0, 0.32, 4.0), Vector3(0, -0.08, 11.0), concrete)
 	_box(self, Vector3(34.0, 0.12, 0.16), Vector3(0, 0.01, -8.85), dark_concrete)
@@ -149,42 +156,10 @@ func _build_streetlight(position: Vector3) -> void:
 	lamp.add_child(light)
 
 func _build_player() -> void:
-	player = Node3D.new()
-	player.position = Vector3(0.0, 0.05, 3.0)
+	var player_scene: PackedScene = load("res://scenes/player.tscn")
+	player = player_scene.instantiate()
+	player.position = Vector3(0.0, 0.0, 3.0)
 	add_child(player)
-	var jacket := _mat(Color(0.11, 0.18, 0.27), 0.18, 0.72)
-	var pants := _mat(Color(0.045, 0.055, 0.08), 0.05, 0.9)
-	var skin := _mat(Color(0.57, 0.36, 0.25), 0.0, 0.8)
-	var accent := _mat(Color(0.08, 0.82, 0.94), 0.25, 0.3, Color(0.05, 0.55, 0.72))
-	_make_capsule(player, 0.34, 0.9, Vector3(0, 1.25, 0), jacket)
-	_make_sphere(player, 0.24, Vector3(0, 1.94, 0), skin)
-	_make_capsule(player, 0.13, 0.72, Vector3(-0.18, 0.48, 0), pants)
-	_make_capsule(player, 0.13, 0.72, Vector3(0.18, 0.48, 0), pants)
-	_make_capsule(player, 0.12, 0.66, Vector3(-0.43, 1.28, 0), jacket)
-	_make_capsule(player, 0.12, 0.66, Vector3(0.43, 1.28, 0), jacket)
-	_box(player, Vector3(0.7, 0.1, 0.38), Vector3(0, 1.55, -0.22), accent)
-	var visor := _mat(Color(0.03, 0.12, 0.18), 0.6, 0.16, Color(0.0, 0.48, 0.72))
-	_box(player, Vector3(0.32, 0.09, 0.08), Vector3(0, 1.98, -0.205), visor)
-
-func _make_capsule(parent: Node3D, radius: float, height: float, position: Vector3, material: Material) -> void:
-	var part := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = radius
-	mesh.height = height
-	part.mesh = mesh
-	part.position = position
-	part.material_override = material
-	parent.add_child(part)
-
-func _make_sphere(parent: Node3D, radius: float, position: Vector3, material: Material) -> void:
-	var part := MeshInstance3D.new()
-	var mesh := SphereMesh.new()
-	mesh.radius = radius
-	mesh.height = radius * 2.0
-	part.mesh = mesh
-	part.position = position
-	part.material_override = material
-	parent.add_child(part)
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
