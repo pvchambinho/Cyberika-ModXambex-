@@ -123,6 +123,7 @@ func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vec
 		push_error("Asset arquitetônico não foi importado: " + asset_path)
 		return
 	var building: Node3D = packed.instantiate()
+	building.name = asset_path.get_file().replace(".glb", "") + "_" + str(get_child_count())
 	building.position = origin
 	building.scale = asset_scale
 	building.rotation.y = facing_y
