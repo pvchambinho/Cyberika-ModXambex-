@@ -31,6 +31,7 @@ func _run() -> void:
 		_fail("Câmera isométrica da residência ausente.")
 		return
 	home.queue_free()
+	await process_frame
 	print("HOME_SCENE_OK: player, portal, collision bodies and camera instantiated.")
 	quit(0)
 
