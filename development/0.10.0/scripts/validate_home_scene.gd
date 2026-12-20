@@ -63,6 +63,23 @@ func _run() -> void:
 	if SaveManager.get_inventory_quantity("medkit") != 3:
 		_fail("menu ModXambex não adicionou injetor de emergência.")
 		return
+	var game_hud := home.get_node_or_null("GameHUD")
+	if game_hud == null:
+		_fail("HUD de campanha não foi instanciado no interior.")
+		return
+	SaveManager.new_game()
+	var hud_player: Dictionary = SaveManager.state["player"]
+	hud_player["hp"] = 50
+	SaveManager.state["player"] = hud_player
+	game_hud.call("_use_medkit")
+	if int(SaveManager.state["player"].get("hp", 0)) != 95 or SaveManager.get_inventory_quantity("medkit") != 1:
+		_fail("uso do injetor médico pelo inventário falhou.")
+		return
+	game_hud.call("_equip_mk2")
+	game_hud.call("_equip_armor")
+	if int(SaveManager.state["player"].get("weapon_damage", 0)) != 42 or int(SaveManager.state["player"].get("armor_level", 0)) != 5:
+		_fail("equipamento de arma ou armadura não foi aplicado.")
+		return
 	var cameras := home.find_children("*", "Camera3D", true, false)
 	if cameras.is_empty():
 		_fail("Câmera isométrica da residência ausente.")
