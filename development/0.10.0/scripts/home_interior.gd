@@ -13,7 +13,7 @@ func _ready() -> void:
 	_spawn_player()
 	_build_exit()
 	_build_camera_and_hud()
-	var touch_controls := load("res://scripts/mobile_controls.gd").new()
+	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
 	add_child(touch_controls)
 
 func _process(delta: float) -> void:
