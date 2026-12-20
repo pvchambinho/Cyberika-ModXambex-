@@ -50,16 +50,16 @@ func _physics_process(delta: float) -> void:
 		var direction := Vector3(offset.x, 0.0, offset.z).normalized()
 		velocity.x = direction.x * move_speed
 		velocity.z = direction.z * move_speed
-		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(direction.x, direction.z), minf(delta * 8.0, 1.0))
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 8.0, 1.0))
 		_play("walk")
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
-		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(offset.x, offset.z), minf(delta * 8.0, 1.0))
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-offset.x, -offset.z), minf(delta * 8.0, 1.0))
 		if attack_timer <= 0.0:
 			attack_timer = attack_interval
 			_play("attack")
-			target.apply_damage(attack_damage)
+			if target.has_method("apply_damage"):\n\t\t\ttarget.call("apply_damage", attack_damage)
 	move_and_slide()
 
 func _play(clip: String) -> void:
