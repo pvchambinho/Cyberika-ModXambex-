@@ -2,7 +2,7 @@ extends Node
 ## Instancia a residência em headless com os autoloads do projeto e valida sistemas conectados.
 ## Esta integração complementa a validação estática do JSON residencial e do salvamento.
 
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
@@ -33,7 +33,8 @@ func _run() -> void:
 	SaveManager.new_game()
 	SaveManager.add_inventory_item("scrap", 2)
 	storage.call("_deposit", "scrap", 2)
-	if SaveManager.get_inventory_quantity("scrap") != 3 or int(SaveManager.get_home_storage()[0].get("quantity", 0)) != 2:
+	var stored_after_deposit := SaveManager.get_home_storage()
+	if SaveManager.get_inventory_quantity("scrap") != 3 or stored_after_deposit.size() != 1 or int(stored_after_deposit[0].get("quantity", 0)) != 2:
 		_fail("depósito de itens no armário residencial falhou.")
 		return
 	storage.call("_withdraw", "scrap", 1)
@@ -67,8 +68,10 @@ func _run() -> void:
 		_fail("Câmera isométrica da residência ausente.")
 		return
 	home.queue_free()
-	await process_frame
-	print("HOME_SCENE_OK: player, portal, collision bodies and camera instantiated.")
+	await get_tree().process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
+	print("HOME_SCENE_OK: player, portal, storage, ModXambex menu, collisions and camera instantiated.")
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
