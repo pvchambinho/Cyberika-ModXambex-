@@ -36,13 +36,13 @@ jobs:
           test -s project/scenes/visual_foundation.tscn
           # Android requires ETC2/ASTC texture import support, matching the proven 0.9.3 export pipeline.
           if ! grep -q '^textures/vram_compression/import_etc2_astc=' project/project.godot; then
-            if grep -q '^\\[rendering\\]' project/project.godot; then
-              sed -i '/^\\[rendering\\]/a textures/vram_compression/import_etc2_astc=true' project/project.godot
+            if grep -Fq '[rendering]' project/project.godot; then
+              sed -i '/rendering]/a textures/vram_compression/import_etc2_astc=true' project/project.godot
             else
-              printf '\\n[rendering]\\ntextures/vram_compression/import_etc2_astc=true\\n' >> project/project.godot
+              printf '%s\n' '' '[rendering]' 'textures/vram_compression/import_etc2_astc=true' >> project/project.godot
             fi
           fi
-          grep -q '^textures/vram_compression/import_etc2_astc=true$' project/project.godot
+                    grep -q '^textures/vram_compression/import_etc2_astc=true$' project/project.godot
           grep -q 'version/code=13' project/export_presets.cfg
           grep -q 'version/name="0.10.0-visual-preview"' project/export_presets.cfg
 
