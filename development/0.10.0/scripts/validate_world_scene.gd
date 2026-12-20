@@ -104,15 +104,15 @@ func _run() -> void:
 		_fail("A lixeira da rua não expôs o ponto de busca do Jogo do Anjo.")
 		return
 	var search_spot: Area3D = angel_spots[0] as Area3D
-	search_spot.player_nearby = true
+	search_spot.set("player_nearby", true)
 	var angel_points_before := int(AngelGameManager.get_snapshot().get("points", 0))
-	if not search_spot.try_search():
+	if not bool(search_spot.call("try_search")):
 		_fail("Busca interativa da lixeira não foi registrada.")
 		return
 	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 20:
 		_fail("Busca da lixeira não concedeu os pontos esperados.")
 		return
-	if search_spot.try_search():
+	if bool(search_spot.call("try_search")):
 		_fail("A mesma lixeira concedeu recompensa duplicada.")
 		return
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
