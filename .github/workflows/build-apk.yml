@@ -1,0 +1,50 @@
+name: Build Tobias City Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'Tobias_City_0.8.0_GitHub_Root.zip'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Godot project
+        run: |
+          mkdir -p project
+          unzip -o Tobias_City_0.8.0_GitHub_Root.zip -d project
+          test -f project/project.godot
+          test -f project/scripts/main.gd
+          test -f project/scenes/main.tscn
+
+      - name: Configure Android export
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates
+          mkdir -p ~/.config/godot
+          if [ -d /root/.config/godot ]; then cp -a /root/.config/godot/. ~/.config/godot/; fi
+          if [ -d /root/.local/share/godot/export_templates/4.3.stable ]; then
+            mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+            cp -a /root/.local/share/godot/export_templates/4.3.stable/. ~/.local/share/godot/export_templates/4.3.stable/
+          fi
+          mkdir -p project/build
+
+      - name: Validate project import
+        run: godot --headless --editor --path project --quit
+
+      - name: Export Android debug APK
+        run: godot --headless --path project --export-debug "Android" project/build/TobiasCity-0.8.0-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TobiasCity-0.8.0-Android-debug
+          path: project/build/TobiasCity-0.8.0-debug.apk
+          if-no-files-found: error
