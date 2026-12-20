@@ -51,3 +51,21 @@ func _save_player_state() -> void:
 
 func _exit_tree() -> void:
 	_save_player_state()
+
+
+func apply_damage(amount: int) -> void:
+	if amount <= 0:
+		return
+	var player_data: Dictionary = SaveManager.state.get("player", {})
+	var protection := int(player_data.get("armor_level", 0))
+	var hp := int(player_data.get("hp", 100))
+	var max_hp := int(player_data.get("max_hp", 100))
+	hp = maxi(0, hp - maxi(1, amount - protection))
+	if hp <= 0:
+		hp = max_hp
+		player_data["credits"] = maxi(0, int(player_data.get("credits", 0)) - 50)
+		global_position = Vector3(0, 0, 3)
+		velocity = Vector3.ZERO
+	player_data["hp"] = hp
+	SaveManager.state["player"] = player_data
+	SaveManager.save_game()
