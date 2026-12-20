@@ -10,6 +10,9 @@ func _run() -> void:
 	root.add_child(first)
 	await process_frame
 	first.new_game()
+	if first.get_inventory_quantity("medkit") != 2 or first.get_inventory_quantity("scrap") != 3:
+		_fail("inventário inicial da campanha não foi configurado")
+		return
 	first.set_player_transform("lagoa_da_porta_home", Vector3(12.5, 0.0, -7.25), 1.2)
 	first.set_currency(1250, 3, 9)
 	if not first.store_home_item("medkit", 4):
@@ -44,8 +47,14 @@ func _run() -> void:
 	if stored.size() != 1 or stored[0].get("id", "") != "medkit" or int(stored[0].get("quantity", 0)) != 4:
 		_fail("armazenamento residencial não foi persistido")
 		return
-	if not second.take_home_item("medkit", 2) or int(second.get_home_storage()[0].get("quantity", 0)) != 2:
-		_fail("retirada parcial do armazenamento falhou")
+	if not second.withdraw_home_item("medkit", 2) or int(second.get_home_storage()[0].get("quantity", 0)) != 2:
+		_fail("transferência do armazenamento para o inventário falhou")
+		return
+	if second.get_inventory_quantity("medkit") != 4:
+		_fail("inventário não recebeu os itens retirados da residência")
+		return
+	if not second.deposit_inventory_item("scrap", 2) or second.get_inventory_quantity("scrap") != 1:
+		_fail("depósito do inventário no armazenamento falhou")
 		return
 	DirAccess.remove_absolute(save_path)
 	DirAccess.remove_absolute(backup_path)
