@@ -26,6 +26,10 @@ func _run() -> void:
 	if bodies.size() < 2:
 		_fail("Piso e paredes físicas não foram instanciados.")
 		return
+	var mod_menu := home.get_node_or_null("ModXambexMenu")
+	if mod_menu == null:
+		_fail("Menu flutuante ModXambex não foi instanciado no interior.")
+		return
 	var cameras := home.find_children("*", "Camera3D", true, false)
 	if cameras.is_empty():
 		_fail("Câmera isométrica da residência ausente.")
