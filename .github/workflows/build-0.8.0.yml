@@ -93,6 +93,9 @@ jobs:
       - name: Install project Android build template
         timeout-minutes: 5
         run: |
+          export PATH="/usr/lib/android-sdk/platform-tools:$PATH"
+          adb start-server
+          adb devices || true
           godot --headless --editor --path project --install-android-build-template --quit
           test -d project/android
           find project/android -maxdepth 4 -type f -print | head -n 40
