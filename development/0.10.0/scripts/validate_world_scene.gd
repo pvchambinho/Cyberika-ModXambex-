@@ -87,10 +87,10 @@ func _run() -> void:
 		return
 	for _hit in range(4):
 		combat.call("_attack")
+	await get_tree().process_frame
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
 		_fail("Ataques do protagonista não derrotaram o raider após quatro golpes.")
 		return
-	await get_tree().process_frame
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	if int(player_data.get("credits", 0)) != credits_before + 45:
 		_fail("Derrotar raider não concedeu Créditos.")
