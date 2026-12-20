@@ -21,7 +21,7 @@ func _initialize() -> void:
 		_fail("GLB importou MeshInstance3D sem recursos de malha.")
 		return
 	var animator := animators[0] as AnimationPlayer
-	for clip in ["idle", "walk", "attack"]:
+	for clip in ["idle", "walk", "run", "attack", "hit", "death"]:
 		if not animator.has_animation(clip):
 			_fail("Clip de animação ausente: " + clip)
 			return
