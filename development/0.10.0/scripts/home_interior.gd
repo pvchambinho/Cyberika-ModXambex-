@@ -28,6 +28,15 @@ func _material(color: Color) -> StandardMaterial3D:
 	material.roughness = 0.88
 	return material
 
+func _solid_block(parent: Node3D, size: Vector3, position: Vector3, color: Color) -> void:
+	_block(parent, size, position, color)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	collision.position = position
+	parent.add_child(collision)
+
 func _block(parent: Node3D, size: Vector3, position: Vector3, color: Color) -> void:
 	var mesh := BoxMesh.new()
 	mesh.size = size
@@ -47,17 +56,18 @@ func _build_shell() -> void:
 	collision.position = Vector3(0, -0.15, 0)
 	floor.add_child(collision)
 	add_child(floor)
-	var walls := Node3D.new()
+	var walls := StaticBody3D.new()
 	add_child(walls)
 	var wall_color := Color(0.27, 0.29, 0.32)
-	_block(walls, Vector3(18, 3.2, 0.25), Vector3(0, 1.6, -7), wall_color)
-	_block(walls, Vector3(18, 3.2, 0.25), Vector3(0, 1.6, 7), wall_color)
-	_block(walls, Vector3(0.25, 3.2, 14), Vector3(-9, 1.6, 0), wall_color)
-	_block(walls, Vector3(0.25, 3.2, 14), Vector3(9, 1.6, 0), wall_color)
+	_solid_block(walls, Vector3(7.2, 3.2, 0.25), Vector3(-5.4, 1.6, -7), wall_color)
+	_solid_block(walls, Vector3(7.2, 3.2, 0.25), Vector3(5.4, 1.6, -7), wall_color)
+	_solid_block(walls, Vector3(18, 3.2, 0.25), Vector3(0, 1.6, 7), wall_color)
+	_solid_block(walls, Vector3(0.25, 3.2, 14), Vector3(-9, 1.6, 0), wall_color)
+	_solid_block(walls, Vector3(0.25, 3.2, 14), Vector3(9, 1.6, 0), wall_color)
 	# Divisórias baixas preservam leitura visual e circulação entre os quatro cômodos.
-	_block(walls, Vector3(0.18, 1.5, 5.2), Vector3(-2.0, 0.75, -4.3), Color(0.34, 0.28, 0.24))
-	_block(walls, Vector3(0.18, 1.5, 4.0), Vector3(-2.0, 0.75, 4.8), Color(0.34, 0.28, 0.24))
-	_block(walls, Vector3(5.0, 1.5, 0.18), Vector3(4.5, 0.75, 0.0), Color(0.34, 0.28, 0.24))
+	_solid_block(walls, Vector3(0.18, 1.5, 5.2), Vector3(-2.0, 0.75, -4.3), Color(0.34, 0.28, 0.24))
+	_solid_block(walls, Vector3(0.18, 1.5, 4.0), Vector3(-2.0, 0.75, 4.8), Color(0.34, 0.28, 0.24))
+	_solid_block(walls, Vector3(5.0, 1.5, 0.18), Vector3(4.5, 0.75, 0.0), Color(0.34, 0.28, 0.24))
 	var light := OmniLight3D.new()
 	light.position = Vector3(0, 2.8, 0)
 	light.light_color = Color(0.88, 0.76, 0.58)
