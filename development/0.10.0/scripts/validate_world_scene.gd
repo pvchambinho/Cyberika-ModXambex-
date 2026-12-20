@@ -57,6 +57,14 @@ func _run() -> void:
 	if building_colliders.size() != 5:
 		_fail("Os cinco edifícios modulares precisam de colisão física.")
 		return
+	var walkway_colliders := get_tree().get_nodes_in_group("street_walkway_colliders")
+	if walkway_colliders.size() != 2:
+		_fail("Os dois passeios precisam de colisão física contínua.")
+		return
+	var world_bounds := get_tree().get_nodes_in_group("world_bounds")
+	if world_bounds.size() != 4:
+		_fail("A fatia jogável precisa de quatro limites físicos de segurança.")
+		return
 	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
