@@ -118,6 +118,12 @@ func _run() -> void:
 	if hud == null or hud.get_node_or_null("MissionTracker") == null or hud.get_node_or_null("EconomyServicesPanel") == null:
 		_fail("HUD precisa expor contratos, mercado, oficina e clínica.")
 		return
+	if hud.get_node_or_null("ZoneLabel") == null:
+		_fail("HUD não exibe a zona atual do protagonista.")
+		return
+	if str(hud.call("get_region_name", Vector3.ZERO)) != "CENTRO" or str(hud.call("get_region_name", Vector3(50.0, 0.0, 0.0))) != "ZONA LESTE" or str(hud.call("get_region_name", Vector3(0.0, 0.0, -50.0))) != "ZONA NORTE":
+		_fail("HUD não identifica corretamente o Centro e as zonas cardeais.")
+		return
 	var contacts := get_tree().get_nodes_in_group("street_contacts")
 	if contacts.size() != 3:
 		_fail("a rua precisa apresentar Maya, Dr. Ícaro e Razor como contatos interativos.")
