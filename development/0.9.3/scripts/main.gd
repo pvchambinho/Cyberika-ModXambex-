@@ -915,7 +915,7 @@ func _try_search_nearby() -> bool:
 func _add_angel_points(points: int, activity: String) -> void:
 	angel_points += points
 	angel_shared_points += points
-	_set_message("JOGO DO ANJO: +%d pontos — %s." % [points, activity), 2.0)
+	_set_message("JOGO DO ANJO: +%d pontos — %s." % [points, activity], 2.0)
 	if angel_points >= 1000 and not angel_personal_claimed:
 		_set_message("Meta pessoal do Anjo concluída! Visite a boate para resgatar as fichas.", 3.5)
 	_save_game(false)
