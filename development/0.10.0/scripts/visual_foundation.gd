@@ -10,6 +10,7 @@ func _ready() -> void:
 	_build_environment()
 	_build_street()
 	_build_player()
+	_build_home_entry_portal()
 	_build_camera()
 	_build_hud()
 	var touch_controls := load("res://scripts/mobile_controls.gd").new()
@@ -158,6 +159,20 @@ func _build_player() -> void:
 	player = player_scene.instantiate()
 	player.position = Vector3(0.0, 0.0, 3.0)
 	add_child(player)
+
+func _build_home_entry_portal() -> void:
+	var portal := Area3D.new()
+	portal.set_script(load("res://scripts/door_portal.gd"))
+	portal.destination_scene = "res://scenes/home_interior.tscn"
+	portal.destination_scene_id = "lagoa_da_porta_home"
+	portal.destination_spawn = Vector3(0, 0, 1)
+	portal.position = Vector3(0, 0, 7.2)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(3.0, 2.5, 1.8)
+	collision.shape = shape
+	portal.add_child(collision)
+	add_child(portal)
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
