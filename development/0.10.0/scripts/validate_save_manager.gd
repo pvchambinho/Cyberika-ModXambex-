@@ -74,9 +74,96 @@ func _run() -> void:
 	DirAccess.remove_absolute(save_path)
 	DirAccess.remove_absolute(backup_path)
 	migrated.queue_free()
+
+	# Fixture in the exact flat save_schema_version format written by 0.9.3.
+	var legacy_backup_path := ProjectSettings.globalize_path("user://tobias_city_save.0.9.3.bak")
+	if FileAccess.file_exists("user://tobias_city_save.0.9.3.bak"):
+		DirAccess.remove_absolute(legacy_backup_path)
+	var legacy_fixture := {
+		"save_schema_version": 2,
+		"hp": 67,
+		"max_hp": 120,
+		"credits": 4321,
+		"hypercoins": 7,
+		"archangel_tokens": 19,
+		"angel_points": 840,
+		"angel_shared_points": 5100,
+		"angel_personal_claimed": true,
+		"angel_shared_claimed": false,
+		"angel_rank_reward_claimed": true,
+		"angel_week_id": "WEEK-2026-12-14",
+		"angel_week_history": [{"week": "WEEK-2026-12-07", "points": 650}],
+		"searched_spots": ["bin_01", "container_04"],
+		"mod_assist_enabled": false,
+		"xp": 275,
+		"level": 4,
+		"kills": 23,
+		"mission_complete": true,
+		"razor_reward_claimed": true,
+		"player_x": 14.5,
+		"player_y": 8.25,
+		"district_id": "industrial",
+		"interior_id": "workshop",
+		"outdoor_x": 12.0,
+		"outdoor_y": 9.0,
+		"interior_rewards": {"workshop": true},
+		"district_kills": {"centro": 3, "industrial": 8, "porto": 2},
+		"district_contract_claimed": {"centro": true, "industrial": false, "porto": true},
+		"inventory": [{"id": "medkit", "quantity": 5}, {"id": "scrap", "quantity": 11}],
+		"equipped_weapon": "pistol_mk2",
+		"armor_level": 6
+	}
+	var legacy_text := JSON.stringify(legacy_fixture)
+	var legacy_file := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
+	legacy_file.store_string(legacy_text)
+	legacy_file.close()
+	var legacy_manager: Node = manager_script.new()
+	root.add_child(legacy_manager)
+	await process_frame
+	var legacy_player: Dictionary = legacy_manager.state.get("player", {})
+	var legacy_world: Dictionary = legacy_manager.state.get("world", {})
+	var legacy_angel: Dictionary = legacy_manager.state.get("angel_game", {})
+	if int(legacy_manager.state.get("save_version", 0)) != 2:
+		_fail("save flat 0.9.3 não foi convertido para o schema 0.10.0")
+		return
+	if int(legacy_player.get("credits", 0)) != 4321 or int(legacy_player.get("angel_tokens", 0)) != 19 or int(legacy_player.get("experience", 0)) != 275:
+		_fail("migração 0.9.3 perdeu moedas, Fichas do Arcanjo ou XP")
+		return
+	if int(legacy_player.get("hp", 0)) != 67 or int(legacy_player.get("max_hp", 0)) != 120 or legacy_manager.get_inventory_quantity("scrap") != 11:
+		_fail("migração 0.9.3 perdeu vida ou inventário")
+		return
+	if str(legacy_world.get("district_id", "")) != "industrial" or not bool(legacy_world.get("mission_complete", false)) or str(legacy_world.get("legacy_interior_id", "")) != "workshop":
+		_fail("migração 0.9.3 perdeu distrito, missão ou interior")
+		return
+	if int(legacy_angel.get("points", 0)) != 840 or int(legacy_angel.get("shared_points", 0)) != 5100 or not bool(legacy_angel.get("personal_claimed", false)):
+		_fail("migração 0.9.3 perdeu progresso ou resgates do Jogo do Anjo")
+		return
+	if not FileAccess.file_exists("user://tobias_city_save.0.9.3.bak"):
+		_fail("o arquivo legado original não foi preservado em backup permanente")
+		return
+	var preserved := FileAccess.open("user://tobias_city_save.0.9.3.bak", FileAccess.READ)
+	var preserved_text := preserved.get_as_text()
+	preserved.close()
+	if preserved_text != legacy_text:
+		_fail("o backup permanente não corresponde ao save original 0.9.3")
+		return
+	if not legacy_manager.save_game():
+		_fail("não foi possível gravar o save já migrado")
+		return
+	var migrated_disk := FileAccess.open("user://tobias_city_save.json", FileAccess.READ)
+	var migrated_disk_parser := JSON.new()
+	var migrated_disk_result := migrated_disk_parser.parse(migrated_disk.get_as_text())
+	migrated_disk.close()
+	if migrated_disk_result != OK or not migrated_disk_parser.data is Dictionary or not migrated_disk_parser.data.has("player"):
+		_fail("o novo save não foi gravado no schema aninhado 0.10.0")
+		return
+	DirAccess.remove_absolute(save_path)
+	DirAccess.remove_absolute(backup_path)
+	DirAccess.remove_absolute(legacy_backup_path)
+	legacy_manager.queue_free()
 	first.queue_free()
 	second.queue_free()
-	print("Save manager round-trip, backup recovery, inventory transfer and v1-to-v2 migration passed.")
+	print("Save manager round-trip, backup recovery, inventory transfer, v1 migration and full 0.9.3 legacy migration passed.")
 	quit(0)
 
 func _fail(message: String) -> void:
