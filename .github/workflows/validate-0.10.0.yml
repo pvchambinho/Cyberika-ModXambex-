@@ -4,12 +4,22 @@ on:
   push:
     branches: [ development/0.10.0-visual-world-apartment ]
     paths:
-      - 'development/0.10.0/**'
+      - 'development/0.10.0/project.godot'
+      - 'development/0.10.0/**/*.gd'
+      - 'development/0.10.0/**/*.tscn'
+      - 'development/0.10.0/**/*.tres'
+      - 'development/0.10.0/**/*.glb'
+      - 'development/0.10.0/**/*.json'
       - '.github/workflows/validate-0.10.0.yml'
   pull_request:
     branches: [ development/0.10.0-visual-world-apartment ]
     paths:
-      - 'development/0.10.0/**'
+      - 'development/0.10.0/project.godot'
+      - 'development/0.10.0/**/*.gd'
+      - 'development/0.10.0/**/*.tscn'
+      - 'development/0.10.0/**/*.tres'
+      - 'development/0.10.0/**/*.glb'
+      - 'development/0.10.0/**/*.json'
       - '.github/workflows/validate-0.10.0.yml'
   workflow_dispatch:
 
@@ -112,4 +122,4 @@ jobs:
 
       - name: Report validation result
         if: success()
-        run: echo "Tobias City 0.10.0 visual foundation passed headless import and scene smoke test."
+        run: echo "Tobias City 0.10.0 passed asset, gameplay, persistence, territory, headless and software-rendered scene validation."
