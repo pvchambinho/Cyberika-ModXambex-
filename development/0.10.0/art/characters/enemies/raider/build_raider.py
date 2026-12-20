@@ -8,7 +8,7 @@ TEMP_GLB = ROOT / "_raider_base_tmp.glb"
 OUT = ROOT / "raider.glb"
 os.environ["TOBIAS_PLAYER_GLB"] = str(TEMP_GLB)
 
-# Build a distinct hostile material variant from the original humanoid topology and rig, then create an
+# Build a distinct hostile material variant from the shared humanoid topology and rig, then create an
 # independent raider material variant with a more hostile red/orange palette.
 PLAYER_SOURCE = ROOT.parents[1] / "player" / "build_player.py"
 runpy.run_path(str(PLAYER_SOURCE))
