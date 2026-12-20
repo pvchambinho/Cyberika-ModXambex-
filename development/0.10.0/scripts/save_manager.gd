@@ -15,6 +15,7 @@ func _ready() -> void:
 	load_game()
 
 func new_game() -> void:
+	save_write_blocked = false
 	state = _default_state()
 
 func _default_state() -> Dictionary:
