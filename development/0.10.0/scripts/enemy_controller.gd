@@ -14,9 +14,15 @@ extends CharacterBody3D
 @export var faction_name: String = ""
 @export var gang_color: Color = Color(1.0, 0.35, 0.28)
 @export var combat_archetype: String = "raider"
+@export var patrol_radius: float = 3.0
+@export var patrol_pause_min: float = 0.8
+@export var patrol_pause_max: float = 2.0
 
 var health: int
 var attack_timer := 0.0
+var patrol_origin: Vector3
+var patrol_destination: Vector3
+var patrol_pause_left := 0.0
 var target: CharacterBody3D
 var animator: AnimationPlayer
 var current_animation := ""
@@ -26,6 +32,8 @@ var health_label: Label3D
 
 func _ready() -> void:
 	health = max_health
+	patrol_origin = global_position
+	_choose_patrol_destination()
 	add_to_group("enemies")
 	health_label = Label3D.new()
 	health_label.position = Vector3(0, 2.25, 0)
@@ -62,9 +70,7 @@ func _physics_process(delta: float) -> void:
 	var offset := target.global_position - global_position
 	var distance := Vector2(offset.x, offset.z).length()
 	if distance > detection_range:
-		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
-		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 3.0)
-		_play("idle")
+		_patrol(delta)
 	elif distance > attack_range:
 		var direction := Vector3(offset.x, 0.0, offset.z).normalized()
 		velocity.x = direction.x * move_speed
@@ -81,6 +87,31 @@ func _physics_process(delta: float) -> void:
 			if target.has_method("apply_damage"):
 				target.call("apply_damage", attack_damage)
 	move_and_slide()
+
+func _patrol(delta: float) -> void:
+	var offset := patrol_destination - global_position
+	offset.y = 0.0
+	if offset.length() <= 0.65:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 3.0)
+		_play("idle")
+		if patrol_pause_left <= 0.0:
+			patrol_pause_left = randf_range(patrol_pause_min, patrol_pause_max)
+			_choose_patrol_destination()
+		else:
+			patrol_pause_left = maxf(0.0, patrol_pause_left - delta)
+		return
+	patrol_pause_left = 0.0
+	var direction := offset.normalized()
+	velocity.x = direction.x * move_speed
+	velocity.z = direction.z * move_speed
+	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 6.0, 1.0))
+	_play("walk")
+
+func _choose_patrol_destination() -> void:
+	var angle := randf() * TAU
+	var radius := randf_range(maxf(0.5, patrol_radius * 0.35), maxf(0.6, patrol_radius))
+	patrol_destination = patrol_origin + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 
 func _play(clip: String) -> void:
 	if not is_instance_valid(animator) or current_animation == clip or not animator.has_animation(clip):
