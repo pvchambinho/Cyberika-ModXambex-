@@ -120,6 +120,8 @@ func revive_at_death() -> bool:
 	if not is_dead:
 		return false
 	var previous_state: Dictionary = SaveManager.state.duplicate(true)
+	var previous_position := global_position
+	var previous_velocity := velocity
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	var balance := int(player_data.get("hypercoins", 0))
 	if balance < REVIVE_HYPERCOIN_COST:
@@ -134,6 +136,8 @@ func revive_at_death() -> bool:
 	SaveManager.set_player_transform(scene_id, global_position, visual_root.rotation.y)
 	if not SaveManager.save_game():
 		SaveManager.state = previous_state
+		global_position = previous_position
+		velocity = previous_velocity
 		return false
 	is_dead = false
 	return true
