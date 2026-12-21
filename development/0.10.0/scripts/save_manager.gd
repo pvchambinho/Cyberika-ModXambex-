@@ -36,6 +36,7 @@ func _default_state() -> Dictionary:
 			],
 			"equipped_weapon": "pistol_mk1",
 			"weapon_damage": 28,
+			"weapon_range": 14.0,
 			"equipped_armor": "",
 			"armor_level": 0,
 			"level": 1,
