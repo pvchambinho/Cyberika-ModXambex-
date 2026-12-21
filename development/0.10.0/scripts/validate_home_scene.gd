@@ -1,0 +1,301 @@
+extends Node
+## Instancia a residência em headless com os autoloads do projeto e valida sistemas conectados.
+## Esta integração cobre residência, inventário, menu, HUD e dano de combate com os autoloads reais.
+
+class CombatTarget extends CharacterBody3D:
+	var health := 100
+	var last_damage_source := Vector3.ZERO
+	func _init() -> void:
+		var collider := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 0.45
+		collider.shape = sphere
+		collider.position.y = 1.0
+		add_child(collider)
+	func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
+		health -= amount
+		last_damage_source = source_position
+
+func _ready() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	var packed: PackedScene = load("res://scenes/home_interior.tscn")
+	if packed == null:
+		_fail("Não foi possível carregar a cena da residência.")
+		return
+	var home: Node3D = packed.instantiate()
+	add_child(home)
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	var player := home.get_node_or_null("Player")
+	if player == null or not player.is_in_group("player"):
+		_fail("Protagonista não foi instanciado no interior.")
+		return
+	# Simula a suspensão do Android e garante que posição/cena sejam persistidas imediatamente.
+	player.global_position = Vector3(-2.5, 0.0, 4.25)
+	player.notification(NOTIFICATION_APPLICATION_PAUSED)
+	if str(SaveManager.state.get("player", {}).get("scene_id", "")) != "lagoa_da_porta_home" or SaveManager.get_player_position().distance_to(Vector3(-2.5, 0.0, 4.25)) > 0.01:
+		_fail("suspensão do aplicativo não persistiu a posição atual da residência.")
+		return
+	SaveManager.new_game()
+	# Verifica se o controlador anima o GLB real em resposta ao movimento e ao ataque.
+	var animation_controller := player.get_node_or_null("AnimationController")
+	var player_animators := player.find_children("*", "AnimationPlayer", true, false)
+	if animation_controller == null or player_animators.is_empty():
+		_fail("Controlador de animação ou AnimationPlayer do protagonista ausente.")
+		return
+	var player_animator := player_animators[0] as AnimationPlayer
+	player.velocity = Vector3(1.0, 0.0, 0.0)
+	animation_controller.call("_physics_process", 0.016)
+	if player_animator.current_animation != "walk":
+		_fail("Movimento do protagonista não acionou a animação walk.")
+		return
+	player.velocity = Vector3.ZERO
+	animation_controller.call("_physics_process", 0.016)
+	if player_animator.current_animation != "idle":
+		_fail("Parada do protagonista não retornou à animação idle.")
+		return
+	# A validação headless não injeta eventos pelo loop de entrada do SO.
+	# Testa diretamente a seleção do clip real, mantendo a verificação do AnimationPlayer.
+	if not player_animator.has_animation("attack"):
+		_fail("Clip attack ausente no modelo do protagonista.")
+		return
+	animation_controller.call("_play", &"attack")
+	if player_animator.current_animation != "attack":
+		_fail("Controlador não conseguiu reproduzir a animação attack do protagonista.")
+		return
+	var portals := home.find_children("*", "Area3D", true, false)
+	if portals.is_empty():
+		_fail("Porta de saída não foi instanciada.")
+		return
+	var bodies := home.find_children("*", "StaticBody3D", true, false)
+	if bodies.size() < 2:
+		_fail("Piso e paredes físicas não foram instanciados.")
+		return
+	var furniture_nodes := get_tree().get_nodes_in_group("home_furniture")
+	if furniture_nodes.size() != 1:
+		_fail("Mobiliário 3D original não foi instanciado na residência.")
+		return
+	var furniture_meshes := furniture_nodes[0].find_children("*", "MeshInstance3D", true, false)
+	if furniture_meshes.size() < 25:
+		_fail("Conjunto residencial precisa conter pelo menos 25 partes de malha detalhadas.")
+		return
+	# Verifica o eixo vertical e a escala geral para impedir que uma exportação Blender Z-up
+	# deixe camas, armários e eletrodomésticos tombados no Godot Y-up.
+	var furniture_bounds := AABB()
+	var has_bounds := false
+	for mesh_node in furniture_meshes:
+		var mesh_instance := mesh_node as MeshInstance3D
+		if mesh_instance.mesh == null:
+			_fail("Mobiliário importado contém uma malha vazia.")
+			return
+		var mesh_bounds: AABB = mesh_instance.global_transform * mesh_instance.get_aabb()
+		if not has_bounds:
+			furniture_bounds = mesh_bounds
+			has_bounds = true
+		else:
+			furniture_bounds = furniture_bounds.merge(mesh_bounds)
+	if not has_bounds or furniture_bounds.size.y < 2.3 or furniture_bounds.size.y > 3.5:
+		_fail("Mobiliário não está em pé no eixo Y ou a altura total está fora da escala residencial.")
+		return
+	if furniture_bounds.size.x < 14.0 or furniture_bounds.size.z < 10.0:
+		_fail("Mobiliário não cobre os quatro cômodos nas dimensões esperadas.")
+		return
+	var furniture_colliders := get_tree().get_nodes_in_group("home_furniture_colliders")
+	if furniture_colliders.size() < 13:
+		_fail("Colisões dos móveis principais não foram integradas aos cômodos.")
+		return
+	var storage := home.get_node_or_null("HomeStorage")
+	if storage == null:
+		_fail("Armário de armazenamento interativo não foi instanciado.")
+		return
+	var rest_station := home.get_node_or_null("HomeRestStation")
+	if rest_station == null:
+		_fail("Ponto de descanso junto à cama não foi instanciado.")
+		return
+	SaveManager.new_game()
+	var injured_player: Dictionary = SaveManager.state["player"].duplicate(true)
+	injured_player["hp"] = 42
+	SaveManager.state["player"] = injured_player
+	rest_station.call("_rest")
+	if int(SaveManager.state["player"].get("hp", 0)) != 100 or int(SaveManager.state["home"].get("last_rest_unix", 0)) <= 0:
+		_fail("descanso não restaurou vida ou não persistiu o intervalo.")
+		return
+	injured_player = SaveManager.state["player"].duplicate(true)
+	injured_player["hp"] = 25
+	SaveManager.state["player"] = injured_player
+	rest_station.call("_rest")
+	if int(SaveManager.state["player"].get("hp", 0)) != 25:
+		_fail("intervalo de descanso permitiu recuperar vida repetidamente.")
+		return
+	SaveManager.add_inventory_item("scrap", 2)
+	storage.call("_deposit", "scrap", 2)
+	var stored_after_deposit := SaveManager.get_home_storage()
+	if SaveManager.get_inventory_quantity("scrap") != 3 or stored_after_deposit.size() != 1 or int(stored_after_deposit[0].get("quantity", 0)) != 2:
+		_fail("depósito de itens no armário residencial falhou.")
+		return
+	storage.call("_withdraw", "scrap", 1)
+	if SaveManager.get_inventory_quantity("scrap") != 4 or int(SaveManager.get_home_storage()[0].get("quantity", 0)) != 1:
+		_fail("retirada de itens do armário residencial falhou.")
+		return
+	var mod_menu := home.get_node_or_null("ModXambexMenu")
+	if mod_menu == null:
+		_fail("Menu flutuante ModXambex não foi instanciado no interior.")
+		return
+	SaveManager.new_game()
+	mod_menu.call("_emergency_credits")
+	mod_menu.call("_emergency_hypercoins")
+	mod_menu.call("_emergency_angel_tokens")
+	if int(SaveManager.state["player"].get("credits", 0)) != 1000250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 10000:
+		_fail("menu ModXambex não aplicou os três auxílios de moeda.")
+		return
+	mod_menu.call("_toggle_assistance")
+	if bool(SaveManager.state["modxambex"].get("assist_enabled", true)):
+		_fail("menu ModXambex não desativou a assistência.")
+		return
+	mod_menu.call("_emergency_credits")
+	if int(SaveManager.state["player"].get("credits", 0)) != 1000250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 10000:
+		_fail("assistência desativada alterou o saldo existente.")
+		return
+	mod_menu.call("_toggle_assistance")
+	var game_hud := home.get_node_or_null("GameHUD")
+	if game_hud == null:
+		_fail("HUD de campanha não foi instanciado no interior.")
+		return
+	SaveManager.new_game()
+	var hud_player: Dictionary = SaveManager.state["player"]
+	hud_player["hp"] = 50
+	SaveManager.state["player"] = hud_player
+	game_hud.call("_use_consumable", "medkit")
+	if int(SaveManager.state["player"].get("hp", 0)) != 95 or SaveManager.get_inventory_quantity("medkit") != 1:
+		_fail("uso do injetor médico pelo inventário falhou.")
+		return
+	SaveManager.add_inventory_item("pistol_mk2", 1)
+	SaveManager.add_inventory_item("armor_patch", 1)
+	game_hud.call("_equip_inventory_item", "pistol_mk2")
+	game_hud.call("_equip_inventory_item", "armor_patch")
+	if int(SaveManager.state["player"].get("weapon_damage", 0)) != 42 or int(SaveManager.state["player"].get("armor_level", 0)) != 5:
+		_fail("equipamento de arma ou armadura não foi aplicado.")
+		return
+	if SaveManager.get_inventory_quantity("pistol_mk2") != 0 or SaveManager.get_inventory_quantity("armor_patch") != 0:
+		_fail("instalação de equipamento não consumiu os itens do inventário.")
+		return
+	game_hud.call("_equip_inventory_item", "pistol_mk2")
+	game_hud.call("_equip_inventory_item", "armor_patch")
+	if SaveManager.get_inventory_quantity("pistol_mk2") != 0 or SaveManager.get_inventory_quantity("armor_patch") != 0:
+		_fail("equipamento já instalado foi duplicado sem item no inventário.")
+		return
+	var kitchen := home.get_node_or_null("HomeKitchenStation")
+	if kitchen == null:
+		_fail("bancada doméstica da cozinha não foi instanciada.")
+		return
+	if not bool(kitchen.call("_open_workshop")):
+		_fail("bancada doméstica não encontrou o HUD para abrir a fabricação.")
+		return
+	await get_tree().process_frame
+	var economy_panel := game_hud.get("economy_panel") as Control
+	if str(game_hud.get("economy_mode")) != "crafting" or economy_panel == null or not economy_panel.visible:
+		_fail("bancada doméstica não abriu o painel compartilhado da Oficina.")
+		return
+	game_hud.call("_service_craft_item", "medkit")
+	if SaveManager.get_inventory_quantity("medkit") != 2 or SaveManager.get_inventory_quantity("scrap") != 1 or int(SaveManager.state["player"].get("credits", 0)) != 230:
+		_fail("fabricação pela cozinha não consumiu materiais e créditos ou não entregou o item.")
+		return
+	game_hud.call("_close_economy_panel")
+	# A morte deve congelar o protagonista e oferecer retorno gratuito ou revive pago.
+	SaveManager.new_game()
+	var death_test_player: Dictionary = SaveManager.state["player"].duplicate(true)
+	death_test_player["hp"] = 10
+	death_test_player["hypercoins"] = 3
+	SaveManager.state["player"] = death_test_player
+	player.global_position = Vector3(2.0, 0.0, -1.0)
+	player.call("apply_damage", 20)
+	if not bool(player.get("is_dead")) or int(SaveManager.state["player"].get("hp", -1)) != 0 or not bool(SaveManager.state["player"].get("death_pending", false)):
+		_fail("derrota não congelou o protagonista ou não persistiu o estado de morte.")
+		return
+	if SaveManager.get_player_position().distance_to(Vector3(2.0, 0.0, -1.0)) > 0.01:
+		_fail("local exato da derrota não foi persistido para recuperação após reinício.")
+		return
+	if float(game_hud.get("death_panel").custom_minimum_size.x) > 360.0:
+		_fail("painel de derrota excede a largura segura para celulares.")
+		return
+	if not bool(game_hud.get("death_panel").get_parent().get_parent().visible):
+		_fail("HUD não apresentou as opções de retorno após a derrota.")
+		return
+	if not bool(player.call("revive_at_death")):
+		_fail("reviver no local falhou mesmo com Hypercoins suficientes.")
+		return
+	var revived_player: Dictionary = SaveManager.state["player"]
+	if int(revived_player.get("hypercoins", -1)) != 1 or int(revived_player.get("hp", 0)) != int(revived_player.get("max_hp", 100)) or bool(revived_player.get("death_pending", false)):
+		_fail("revive não cobrou exatamente 2 Hypercoins ou não restaurou a vida.")
+		return
+	game_hud.call("_close_death_choices")
+	if bool(player.call("revive_at_death")) or int(SaveManager.state["player"].get("hypercoins", -1)) != 1:
+		_fail("revive duplicado cobrou Hypercoins mais de uma vez.")
+		return
+	death_test_player = SaveManager.state["player"].duplicate(true)
+	death_test_player["hp"] = 10
+	death_test_player["hypercoins"] = 1
+	SaveManager.state["player"] = death_test_player
+	player.call("apply_damage", 20)
+	if not bool(game_hud.get("death_revive_button").disabled):
+		_fail("botão de revive não foi bloqueado quando o saldo é insuficiente.")
+		return
+	if bool(player.call("revive_at_death")):
+		_fail("revive foi permitido sem as 2 Hypercoins necessárias.")
+		return
+	player.set("is_dead", false)
+	game_hud.call("_close_death_choices")
+	SaveManager.new_game()
+	var combat_script: Script = load("res://scripts/player_combat.gd")
+	if combat_script == null or not combat_script.can_instantiate():
+		_fail("Script de combate não compilou corretamente.")
+		return
+	var combat := player.get_node_or_null("PlayerCombat")
+	if combat == null:
+		_fail("Componente de combate do protagonista não foi instanciado.")
+		return
+	# Usa o mesmo equipamento de 42 de dano já validado no mercado; new_game inicia com a pistola MK-I de 28.
+	var combat_loadout: Dictionary = SaveManager.state["player"].duplicate(true)
+	combat_loadout["equipped_weapon"] = "pistol_mk2"
+	combat_loadout["weapon_damage"] = 42
+	SaveManager.state["player"] = combat_loadout
+	# Usa um alvo com corpo físico real em um trecho livre, como os inimigos do jogo.
+	player.global_position = Vector3(35.0, 0.0, 35.0)
+	player.get_node("VisualRoot").rotation.y = 0.0
+	var target := CombatTarget.new()
+	target.add_to_group("enemies")
+	add_child(target)
+	target.global_position = player.global_position + Vector3(0, 0, -1.2)
+	# Aguarda o servidor de física registrar o collider recém-instanciado antes do raycast.
+	await get_tree().physics_frame
+	player.set("is_dead", true)
+	combat.call("_attack")
+	if target.health != 100:
+		_fail("protagonista derrotado ainda consegue atacar.")
+		return
+	player.set("is_dead", false)
+	combat.call("_attack")
+	if target.health != 58:
+		_fail("ataque do protagonista não aplicou o dano da arma equipada.")
+		return
+	if target.last_damage_source.distance_to(player.global_position) > 0.01:
+		_fail("ataque não transmitiu a origem correta para a reação direcional do inimigo.")
+		return
+	target.remove_from_group("enemies")
+	target.queue_free()
+	var cameras := home.find_children("*", "Camera3D", true, false)
+	if cameras.is_empty():
+		_fail("Câmera isométrica da residência ausente.")
+		return
+	home.queue_free()
+	await get_tree().process_frame
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
+	print("HOME_SCENE_OK: original furniture meshes, 13 furniture colliders, player, portal, storage, ModXambex menu and camera instantiated.")
+	get_tree().quit(0)
+
+func _fail(message: String) -> void:
+	push_error("HOME_SCENE_VALIDATION_FAILED: " + message)
+	get_tree().quit(1)

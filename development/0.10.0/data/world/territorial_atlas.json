@@ -1,0 +1,238 @@
+{
+  "schema_version": "1.0",
+  "project": "Cyberika: Tobias City",
+  "world_model": {
+    "central_core": {
+      "id": "centro",
+      "name": "Centro",
+      "role": "central_commercial_narrative_hub"
+    },
+    "zones": [
+      {
+        "id": "zone_a",
+        "name": "Zona A",
+        "faction_id": "faction_a",
+        "neighborhood_ids": []
+      },
+      {
+        "id": "zone_b",
+        "name": "Zona B",
+        "faction_id": "faction_b",
+        "neighborhood_ids": []
+      },
+      {
+        "id": "zone_c",
+        "name": "Zona C",
+        "faction_id": "faction_c",
+        "neighborhood_ids": []
+      },
+      {
+        "id": "zone_d",
+        "name": "Zona D",
+        "faction_id": "faction_d",
+        "neighborhood_ids": []
+      }
+    ],
+    "factions": [
+      {
+        "id": "faction_a",
+        "name": "Consórcio Vértice",
+        "dominant_zone_id": "zone_a",
+        "gang_ids": [
+          "gang_a1",
+          "gang_a2"
+        ]
+      },
+      {
+        "id": "faction_b",
+        "name": "Liga da Ferrugem",
+        "dominant_zone_id": "zone_b",
+        "gang_ids": [
+          "gang_b1",
+          "gang_b2"
+        ]
+      },
+      {
+        "id": "faction_c",
+        "name": "Coletivo Nébula",
+        "dominant_zone_id": "zone_c",
+        "gang_ids": [
+          "gang_c1",
+          "gang_c2"
+        ]
+      },
+      {
+        "id": "faction_d",
+        "name": "Clã da Maré",
+        "dominant_zone_id": "zone_d",
+        "gang_ids": [
+          "gang_d1",
+          "gang_d2"
+        ]
+      }
+    ],
+    "gangs": [
+      {
+        "id": "gang_a1",
+        "name": "Cães de Vidro",
+        "zone_id": "zone_a",
+        "faction_id": "faction_a"
+      },
+      {
+        "id": "gang_a2",
+        "name": "Linha de Choque",
+        "zone_id": "zone_a",
+        "faction_id": "faction_a"
+      },
+      {
+        "id": "gang_b1",
+        "name": "Forja Baixa",
+        "zone_id": "zone_b",
+        "faction_id": "faction_b"
+      },
+      {
+        "id": "gang_b2",
+        "name": "Martelo Cinza",
+        "zone_id": "zone_b",
+        "faction_id": "faction_b"
+      },
+      {
+        "id": "gang_c1",
+        "name": "Sinal Fantasma",
+        "zone_id": "zone_c",
+        "faction_id": "faction_c"
+      },
+      {
+        "id": "gang_c2",
+        "name": "Máscaras de Dados",
+        "zone_id": "zone_c",
+        "faction_id": "faction_c"
+      },
+      {
+        "id": "gang_d1",
+        "name": "Cais Seco",
+        "zone_id": "zone_d",
+        "faction_id": "faction_d"
+      },
+      {
+        "id": "gang_d2",
+        "name": "Dentes do Rio",
+        "zone_id": "zone_d",
+        "faction_id": "faction_d"
+      }
+    ],
+    "neighborhoods": [
+      {
+        "id": "palame",
+        "name": "Palame",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "santa_rita",
+        "name": "Santa Rita",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "pinheiro",
+        "name": "Pinheiro",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "avenida",
+        "name": "Avenida",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "bom_jardim",
+        "name": "Bom Jardim",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "vicentino",
+        "name": "Vicentino",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "bela_vista",
+        "name": "Bela Vista",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "cruz",
+        "name": "Cruz",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "campos",
+        "name": "Campos",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "castelo_branco",
+        "name": "Castelo Branco",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "santos_dumont",
+        "name": "Santos Dumont",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "suti",
+        "name": "Suti",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "centenario",
+        "name": "Centenário",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "zona_de_expansao",
+        "name": "Zona de Expansão",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      },
+      {
+        "id": "sao_jose",
+        "name": "São José",
+        "zone_id": null,
+        "mapping_status": "pending_verified_cartography"
+      }
+    ]
+  },
+  "continuous_world": {
+    "enabled": true,
+    "travel_mode": "continuous_on_foot",
+    "mandatory_district_teleport": false
+  },
+  "player_home": {
+    "neighborhood_reference": "Lagoa da Porta",
+    "street_reference": "Travessa Maria Alves de Menezes (Maria Mulata)",
+    "street_reference_usage": "cartographic_only",
+    "exact_coordinates_status": "not_verified"
+  },
+  "mapping_policy": {
+    "assign_neighborhoods_only_after": "verified_contiguous_cartographic_review",
+    "target_distribution": [
+      4,
+      4,
+      4,
+      3
+    ],
+    "do_not_invent_road_geometry": true
+  }
+}

@@ -1,0 +1,69 @@
+extends SceneTree
+## Valida o GLB variante dos invasores gerado no pipeline Blender.
+
+func _initialize() -> void:
+	var packed: PackedScene = load("res://art/characters/enemies/raider/raider.glb")
+	if packed == null:
+		_fail("GLB do invasor não foi importado como PackedScene.")
+		return
+	var model := packed.instantiate()
+	var meshes := model.find_children("*", "MeshInstance3D", true, false)
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	var animators := model.find_children("*", "AnimationPlayer", true, false)
+	if meshes.is_empty() or skeletons.is_empty() or animators.is_empty():
+		_fail("GLB do invasor sem malha, esqueleto ou AnimationPlayer.")
+		return
+	var animator := animators[0] as AnimationPlayer
+	for clip in ["idle", "walk", "run", "attack", "hit", "death"]:
+		if not animator.has_animation(clip):
+			_fail("Clip ausente no invasor: " + clip)
+			return
+	print("RAIDER_ASSET_OK: %d meshes, rig and idle/walk/attack." % meshes.size())
+	model.queue_free()
+	await process_frame
+
+	# Dano não letal deve reduzir vida, iniciar hit-stun e produzir reação direcional.
+	var enemy_scene: PackedScene = load("res://scenes/raider.tscn")
+	if enemy_scene == null:
+		_fail("Cena jogável do raider não pôde ser carregada.")
+		return
+	var enemy := enemy_scene.instantiate() as CharacterBody3D
+	if enemy == null:
+		_fail("Cena do raider não instancia CharacterBody3D.")
+		return
+	var attacker := Node3D.new()
+	attacker.position = Vector3(-2.0, 0.0, 0.0)
+	root.add_child(attacker)
+	root.add_child(enemy)
+	await process_frame
+	var initial_health := int(enemy.get("health"))
+	enemy.call("take_damage", 10, attacker.global_position)
+	if int(enemy.get("health")) != initial_health - 10:
+		_fail("Dano não letal não reduziu a vida do raider corretamente.")
+		return
+	if float(enemy.get("hit_stun_left")) <= 0.0:
+		_fail("Dano não letal não iniciou a reação de hit-stun.")
+		return
+	if str(enemy.get("current_animation")) != "hit":
+		_fail("Dano não letal não iniciou o clip visual de impacto.")
+		return
+	var hit_animator := enemy.get("animator") as AnimationPlayer
+	if hit_animator == null or hit_animator.current_animation != "hit" or not hit_animator.is_playing():
+		_fail("AnimationPlayer não está reproduzindo efetivamente o clip hit.")
+		return
+	var knockback_velocity: Vector3 = enemy.get("velocity")
+	if knockback_velocity.x <= 0.1 or absf(knockback_velocity.z) > 0.1:
+		_fail("Impacto não empurrou o raider para longe da origem do golpe.")
+		return
+	if int(enemy.get("health")) <= 0 or not enemy.is_in_group("enemies"):
+		_fail("A reação de impacto removeu ou derrotou indevidamente o inimigo.")
+		return
+	enemy.queue_free()
+	attacker.queue_free()
+	await process_frame
+	print("RAIDER_COMBAT_OK: hit-stun, hit animation and directional knockback.")
+	quit(0)
+
+func _fail(message: String) -> void:
+	push_error("RAIDER_ASSET_VALIDATION_FAILED: " + message)
+	quit(1)

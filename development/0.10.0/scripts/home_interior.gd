@@ -1,0 +1,218 @@
+extends Node3D
+## Residência explorável da Lagoa da Porta com módulos arquitetônicos e mobiliário 3D original.
+
+const PLAYER_SCENE := "res://scenes/player.tscn"
+const PORTAL_SCRIPT := preload("res://scripts/door_portal.gd")
+var player: Node3D
+var camera: Camera3D
+
+func _ready() -> void:
+	_build_shell()
+	_build_furniture()
+	_build_room_labels()
+	_spawn_player()
+	_build_exit()
+	_build_storage_point()
+	_build_rest_station()
+	_build_kitchen_station()
+	_build_camera_and_hud()
+	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
+	add_child(touch_controls)
+	var mod_menu: CanvasLayer = load("res://scripts/modxambex_menu.gd").new()
+	mod_menu.name = "ModXambexMenu"
+	add_child(mod_menu)
+	var game_hud: CanvasLayer = load("res://scripts/game_hud.gd").new()
+	game_hud.name = "GameHUD"
+	add_child(game_hud)
+
+func _process(delta: float) -> void:
+	if is_instance_valid(camera) and is_instance_valid(player):
+		var target := player.global_position + Vector3(11, 13, 11)
+		camera.global_position = camera.global_position.lerp(target, minf(delta * 4.0, 1.0))
+		camera.look_at(player.global_position + Vector3(0, 0.8, 0), Vector3.UP)
+
+func _material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.88
+	return material
+
+func _solid_block(parent: Node3D, size: Vector3, position: Vector3, color: Color) -> void:
+	_block(parent, size, position, color)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collision.shape = shape
+	collision.position = position
+	parent.add_child(collision)
+
+func _block(parent: Node3D, size: Vector3, position: Vector3, color: Color) -> void:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var instance := MeshInstance3D.new()
+	instance.mesh = mesh
+	instance.position = position
+	instance.material_override = _material(color)
+	parent.add_child(instance)
+
+func _build_shell() -> void:
+	var floor := StaticBody3D.new()
+	_block(floor, Vector3(18, 0.3, 14), Vector3(0, -0.15, 0), Color(0.19, 0.2, 0.22))
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(18, 0.3, 14)
+	collision.shape = shape
+	collision.position = Vector3(0, -0.15, 0)
+	floor.add_child(collision)
+	add_child(floor)
+	var walls := StaticBody3D.new()
+	add_child(walls)
+	var wall_color := Color(0.27, 0.29, 0.32)
+	_solid_block(walls, Vector3(7.2, 3.2, 0.25), Vector3(-5.4, 1.6, -7), wall_color)
+	_solid_block(walls, Vector3(7.2, 3.2, 0.25), Vector3(5.4, 1.6, -7), wall_color)
+	_solid_block(walls, Vector3(18, 3.2, 0.25), Vector3(0, 1.6, 7), wall_color)
+	_solid_block(walls, Vector3(0.25, 3.2, 14), Vector3(-9, 1.6, 0), wall_color)
+	_solid_block(walls, Vector3(0.25, 3.2, 14), Vector3(9, 1.6, 0), wall_color)
+	# Divisórias baixas preservam leitura visual e circulação entre os quatro cômodos.
+	_solid_block(walls, Vector3(0.18, 1.5, 5.2), Vector3(-2.0, 0.75, -4.3), Color(0.34, 0.28, 0.24))
+	_solid_block(walls, Vector3(0.18, 1.5, 4.0), Vector3(-2.0, 0.75, 4.8), Color(0.34, 0.28, 0.24))
+	_solid_block(walls, Vector3(5.0, 1.5, 0.18), Vector3(4.5, 0.75, 0.0), Color(0.34, 0.28, 0.24))
+	var light := OmniLight3D.new()
+	light.position = Vector3(0, 2.8, 0)
+	light.light_color = Color(0.88, 0.76, 0.58)
+	light.light_energy = 1.2
+	light.omni_range = 16
+	add_child(light)
+
+func _build_furniture() -> void:
+	# Conjunto original modelado em Blender; malhas visuais e colisões ficam desacopladas.
+	var packed: PackedScene = load("res://art/environment/home/home_furniture.glb")
+	if packed == null:
+		push_error("Conjunto de mobiliário residencial não foi importado.")
+		return
+	var furniture: Node3D = packed.instantiate()
+	furniture.name = "OriginalHomeFurniture"
+	furniture.add_to_group("home_furniture")
+	add_child(furniture)
+	# Colisões simplificadas e estáveis para os móveis de maior volume.
+	_add_furniture_collision("LivingSofa", Vector3(2.8, 1.25, 1.2), Vector3(-6.0, 0.62, -3.4))
+	_add_furniture_collision("LivingCoffeeTable", Vector3(1.65, 0.72, 1.05), Vector3(-3.9, 0.36, -3.5))
+	_add_furniture_collision("LivingMediaCabinet", Vector3(0.62, 1.85, 2.1), Vector3(-8.15, 0.92, -3.45))
+	_add_furniture_collision("BedroomBed", Vector3(3.2, 1.25, 2.5), Vector3(-5.55, 0.62, 2.8))
+	_add_furniture_collision("BedroomWardrobe", Vector3(1.4, 2.6, 2.6), Vector3(-8.0, 1.3, 5.45))
+	_add_furniture_collision("KitchenCounter", Vector3(2.95, 1.2, 0.95), Vector3(6.9, 0.6, -4.65))
+	_add_furniture_collision("KitchenFridge", Vector3(1.15, 2.5, 1.3), Vector3(4.45, 1.25, -5.0))
+	_add_furniture_collision("KitchenDiningTable", Vector3(2.2, 1.7, 1.3), Vector3(4.3, 0.85, -1.65))
+	_add_furniture_collision("KitchenChairWest", Vector3(0.8, 1.0, 0.8), Vector3(3.55, 0.5, -0.55))
+	_add_furniture_collision("KitchenChairEast", Vector3(0.8, 1.0, 0.8), Vector3(5.05, 0.5, -0.55))
+	_add_furniture_collision("BathroomShower", Vector3(2.1, 2.4, 2.35), Vector3(7.1, 1.2, 4.9))
+	_add_furniture_collision("BathroomToilet", Vector3(0.9, 1.0, 0.9), Vector3(4.35, 0.55, 5.1))
+	_add_furniture_collision("BathroomVanity", Vector3(1.6, 1.3, 0.85), Vector3(4.4, 0.65, 2.5))
+
+func _add_furniture_collision(collider_name: String, dimensions: Vector3, origin: Vector3) -> void:
+	var body := StaticBody3D.new()
+	body.name = collider_name + "Collision"
+	body.add_to_group("home_furniture_colliders")
+	body.position = origin
+	var shape := BoxShape3D.new()
+	shape.size = dimensions
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
+
+func _build_room_labels() -> void:
+	_add_label("SALA", Vector3(-5.3, 1.8, -3.0))
+	_add_label("QUARTO", Vector3(-5.3, 1.8, 3.0))
+	_add_label("COZINHA", Vector3(4.7, 1.8, -3.0))
+	_add_label("BANHEIRO", Vector3(4.7, 1.8, 3.0))
+	_add_label("ARMÁRIO • ARMAZENAMENTO", Vector3(0, 1.8, 5.7))
+
+func _add_label(value: String, position: Vector3) -> void:
+	var label := Label3D.new()
+	label.text = value
+	label.position = position
+	label.font_size = 30
+	label.pixel_size = 0.012
+	label.modulate = Color(0.55, 0.88, 1.0)
+	add_child(label)
+
+func _spawn_player() -> void:
+	player = load(PLAYER_SCENE).instantiate()
+	player.scene_id = "lagoa_da_porta_home"
+	player.position = Vector3(0, 0, 1.0)
+	add_child(player)
+
+func _build_exit() -> void:
+	var portal := Area3D.new()
+	portal.set_script(PORTAL_SCRIPT)
+	portal.destination_scene = "res://scenes/visual_foundation.tscn"
+	portal.destination_scene_id = "lagoa_da_porta_outside"
+	portal.destination_spawn = Vector3(0, 0, 3)
+	portal.position = Vector3(0, 0, -6.1)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.8, 2.5, 1.8)
+	collision.shape = shape
+	portal.add_child(collision)
+	add_child(portal)
+
+func _build_camera_and_hud() -> void:
+	camera = Camera3D.new()
+	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	camera.size = 22.0
+	camera.position = Vector3(11, 13, 11)
+	add_child(camera)
+	camera.look_at(Vector3.ZERO, Vector3.UP)
+	camera.current = true
+	var layer := CanvasLayer.new()
+	add_child(layer)
+	var hint := Label.new()
+	hint.text = "LAGOA DA PORTA  //  RESIDÊNCIA  •  WASD / SETAS • E NA PORTA PARA SAIR"
+	hint.position = Vector2(26, 24)
+	hint.add_theme_font_size_override("font_size", 18)
+	hint.add_theme_color_override("font_color", Color(0.65, 0.91, 1.0))
+	layer.add_child(hint)
+
+
+
+func _build_rest_station() -> void:
+	# Interação junto à cama: recuperação persistente com intervalo de quatro horas.
+	var station := Area3D.new()
+	station.name = "HomeRestStation"
+	station.set_script(load("res://scripts/home_rest_station.gd"))
+	station.position = Vector3(-5.45, 0.0, 1.15)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 1.55
+	collision.shape = shape
+	station.add_child(collision)
+	add_child(station)
+
+
+func _build_storage_point() -> void:
+	# A interação fica diante do guarda-roupa real do quarto, sem caixa provisória no corredor.
+	var storage := Area3D.new()
+	storage.name = "HomeStorage"
+	storage.set_script(load("res://scripts/home_storage_interaction.gd"))
+	storage.position = Vector3(-6.85, 0.0, 5.45)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 1.45
+	collision.shape = shape
+	storage.add_child(collision)
+	add_child(storage)
+
+
+func _build_kitchen_station() -> void:
+	# Bancada doméstica conectada ao mesmo sistema de receitas da Oficina.
+	var station := Area3D.new()
+	station.name = "HomeKitchenStation"
+	station.set_script(load("res://scripts/home_kitchen_station.gd"))
+	station.position = Vector3(7.0, 0.0, -3.45)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 1.05
+	collision.shape = shape
+	station.add_child(collision)
+	add_child(station)

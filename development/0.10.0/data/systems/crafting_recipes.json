@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "recipes": {
+    "medkit": {
+      "name": "Injetor médico",
+      "description": "Recupera 45 pontos de vida.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 2
+        }
+      ],
+      "credits": 20,
+      "result_item": "medkit",
+      "result_quantity": 1
+    },
+    "armor_patch": {
+      "name": "Placa balística",
+      "description": "Proteção corporal básica.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 4
+        }
+      ],
+      "credits": 60,
+      "result_item": "armor_patch",
+      "result_quantity": 1
+    },
+    "ammo_cell": {
+      "name": "Célula de energia",
+      "description": "Componente tecnológico.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 1
+        }
+      ],
+      "credits": 10,
+      "result_item": "ammo_cell",
+      "result_quantity": 1
+    },
+    "medkit_plus": {
+      "name": "Injetor médico avançado",
+      "description": "Fabrica um injetor que recupera até 75 pontos de vida.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 3
+        },
+        {
+          "id": "polymer_fiber",
+          "quantity": 2
+        }
+      ],
+      "credits": 60,
+      "result_item": "medkit_plus",
+      "result_quantity": 1
+    },
+    "smg_harpoon": {
+      "name": "Submetralhadora Arpão",
+      "description": "Monta uma submetralhadora compacta de curto/médio alcance.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 5
+        },
+        {
+          "id": "circuit_board",
+          "quantity": 3
+        },
+        {
+          "id": "polymer_fiber",
+          "quantity": 2
+        }
+      ],
+      "credits": 180,
+      "result_item": "smg_harpoon",
+      "result_quantity": 1
+    },
+    "rifle_carcara": {
+      "name": "Fuzil Carcará",
+      "description": "Monta um fuzil de assalto de médio alcance.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 8
+        },
+        {
+          "id": "circuit_board",
+          "quantity": 5
+        },
+        {
+          "id": "polymer_fiber",
+          "quantity": 3
+        }
+      ],
+      "credits": 600,
+      "result_item": "rifle_carcara",
+      "result_quantity": 1
+    },
+    "shotgun_brasa": {
+      "name": "Escopeta Brasa",
+      "description": "Monta uma escopeta de alto impacto.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 7
+        },
+        {
+          "id": "circuit_board",
+          "quantity": 4
+        },
+        {
+          "id": "polymer_fiber",
+          "quantity": 3
+        }
+      ],
+      "credits": 500,
+      "result_item": "shotgun_brasa",
+      "result_quantity": 1
+    },
+    "precision_sabia": {
+      "name": "Rifle de precisão Sabiá",
+      "description": "Monta um rifle de precisão de longo alcance.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 10
+        },
+        {
+          "id": "circuit_board",
+          "quantity": 8
+        },
+        {
+          "id": "polymer_fiber",
+          "quantity": 4
+        }
+      ],
+      "credits": 1200,
+      "result_item": "precision_sabia",
+      "result_quantity": 1
+    },
+    "armor_tactical": {
+      "name": "Colete tático",
+      "description": "Fabrica blindagem leve.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 4
+        },
+        {
+          "id": "polymer_fiber",
+          "quantity": 3
+        }
+      ],
+      "credits": 100,
+      "result_item": "armor_tactical",
+      "result_quantity": 1
+    },
+    "armor_reinforced": {
+      "name": "Colete reforçado",
+      "description": "Fabrica blindagem reforçada.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 7
+        },
+        {
+          "id": "circuit_board",
+          "quantity": 2
+        },
+        {
+          "id": "polymer_fiber",
+          "quantity": 4
+        }
+      ],
+      "credits": 300,
+      "result_item": "armor_reinforced",
+      "result_quantity": 1
+    },
+    "armor_heavy": {
+      "name": "Blindagem pesada",
+      "description": "Fabrica proteção corporal avançada.",
+      "ingredients": [
+        {
+          "id": "scrap",
+          "quantity": 10
+        },
+        {
+          "id": "circuit_board",
+          "quantity": 5
+        },
+        {
+          "id": "polymer_fiber",
+          "quantity": 6
+        }
+      ],
+      "credits": 700,
+      "result_item": "armor_heavy",
+      "result_quantity": 1
+    }
+  }
+}

@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "missions": {
+    "first_contact": {
+      "title": "Primeiro confronto",
+      "description": "Enfrente a ameaça que ronda as ruas de Lagoa da Porta.",
+      "category": "introductory_contract",
+      "auto_accept": true,
+      "prerequisites": [],
+      "objectives": [
+        {
+          "id": "raiders",
+          "event": "raider_defeated",
+          "description": "Saqueadores derrotados",
+          "target": 3
+        }
+      ],
+      "rewards": {
+        "credits": 300,
+        "xp": 100,
+        "items": [
+          {
+            "id": "scrap",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "street_cleanup": {
+      "title": "Varredura de rua",
+      "description": "Investigue pontos de busca e recupere materiais úteis.",
+      "category": "street_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "first_contact"
+      ],
+      "objectives": [
+        {
+          "id": "searches",
+          "event": "street_search_completed",
+          "description": "Pontos investigados",
+          "target": 2
+        }
+      ],
+      "rewards": {
+        "credits": 180,
+        "xp": 60,
+        "items": [
+          {
+            "id": "ammo_cell",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "north_gate_clearance": {
+      "title": "Ponto Cego",
+      "description": "Quebre a vigilância do Consórcio Vértice e atravesse o bloqueio norte.",
+      "category": "faction_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "street_cleanup"
+      ],
+      "objectives": [
+        {
+          "id": "glass_dogs",
+          "event": "gang_defeated_gang_a1",
+          "description": "Derrote os Cães de Vidro",
+          "target": 1
+        },
+        {
+          "id": "shock_line",
+          "event": "gang_defeated_gang_a2",
+          "description": "Derrote a Linha de Choque",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 450,
+        "xp": 120,
+        "items": [
+          {
+            "id": "scrap",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "east_scrap_route": {
+      "title": "Ferro e Fumaça",
+      "description": "Enfrente as equipes da Liga da Ferrugem e libere o corredor industrial.",
+      "category": "faction_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "street_cleanup"
+      ],
+      "objectives": [
+        {
+          "id": "low_forge",
+          "event": "gang_defeated_gang_b1",
+          "description": "Derrote a Forja Baixa",
+          "target": 1
+        },
+        {
+          "id": "gray_hammer",
+          "event": "gang_defeated_gang_b2",
+          "description": "Derrote o Martelo Cinza",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 500,
+        "xp": 140,
+        "items": [
+          {
+            "id": "ammo_cell",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "south_signal_break": {
+      "title": "Sinais na Névoa",
+      "description": "Desative a rede de emboscadas do Coletivo Nébula na zona sul.",
+      "category": "faction_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "street_cleanup"
+      ],
+      "objectives": [
+        {
+          "id": "ghost_signal",
+          "event": "gang_defeated_gang_c1",
+          "description": "Derrote o Sinal Fantasma",
+          "target": 1
+        },
+        {
+          "id": "data_masks",
+          "event": "gang_defeated_gang_c2",
+          "description": "Derrote as Máscaras de Dados",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 480,
+        "xp": 130,
+        "items": [
+          {
+            "id": "medkit",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "west_tide_route": {
+      "title": "Rota Interrompida",
+      "description": "Retome a passagem oeste dominada pelo Clã da Maré.",
+      "category": "faction_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "street_cleanup"
+      ],
+      "objectives": [
+        {
+          "id": "dry_dock",
+          "event": "gang_defeated_gang_d1",
+          "description": "Derrote o Cais Seco",
+          "target": 1
+        },
+        {
+          "id": "river_teeth",
+          "event": "gang_defeated_gang_d2",
+          "description": "Derrote os Dentes do Rio",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 520,
+        "xp": 150,
+        "items": [
+          {
+            "id": "armor_patch",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "angel_welcome": {
+      "title": "Convite do Anjo",
+      "description": "Depois de provar seu valor nas quatro zonas, encontre o proprietário da boate em Downtown.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "north_gate_clearance",
+        "east_scrap_route",
+        "south_signal_break",
+        "west_tide_route"
+      ],
+      "objectives": [
+        {
+          "id": "meet_angel",
+          "event": "angel_owner_contacted",
+          "description": "Converse com o Anjo na boate de Downtown",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 600,
+        "xp": 180,
+        "angel_tokens": 5,
+        "items": [
+          {
+            "id": "medkit",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "angel_search_challenge": {
+      "title": "A primeira noite",
+      "description": "Participe do Jogo do Anjo e investigue contentores para conquistar Fichas do Arcanjo.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "angel_welcome"
+      ],
+      "objectives": [
+        {
+          "id": "night_searches",
+          "event": "street_search_completed",
+          "description": "Pontos de busca investigados",
+          "target": 3
+        }
+      ],
+      "rewards": {
+        "credits": 450,
+        "xp": 140,
+        "angel_tokens": 3,
+        "items": [
+          {
+            "id": "scrap",
+            "quantity": 4
+          }
+        ]
+      }
+    },
+    "market_introduction": {
+      "title": "O preço da sobrevivência",
+      "description": "Maya conhece cada rota de suprimentos do Centro. Apresente-se e descubra como manter o equipamento em funcionamento.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "angel_search_challenge"
+      ],
+      "objectives": [
+        {
+          "id": "meet_maya",
+          "event": "contact_maya",
+          "description": "Converse com Maya no mercado",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 220,
+        "xp": 80,
+        "items": [
+          {
+            "id": "scrap",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "clinic_introduction": {
+      "title": "Curativos e cicatrizes",
+      "description": "Dr. Ícaro mantém uma clínica improvisada para quem sobrevive às ruas. Conheça o serviço antes que precise dele.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "market_introduction"
+      ],
+      "objectives": [
+        {
+          "id": "meet_doctor",
+          "event": "contact_dr_icaro",
+          "description": "Converse com Dr. Ícaro na clínica",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 150,
+        "xp": 80,
+        "items": [
+          {
+            "id": "medkit",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "razor_contract_board": {
+      "title": "Uma cidade em dívida",
+      "description": "Razor oferece contratos para quem já provou que consegue sobreviver. Descubra o próximo passo da campanha.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "clinic_introduction"
+      ],
+      "objectives": [
+        {
+          "id": "meet_razor",
+          "event": "contact_razor",
+          "description": "Converse com Razor no quadro de contratos",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 300,
+        "xp": 100,
+        "items": [
+          {
+            "id": "ammo_cell",
+            "quantity": 2
+          }
+        ]
+      }
+    }
+  }
+}

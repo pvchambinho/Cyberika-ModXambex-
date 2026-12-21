@@ -1,0 +1,37 @@
+; Tobias City — A Terra do Nunca 0.10.0 — protótipo 3D isométrico independente
+config_version=5
+
+[application]
+config/name="Tobias City — A Terra do Nunca"
+run/main_scene="res://scenes/visual_foundation.tscn"
+config/features=PackedStringArray("4.3", "GL Compatibility")
+
+[autoload]
+SaveManager="*res://scripts/save_manager.gd"
+BackupManager="*res://scripts/backup_manager.gd"
+EconomyManager="*res://scripts/economy_manager.gd"
+EquipmentManager="*res://scripts/equipment_manager.gd"
+AngelGameManager="*res://scripts/angel_game_manager.gd"
+MissionManager="*res://scripts/mission_manager.gd"
+PremiumPassManager="*res://scripts/premium_pass_manager.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/window_width_override=960
+window/window_height_override=540
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.012, 0.018, 0.035, 1)
+
+[input]
+move_up={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":87),Object(InputEventKey,"physical_keycode":4194320)]}
+move_down={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":83),Object(InputEventKey,"physical_keycode":4194322)]}
+move_left={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":65),Object(InputEventKey,"physical_keycode":4194319)]}
+move_right={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":68),Object(InputEventKey,"physical_keycode":4194321)]}
+interact={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":69)]}
+attack={"deadzone":0.2,"events":[Object(InputEventKey,"physical_keycode":32)]}
