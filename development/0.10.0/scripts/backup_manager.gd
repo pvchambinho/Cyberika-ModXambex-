@@ -174,6 +174,8 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 			return false
 	if int(player.get("max_hp", 0)) <= 0 or int(player.get("hp", -1)) < 0 or int(player.get("hp", 0)) > int(player.get("max_hp", 0)):
 		return false
+	if int(player.get("level", 0)) < 1 or int(player.get("level", 0)) > 999:
+		return false
 	for currency_field in ["credits", "hypercoins", "angel_tokens", "experience"]:
 		if int(player.get(currency_field, -1)) < 0:
 			return false
