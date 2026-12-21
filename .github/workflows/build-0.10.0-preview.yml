@@ -2,7 +2,7 @@ name: Build Tobias City 0.10.0 Android Visual Preview
 
 on:
   push:
-    branches: [ development/0.10.0-visual-world-apartment ]
+    branches: [ main, development/0.10.1-full-gameplay-integration ]
     paths:
       - 'development/0.10.0/**'
       - '.github/workflows/build-0.10.0-preview.yml'
@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: tobias-city-0-10-android-preview-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-android-preview:
