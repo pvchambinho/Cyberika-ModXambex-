@@ -247,8 +247,8 @@ func _run() -> void:
 			_fail("Módulo de fachada associado a distrito inválido: " + facade_zone)
 			return
 		facade_zones[facade_zone] = int(facade_zones.get(facade_zone, 0)) + 1
-		if facade_module.get_child_count() != 10:
-			_fail("Módulo de fachada sem quatro janelas, quatro peitoris e duas unidades de cobertura: " + facade_zone)
+		if facade_module.get_child_count() != 14:
+			_fail("Módulo de fachada sem quatro janelas, quatro peitoris, duas unidades e dois frisos de cobertura: " + facade_zone)
 			return
 		for window_name in ["UpperWindow_1_1", "UpperWindow_1_2", "UpperWindow_2_1", "UpperWindow_2_2"]:
 			var facade_window := facade_module.get_node_or_null(window_name)
