@@ -6,6 +6,7 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 
 - Fundação 3D com mapa graybox contínuo de 150 x 150, Centro no núcleo e quatro zonas cardeais ligadas por avenidas sem teleporte; oito patrulhas de gangues com arquétipos de combate e identidade visual inicial, módulos arquitetônicos, protagonista humanoide, combate e controles táteis.
 - Residência explorável da Lagoa da Porta, transição rua/interior e armazenamento persistente.
+- Boate do Anjo explorável em Downtown, com proprietário interativo, saída persistente e acesso ao Jogo do Anjo.
 - HUD de vida, progressão, moedas e inventário; ModXambex Assist opcional.
 - Jogo do Anjo offline, com pontos, metas locais, recompensas, ranking simulado e ciclo semanal.
 - Migração inicial do save plano da 0.9.3, com backup legado e bloqueio de gravação em falhas de leitura.
