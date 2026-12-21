@@ -16,6 +16,12 @@ func _run() -> void:
 	if int(PremiumPassManager.get_snapshot().get("level", -1)) != 0:
 		_fail("nível avançou antes de acumular 100 XP")
 		return
+	var before_blocked_progress: Dictionary = SaveManager.state.duplicate(true)
+	SaveManager.save_write_blocked = true
+	if PremiumPassManager.add_progress(1, "blocked_save") or SaveManager.state != before_blocked_progress:
+		_fail("falha ao salvar XP não restaurou o estado anterior do Passe")
+		return
+	SaveManager.save_write_blocked = false
 	if not PremiumPassManager.add_progress(1, "test"):
 		_fail("não foi possível registrar XP do Passe")
 		return
@@ -31,6 +37,10 @@ func _run() -> void:
 	var credits_after_free := int(SaveManager.state.get("player", {}).get("credits", 0))
 	if credits_after_free != 390:
 		_fail("créditos da recompensa gratuita incorretos")
+		return
+	var before_unlock_attempt: Dictionary = SaveManager.state.duplicate(true)
+	if PremiumPassManager.unlock_premium() or SaveManager.state != before_unlock_attempt:
+		_fail("Passe Premium foi desbloqueado sem saldo suficiente ou alterou o estado")
 		return
 	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
 	player["credits"] = PremiumPassManager.PREMIUM_UNLOCK_COST
