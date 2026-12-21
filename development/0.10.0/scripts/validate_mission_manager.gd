@@ -9,7 +9,7 @@ func _run() -> void:
 	MissionManager.initialize_campaign()
 	await get_tree().process_frame
 	var snapshot := MissionManager.get_mission_snapshot()
-	if snapshot.size() != 2 or snapshot[0].get("status", "") != "active":
+	if snapshot.size() != 6 or snapshot[0].get("status", "") != "active":
 		_fail("a missão introdutória não foi aceita automaticamente")
 		return
 	if MissionManager.report_event("unrelated_event", 1) != 0:
@@ -30,18 +30,18 @@ func _run() -> void:
 	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
 		_fail("objetivo concluído não liberou resgate")
 		return
-	var before_failed_claim: Dictionary = SaveManager.state.duplicate(true)
-	SaveManager.save_write_blocked = true
-	if MissionManager.claim_reward("first_contact"):
-		_fail("recompensa foi confirmada mesmo quando o salvamento falhou")
-		return
-	if SaveManager.state != before_failed_claim:
-		_fail("rollback da recompensa não restaurou créditos, XP, itens e missão")
-		return
-	SaveManager.save_write_blocked = false
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	var level_before := int(SaveManager.state.get("player", {}).get("level", 1))
 	var max_hp_before := int(SaveManager.state.get("player", {}).get("max_hp", 100))
+	var state_before_failed_claim := SaveManager.state.duplicate(true)
+	SaveManager.save_write_blocked = true
+	if MissionManager.claim_reward("first_contact"):
+		_fail("resgate foi aceito mesmo com gravação bloqueada")
+		return
+	if SaveManager.state != state_before_failed_claim:
+		_fail("falha de gravação não reverteu créditos, XP, itens e estado da missão")
+		return
+	SaveManager.save_write_blocked = false
 	if not MissionManager.claim_reward("first_contact"):
 		_fail("recompensa da missão introdutória não foi resgatada")
 		return
@@ -68,12 +68,33 @@ func _run() -> void:
 	if SaveManager.get_inventory_quantity("ammo_cell") != 2:
 		_fail("recompensa de células de energia não foi adicionada")
 		return
+	# Quatro contratos territoriais são desbloqueados após a limpeza de rua.
+	var faction_contracts := {
+		"north_gate_clearance": ["gang_defeated_gang_a1", "gang_defeated_gang_a2"],
+		"east_scrap_route": ["gang_defeated_gang_b1", "gang_defeated_gang_b2"],
+		"south_signal_break": ["gang_defeated_gang_c1", "gang_defeated_gang_c2"],
+		"west_tide_route": ["gang_defeated_gang_d1", "gang_defeated_gang_d2"]
+	}
+	var contract_status: Dictionary = {}
+	for entry in MissionManager.get_mission_snapshot():
+		contract_status[str(entry.get("id", ""))] = str(entry.get("status", ""))
+	for contract_id in faction_contracts:
+		if str(contract_status.get(contract_id, "")) != "active":
+			_fail("Contrato territorial não foi desbloqueado: " + str(contract_id))
+			return
+		for event_id in faction_contracts[contract_id]:
+			if MissionManager.report_event(str(event_id), 1) != 1:
+				_fail("Derrotar a gangue não avançou o contrato: " + str(event_id))
+				return
+		if not MissionManager.claim_reward(str(contract_id)):
+			_fail("Recompensa do contrato territorial não foi resgatada: " + str(contract_id))
+			return
 	var manager_script: Script = load("res://scripts/save_manager.gd")
 	var restored: Node = manager_script.new()
 	get_tree().root.add_child(restored)
 	await get_tree().process_frame
 	var completed: Array = restored.state.get("world", {}).get("completed_missions", [])
-	if not completed.has("first_contact") or not completed.has("street_cleanup"):
+	if not completed.has("first_contact") or not completed.has("street_cleanup") or completed.size() != 6:
 		_fail("missões concluídas não sobreviveram ao recarregamento do save")
 		return
 	restored.queue_free()
@@ -94,7 +115,7 @@ func _run() -> void:
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("MISSION_MANAGER_OK: auto-accept, event progress, prerequisites, rewards, anti-duplication and persistence.")
+	print("MISSION_MANAGER_OK: campaign, four faction contracts, gang-specific events, rewards, anti-duplication and persistence.")
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
