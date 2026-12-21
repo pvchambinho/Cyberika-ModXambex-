@@ -111,6 +111,10 @@ func apply_damage(amount: int) -> void:
 		return
 	if hp <= 0:
 		_present_pending_death()
+	else:
+		var hud := get_tree().get_first_node_in_group("game_hud")
+		if is_instance_valid(hud) and hud.has_method("show_damage_feedback"):
+			hud.call("show_damage_feedback", amount)
 
 func _present_pending_death() -> void:
 	var hud := get_tree().get_first_node_in_group("game_hud")

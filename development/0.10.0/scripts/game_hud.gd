@@ -26,6 +26,8 @@ var death_panel: PanelContainer
 var death_description: Label
 var death_revive_button: Button
 var death_player: Node3D
+var damage_flash: ColorRect
+var damage_flash_tween: Tween
 
 func _ready() -> void:
 	add_to_group("game_hud")
@@ -55,6 +57,13 @@ func _load_catalog() -> void:
 		catalog = parsed.get("items", {})
 
 func _build_hud() -> void:
+	damage_flash = ColorRect.new()
+	damage_flash.name = "DamageFlash"
+	damage_flash.color = Color(0.95, 0.04, 0.08, 0.0)
+	damage_flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	damage_flash.z_index = 20
+	add_child(damage_flash)
 	var panel := PanelContainer.new()
 	panel.position = Vector2(22, 82)
 	panel.custom_minimum_size = Vector2(300, 122)
@@ -477,6 +486,17 @@ func _panel_style() -> StyleBoxFlat:
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(10)
 	return style
+
+func show_damage_feedback(amount: int) -> void:
+	# Um pulso vermelho discreto confirma que o protagonista recebeu dano.
+	if amount <= 0 or not is_instance_valid(damage_flash):
+		return
+	if is_instance_valid(damage_flash_tween) and damage_flash_tween.is_running():
+		damage_flash_tween.kill()
+	damage_flash.color = Color(0.95, 0.04, 0.08, minf(0.24, 0.08 + float(amount) * 0.006))
+	damage_flash_tween = create_tween()
+	damage_flash_tween.tween_property(damage_flash, "color:a", 0.0, 0.32).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
 
 func _refresh_stats() -> void:
 	var player: Dictionary = SaveManager.state.get("player", {})
