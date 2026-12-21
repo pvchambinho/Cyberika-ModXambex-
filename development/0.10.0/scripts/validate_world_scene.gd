@@ -23,18 +23,22 @@ func _run() -> void:
 	if mobile_controls == null or modxambex_menu == null:
 		_fail("Controles móveis ou menu ModXambex não foram instanciados.")
 		return
-	for control_name in ["MoveLeft", "MoveRight", "MoveUp", "MoveDown", "InteractButton", "AttackButton"]:
-		if mobile_controls.find_child(control_name, true, false) == null:
-			_fail("Controle tátil ausente: " + control_name)
-			return
-	var left_touch := mobile_controls.find_child("MoveLeft", true, false) as Button
-	left_touch.button_down.emit()
-	if not Input.is_action_pressed("move_left"):
-		_fail("Botão tátil esquerdo não ativa a ação de movimento.")
+	var joystick := mobile_controls.find_child("MovementJoystick", true, false)
+	var interact_touch := mobile_controls.find_child("InteractButton", true, false) as Button
+	var attack_touch := mobile_controls.find_child("AttackButton", true, false) as Button
+	if joystick == null or interact_touch == null or attack_touch == null:
+		_fail("Analógico virtual 360 graus ou botões de ação ausentes.")
 		return
-	left_touch.button_up.emit()
-	if Input.is_action_pressed("move_left"):
-		_fail("Botão tátil esquerdo não libera a ação de movimento.")
+	# Exercita o analógico em diagonal e confirma que os dois eixos recebem intensidade.
+	joystick.active = true
+	joystick._update_vector(joystick.size * 0.5 + Vector2(-40.0, -40.0))
+	if not Input.is_action_pressed("move_left") or not Input.is_action_pressed("move_up"):
+		_fail("Analógico virtual não ativa movimento diagonal nos dois eixos.")
+		return
+	joystick.active = false
+	joystick._update_vector(joystick.size * 0.5)
+	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_up"):
+		_fail("Analógico virtual não libera os eixos ao retornar ao centro.")
 		return
 	var mod_toggle := modxambex_menu.find_child("ModXambexToggle", true, false) as Button
 	var mod_panel := modxambex_menu.find_child("ModXambexPanel", true, false) as PanelContainer
