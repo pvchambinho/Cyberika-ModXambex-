@@ -146,6 +146,7 @@ func _build_street() -> void:
 		_box(self, Vector3(2.4, 0.025, 0.12), Vector3(float(x), -0.035, 0), lane)
 	_build_pedestrian_crossings(lane)
 	_build_crossing_signals()
+	_build_sidewalk_tactile_pavings()
 
 	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), 0.0, Vector3(10.5, 9.2, 6.4))
 	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.0, 8.5, 6.2))
@@ -160,6 +161,33 @@ func _build_street() -> void:
 	_build_search_containers()
 
 
+
+
+func _build_sidewalk_tactile_pavings() -> void:
+	# Piso tátil visual marca o alinhamento das duas travessias nos dois passeios.
+	# Relevo baixo e contraste âmbar/escuro preservam leitura na câmera isométrica.
+	var base_material := _mat(Color(0.16, 0.19, 0.21), 0.12, 0.88)
+	var stud_material := _mat(Color(0.88, 0.58, 0.19), 0.08, 0.72, Color(0.24, 0.11, 0.025))
+	var panel_index := 0
+	for crossing_x in [-6.0, 6.0]:
+		for sidewalk_side in [-1.0, 1.0]:
+			panel_index += 1
+			var panel := Node3D.new()
+			panel.name = "SidewalkTactilePaving_%02d" % panel_index
+			panel.position = Vector3(crossing_x, 0.0, sidewalk_side * 9.55)
+			panel.add_to_group("sidewalk_tactile_pavings")
+			add_child(panel)
+			var surface := _box(panel, Vector3(1.65, 0.035, 0.72), Vector3(0.0, 0.105, 0.0), base_material)
+			surface.name = "TactilePavingSurface"
+			for row in range(3):
+				for column in range(5):
+					var stud := _box(
+						panel,
+						Vector3(0.105, 0.035, 0.105),
+						Vector3(-0.60 + float(column) * 0.30, 0.14, -0.22 + float(row) * 0.22),
+						stud_material
+					)
+					stud.name = "TactileStud_%02d_%02d" % [row + 1, column + 1]
 
 func _build_pedestrian_crossings(stripe_material: Material) -> void:
 	# Duas faixas de pedestres conectam os passeios ao eixo comercial central.

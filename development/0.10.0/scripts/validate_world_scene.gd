@@ -418,6 +418,15 @@ func _run() -> void:
 		if planter_meshes.size() < 8 or planter.get_node_or_null("PlanterFrontMetalBand") == null:
 			_fail("Canteiro urbano sem recipiente, faixa metálica ou vegetação suficiente: " + planter.name)
 			return
+	var tactile_pavings := get_tree().get_nodes_in_group("sidewalk_tactile_pavings")
+	if tactile_pavings.size() != 4:
+		_fail("As duas travessias precisam de quatro pisos táteis, um em cada acesso dos passeios.")
+		return
+	for tactile_panel in tactile_pavings:
+		var tactile_meshes := tactile_panel.find_children("*", "MeshInstance3D", true, false)
+		if tactile_meshes.size() != 16 or tactile_panel.get_node_or_null("TactilePavingSurface") == null:
+			_fail("Piso tátil precisa de uma base e quinze relevos visuais: " + tactile_panel.name)
+			return
 	var crossings := get_tree().get_nodes_in_group("pedestrian_crossings")
 	var crossing_stripes := get_tree().get_nodes_in_group("pedestrian_crossing_stripes")
 	if crossings.size() != 2 or crossing_stripes.size() != 14:
