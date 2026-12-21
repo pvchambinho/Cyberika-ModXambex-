@@ -54,9 +54,23 @@ func _initialize() -> void:
 	if storage.get("id", "") != "home_storage" or int(storage.get("capacity", 0)) != 40:
 		_fail("Armazenamento residencial ausente ou com capacidade divergente.")
 		return
-	if not FileAccess.file_exists("res://scenes/home_interior.tscn") or not FileAccess.file_exists("res://scripts/door_portal.gd"):
-		_fail("Cena ou lógica de porta ausente.")
-		return
+	var required_resources := [
+		"res://scenes/home_interior.tscn",
+		"res://scripts/home_interior.gd",
+		"res://scripts/door_portal.gd",
+		"res://scripts/home_rest_station.gd",
+		"res://scripts/home_storage_interaction.gd",
+		"res://scripts/home_kitchen_station.gd",
+		"res://scripts/player.gd",
+		"res://scripts/mobile_controls.gd",
+		"res://scripts/modxambex_menu.gd",
+		"res://scripts/game_hud.gd",
+		"res://art/environment/home/home_furniture.glb"
+	]
+	for resource_path in required_resources:
+		if not FileAccess.file_exists(resource_path):
+			_fail("Recurso exigido pela integração residencial ausente: " + resource_path)
+			return
 	if data.get("entry_scene", "") != "res://scenes/home_interior.tscn" or data.get("outside_scene_id", "") != "lagoa_da_porta_outside":
 		_fail("Destino de entrada ou identificador do exterior residencial divergente.")
 		return
