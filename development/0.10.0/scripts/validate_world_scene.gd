@@ -5,7 +5,21 @@ func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	# Cada execução automatizada usa um perfil isolado: testes anteriores podem
+	# deixar um save propositalmente inválido para exercitar a recuperação.
+	for save_path in [
+		"user://tobias_city_save.json",
+		"user://tobias_city_save.tmp",
+		"user://tobias_city_save.bak",
+		"user://tobias_city_save.0.9.3.bak"
+	]:
+		var absolute_path := ProjectSettings.globalize_path(save_path)
+		if FileAccess.file_exists(save_path):
+			DirAccess.remove_absolute(absolute_path)
 	SaveManager.new_game()
+	if not SaveManager.save_game():
+		_fail("Não foi possível preparar o salvamento limpo do teste de mundo.")
+		return
 	var credits_before := int(SaveManager.state["player"].get("credits", 0))
 	var xp_before := int(SaveManager.state["player"].get("experience", 0))
 	var packed: PackedScene = load("res://scenes/visual_foundation.tscn")
