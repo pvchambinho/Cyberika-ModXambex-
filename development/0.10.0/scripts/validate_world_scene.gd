@@ -372,6 +372,16 @@ func _run() -> void:
 			if plaque == null or plaque_text == null or plaque_text.text.is_empty():
 				_fail("Placa de facção ausente em marco de rua: " + streetscape_zone)
 				return
+			var service_panel := fixture.get_node_or_null("FixtureServicePanel") as MeshInstance3D
+			var service_status := fixture.get_node_or_null("FixtureServiceStatus") as MeshInstance3D
+			if service_panel == null or service_status == null:
+				_fail("Painel técnico ou indicador de manutenção ausente: " + streetscape_zone)
+				return
+			for vent_index in range(3):
+				var vent := fixture.get_node_or_null("FixtureServiceVent_%02d" % (vent_index + 1)) as MeshInstance3D
+				if vent == null:
+					_fail("Abertura de ventilação ausente no painel técnico: " + streetscape_zone)
+					return
 		streetscape_zones[streetscape_zone] = true
 	# Cada distrito apresenta duas bandeiras com sigla e nome da facção.
 	var faction_banners := get_tree().get_nodes_in_group("zone_faction_banners")

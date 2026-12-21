@@ -1203,6 +1203,14 @@ func _build_zone_streetscape(parent: Node3D, zone_id: String, tint: Color) -> vo
 		plaque_text.outline_size = 3
 		plaque_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		post.add_child(plaque_text)
+		# Painel técnico lateral identifica o controlador de energia e manutenção do marco.
+		var service_panel := _box(post, Vector3(0.08, 0.38, 0.30), Vector3(0.245, 0.70, -0.015), dark)
+		service_panel.name = "FixtureServicePanel"
+		for vent_index in range(3):
+			var vent := _box(post, Vector3(0.035, 0.025, 0.19), Vector3(0.292, 0.60 + float(vent_index) * 0.075, -0.015), accent)
+			vent.name = "FixtureServiceVent_%02d" % (vent_index + 1)
+		var service_status := _box(post, Vector3(0.045, 0.06, 0.045), Vector3(0.292, 0.87, 0.055), glow)
+		service_status.name = "FixtureServiceStatus"
 
 func _add_world_boundary(boundary_name: String, origin: Vector3, dimensions: Vector3) -> void:
 	var boundary := StaticBody3D.new()
