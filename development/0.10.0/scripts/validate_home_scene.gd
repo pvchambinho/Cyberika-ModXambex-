@@ -69,6 +69,30 @@ func _run() -> void:
 	if portals.is_empty():
 		_fail("Porta de saída não foi instanciada.")
 		return
+	# Confirma o destino real da porta, não apenas a existência de uma Area3D.
+	var exit_portal: Area3D
+	var portal_script: Script = load("res://scripts/door_portal.gd")
+	for candidate in portals:
+		if candidate.get_script() == portal_script:
+			exit_portal = candidate as Area3D
+			break
+	if exit_portal == null:
+		_fail("A área de saída não usa o controlador DoorPortal esperado.")
+		return
+	if exit_portal.destination_scene != "res://scenes/visual_foundation.tscn" or exit_portal.destination_scene_id != "lagoa_da_porta_outside":
+		_fail("A porta residencial não aponta para a rua da Lagoa da Porta.")
+		return
+	if exit_portal.destination_spawn.distance_to(Vector3(0, 0, 3)) > 0.01 or exit_portal.prompt_text.is_empty():
+		_fail("Ponto de chegada ou instrução de interação da saída residencial inválido.")
+		return
+	var router_script: Script = load("res://scripts/scene_router.gd")
+	if router_script == null:
+		_fail("Roteador de cenas não foi encontrado.")
+		return
+	var router = router_script.new()
+	if router.call("get_scene_path", "lagoa_da_porta_home") != "res://scenes/home_interior.tscn" or router.call("get_scene_path", "lagoa_da_porta_outside") != "res://scenes/visual_foundation.tscn":
+		_fail("Roteador não restaura corretamente os destinos interior e exterior da residência.")
+		return
 	var bodies := home.find_children("*", "StaticBody3D", true, false)
 	if bodies.size() < 2:
 		_fail("Piso e paredes físicas não foram instanciados.")
