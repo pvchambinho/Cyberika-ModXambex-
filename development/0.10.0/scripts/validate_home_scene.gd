@@ -23,6 +23,13 @@ func _run() -> void:
 	if player == null or not player.is_in_group("player"):
 		_fail("Protagonista não foi instanciado no interior.")
 		return
+	# Simula a suspensão do Android e garante que posição/cena sejam persistidas imediatamente.
+	player.global_position = Vector3(-2.5, 0.0, 4.25)
+	player.call("_notification", NOTIFICATION_APPLICATION_PAUSED)
+	if str(SaveManager.state.get("player", {}).get("scene_id", "")) != "lagoa_da_porta_home" or SaveManager.get_player_position().distance_to(Vector3(-2.5, 0.0, 4.25)) > 0.01:
+		_fail("suspensão do aplicativo não persistiu a posição atual da residência.")
+		return
+	SaveManager.new_game()
 	# Verifica se o controlador anima o GLB real em resposta ao movimento e ao ataque.
 	var animation_controller := player.get_node_or_null("AnimationController")
 	var player_animators := player.find_children("*", "AnimationPlayer", true, false)
