@@ -225,10 +225,23 @@ func _run() -> void:
 	if crossings.size() != 2 or crossing_stripes.size() != 14:
 		_fail("A avenida central precisa de duas faixas de pedestres com sete listras cada.")
 		return
-	for crossing in crossings:
-		if crossing.find_children("*", "MeshInstance3D", true, false).size() != 7:
+	for crossing_index in range(crossings.size()):
+		var crossing := crossings[crossing_index] as Node3D
+		var expected_x := -6.0 if crossing_index == 0 else 6.0
+		if not is_equal_approx(crossing.position.x, expected_x):
+			_fail("Faixa de pedestres fora do eixo de travessia esperado: " + crossing.name)
+			return
+		var stripes := crossing.find_children("*", "MeshInstance3D", true, false)
+		if stripes.size() != 7:
 			_fail("Faixa de pedestres sem as sete listras visuais: " + crossing.name)
 			return
+		for stripe_index in range(stripes.size()):
+			var stripe := stripes[stripe_index] as MeshInstance3D
+			var stripe_mesh := stripe.mesh as BoxMesh
+			var expected_offset := float(stripe_index - 3) * 0.82
+			if stripe_mesh == null or not stripe_mesh.size.is_equal_approx(Vector3(0.34, 0.035, 16.2)) or not is_equal_approx(stripe.position.x, expected_offset):
+				_fail("Geometria ou espaçamento incorreto na faixa de pedestres: " + crossing.name)
+				return
 	if world.get_node_or_null("HomeEntryPortal") == null or world.get_node_or_null("HomeEntryFacade") == null:
 		_fail("Entrada residencial visível ou portal interativo ausente.")
 		return
