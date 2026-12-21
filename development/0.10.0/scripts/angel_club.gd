@@ -99,8 +99,8 @@ func _build_bar_and_stage() -> void:
 	_block(self, Vector3(10.0, 0.8, 4.0), Vector3(-5.0, 0.4, -8.0), stage, true)
 	_block(self, Vector3(5.0, 1.0, 0.35), Vector3(-5.0, 1.25, -9.7), metal)
 	for x in [-9.0, -5.0, -1.0]:
-		_block(self, Vector3(1.1, 0.8, 1.1), Vector3(x, 0.4, 6.0), bar, true)
-		_block(self, Vector3(1.5, 0.12, 1.5), Vector3(x, 0.84, 6.0), metal)
+		_block(self, Vector3(1.1, 0.8, 1.1), Vector3(float(x), 0.4, 6.0), bar, true)
+		_block(self, Vector3(1.5, 0.12, 1.5), Vector3(float(x), 0.84, 6.0), metal)
 
 func _spawn_player() -> void:
 	var packed: PackedScene = load(PLAYER_SCENE)
@@ -128,15 +128,15 @@ func _build_exit() -> void:
 	add_child(portal)
 
 func _spawn_angel_owner() -> void:
-	var owner := Area3D.new()
-	owner.name = "AngelClubOwner"
-	owner.set_script(load("res://scripts/street_contact.gd"))
-	owner.set("contact_id", "angel_owner")
-	owner.set("display_name", "O ANJO  //  PROPRIETÁRIO")
-	owner.set("dialogue_line", "Bem-vindo à minha boate. Aqui você acompanha o Jogo do Anjo, disputa o ciclo semanal e troca Fichas do Arcanjo.")
-	owner.set("outfit_color", Color(0.72, 0.48, 0.95))
-	owner.position = Vector3(0.0, 0.0, -4.0)
-	add_child(owner)
+	var angel_contact := Area3D.new()
+	angel_contact.name = "AngelClubOwner"
+	angel_contact.set_script(load("res://scripts/street_contact.gd"))
+	angel_contact.set("contact_id", "angel_owner")
+	angel_contact.set("display_name", "O ANJO  //  PROPRIETÁRIO")
+	angel_contact.set("dialogue_line", "Bem-vindo à minha boate. Aqui você acompanha o Jogo do Anjo, disputa o ciclo semanal e troca Fichas do Arcanjo.")
+	angel_contact.set("outfit_color", Color(0.72, 0.48, 0.95))
+	angel_contact.position = Vector3(0.0, 0.0, -4.0)
+	add_child(angel_contact)
 
 func _build_camera() -> void:
 	camera = Camera3D.new()
