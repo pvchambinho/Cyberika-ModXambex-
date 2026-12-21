@@ -7,6 +7,14 @@ func _ready() -> void:
 func _run() -> void:
 	SaveManager.new_game()
 	await get_tree().process_frame
+	var catalog := EconomyManager.get_catalog()
+	for item_id in catalog:
+		var item: Dictionary = catalog[item_id]
+		var level := clampi(int(item.get("item_level", 1)), 1, 4)
+		var limits := {1: 1000, 2: 5000, 3: 12000, 4: 20000}
+		if int(item.get("price", -1)) < 0 or int(item.get("price", 0)) > int(limits[level]) or int(item.get("price", 0)) > 20000:
+			_fail("preço fora do limite de nível para o item: " + str(item_id))
+			return
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	if not EconomyManager.buy_item("medkit", 1):
 		_fail("compra válida de injetor foi recusada")
@@ -36,6 +44,9 @@ func _run() -> void:
 	player = SaveManager.state.get("player", {})
 	if int(player.get("hp", 0)) != int(player.get("max_hp", 100)):
 		_fail("tratamento não restaurou a integridade")
+		return
+	if int(player.get("credits", 0)) != credits_after_buy - 20:
+		_fail("tratamento médico não aplicou o preço reduzido de 20 créditos")
 		return
 	var credits_after_treatment := int(player.get("credits", 0))
 	if EconomyManager.clinic_treatment() or int(SaveManager.state["player"].get("credits", 0)) != credits_after_treatment:
