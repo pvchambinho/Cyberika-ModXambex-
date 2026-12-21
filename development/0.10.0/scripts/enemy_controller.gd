@@ -94,6 +94,20 @@ func _physics_process(delta: float) -> void:
 		_play("hit")
 		move_and_slide()
 		return
+	if not is_instance_valid(target):
+		var candidates := get_tree().get_nodes_in_group("player")
+		if not candidates.is_empty():
+			target = candidates[0] as CharacterBody3D
+	if not is_instance_valid(target):
+		# Um alvo removido durante a antecipação cancela o golpe com segurança.
+		if melee_windup_left > 0.0:
+			melee_windup_left = 0.0
+			melee_windup_damage = 0
+			melee_windup_range = 0.0
+			_set_melee_telegraph(false)
+		velocity = Vector3.ZERO
+		move_and_slide()
+		return
 	if melee_windup_left > 0.0:
 		melee_telegraph_elapsed += delta
 		if is_instance_valid(melee_telegraph):
@@ -108,15 +122,10 @@ func _physics_process(delta: float) -> void:
 			_set_melee_telegraph(false)
 			if melee_distance <= melee_windup_range and _has_line_of_sight_to_target() and target.has_method("apply_damage"):
 				target.call("apply_damage", melee_windup_damage)
-		melee_windup_damage = 0
-		melee_windup_range = 0.0
+			melee_windup_damage = 0
+			melee_windup_range = 0.0
 		move_and_slide()
 		return
-	if not is_instance_valid(target):
-		var candidates := get_tree().get_nodes_in_group("player")
-		if not candidates.is_empty():
-			target = candidates[0] as CharacterBody3D
-	if not is_instance_valid(target):
 		velocity = Vector3.ZERO
 		move_and_slide()
 		return
