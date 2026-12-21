@@ -11,7 +11,7 @@ func _run() -> void:
 	if not EconomyManager.buy_item("medkit", 1):
 		_fail("compra válida de injetor foi recusada")
 		return
-	if int(SaveManager.state["player"].get("credits", 0)) != credits_before - 65 or SaveManager.get_inventory_quantity("medkit") != 3:
+	if int(SaveManager.state["player"].get("credits", 0)) != credits_before - 40 or SaveManager.get_inventory_quantity("medkit") != 3:
 		_fail("compra não debitou créditos e adicionou item corretamente")
 		return
 	var credits_after_buy := int(SaveManager.state["player"].get("credits", 0))
