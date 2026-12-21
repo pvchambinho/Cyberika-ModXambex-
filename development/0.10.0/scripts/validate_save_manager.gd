@@ -286,6 +286,13 @@ func _run() -> void:
 		return
 	malformed_backup = save_singleton.get("state").duplicate(true)
 	malformed_player = malformed_backup.get("player", {}).duplicate(true)
+	malformed_player["credits"] = 777.5
+	malformed_backup["player"] = malformed_player
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou saldo fracionário de créditos")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_player = malformed_backup.get("player", {}).duplicate(true)
 	malformed_player["position"] = [0.0, INF, 3.0]
 	malformed_backup["player"] = malformed_player
 	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
