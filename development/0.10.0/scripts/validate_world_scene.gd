@@ -135,7 +135,7 @@ func _run() -> void:
 		_fail("Não foi possível preparar os controles ativos para o teste de pausa do aplicativo.")
 		return
 	mobile_controls.call("_notification", NOTIFICATION_APPLICATION_PAUSED)
-	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right") or Input.is_action_pressed("move_up") or Input.is_action_pressed("move_down") or Input.is_action_pressed("interact") or Input.is_action_pressed("attack") or int(joystick.get("touch_index")) != -1 or bool(joystick.get("active")) or not (joystick.get("vector") as Vector2).is_zero_approx():
+	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right") or Input.is_action_pressed("move_up") or Input.is_action_pressed("move_down") or Input.is_action_pressed("interact") or Input.is_action_pressed("attack") or int(joystick.get("touch_index")) != -1 or bool(joystick.get("active")) or not Vector2(joystick.get("vector")).is_zero_approx():
 		_fail("Pausa do aplicativo não liberou todos os eixos, botões e o vetor do analógico.")
 		return
 	# Os botões táteis devem manter a Input Action pressionada somente durante o toque.
