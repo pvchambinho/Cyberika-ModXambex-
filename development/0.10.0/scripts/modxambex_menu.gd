@@ -5,6 +5,10 @@ var panel: PanelContainer
 var status_label: Label
 var panel_open := false
 
+const ASSIST_CREDITS := 100000
+const ASSIST_HYPERCOINS := 10000
+const ASSIST_ANGEL_TOKENS := 5000
+
 func _ready() -> void:
 	_build_ui()
 	_refresh()
@@ -56,9 +60,9 @@ func _build_ui() -> void:
 	status_label.add_theme_color_override("font_color", Color(0.86, 0.91, 0.98))
 	stack.add_child(status_label)
 	_add_button(stack, "ATIVAR / DESATIVAR", _toggle_assistance)
-	_add_button(stack, "+1 INJETOR DE EMERGÊNCIA", _emergency_medkit)
-	_add_button(stack, "+100 CRÉDITOS DE APOIO", _emergency_credits)
-	_add_button(stack, "RESTAURAR INTEGRIDADE", _restore_health)
+	_add_button(stack, "+100.000 CRÉDITOS", _emergency_credits)
+	_add_button(stack, "+10.000 HYPERCOINS", _emergency_hypercoins)
+	_add_button(stack, "+5.000 FICHAS DO ARCANJO", _emergency_angel_tokens)
 	_add_button(stack, "FECHAR PAINEL", _toggle_panel)
 	panel.visible = false
 
@@ -108,27 +112,21 @@ func _toggle_assistance() -> void:
 func _assistance_enabled() -> bool:
 	return bool(SaveManager.state.get("modxambex", {}).get("assist_enabled", true))
 
-func _emergency_medkit() -> void:
+
+func _grant_assistance_currency(field: String, amount: int) -> void:
 	if not _assistance_enabled():
 		return
-	SaveManager.add_inventory_item("medkit", 1)
+	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
+	player[field] = int(player.get(field, 0)) + amount
+	SaveManager.state["player"] = player
 	SaveManager.save_game()
 	_refresh()
 
 func _emergency_credits() -> void:
-	if not _assistance_enabled():
-		return
-	var player: Dictionary = SaveManager.state.get("player", {})
-	player["credits"] = int(player.get("credits", 0)) + 100
-	SaveManager.state["player"] = player
-	SaveManager.save_game()
-	_refresh()
+	_grant_assistance_currency("credits", ASSIST_CREDITS)
 
-func _restore_health() -> void:
-	if not _assistance_enabled():
-		return
-	var player: Dictionary = SaveManager.state.get("player", {})
-	player["hp"] = int(player.get("max_hp", 100))
-	SaveManager.state["player"] = player
-	SaveManager.save_game()
-	_refresh()
+func _emergency_hypercoins() -> void:
+	_grant_assistance_currency("hypercoins", ASSIST_HYPERCOINS)
+
+func _emergency_angel_tokens() -> void:
+	_grant_assistance_currency("angel_tokens", ASSIST_ANGEL_TOKENS)
