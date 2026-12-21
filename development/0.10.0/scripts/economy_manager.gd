@@ -87,7 +87,7 @@ func clinic_treatment() -> bool:
 	var player: Dictionary = SaveManager.state.get("player", {})
 	var hp := int(player.get("hp", 100))
 	var max_hp := maxi(1, int(player.get("max_hp", 100)))
-	var price := 30
+	var price := 20
 	if hp >= max_hp or int(player.get("credits", 0)) < price:
 		return false
 	var previous := _begin_transaction()
