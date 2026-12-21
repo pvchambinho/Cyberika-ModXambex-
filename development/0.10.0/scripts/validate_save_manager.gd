@@ -54,12 +54,22 @@ func _run() -> void:
 		return
 	var save_path := ProjectSettings.globalize_path("user://tobias_city_save.json")
 	var backup_path := ProjectSettings.globalize_path("user://tobias_city_save.bak")
-	var source := FileAccess.open("user://tobias_city_save.json", FileAccess.READ)
-	var valid_json := source.get_as_text()
-	source.close()
-	var backup := FileAccess.open("user://tobias_city_save.bak", FileAccess.WRITE)
-	backup.store_string(valid_json)
-	backup.close()
+	var updated_player: Dictionary = first.state.get("player", {}).duplicate(true)
+	updated_player["credits"] = 1300
+	first.state["player"] = updated_player
+	if not first.save_game():
+		_fail("segunda gravação não conseguiu atualizar o save.")
+		return
+	var backup_source := FileAccess.open("user://tobias_city_save.bak", FileAccess.READ)
+	if backup_source == null:
+		_fail("segunda gravação não manteve o save anterior como backup.")
+		return
+	var backup_json := backup_source.get_as_text()
+	backup_source.close()
+	var backup_data = JSON.parse_string(backup_json)
+	if not backup_data is Dictionary or int(backup_data.get("player", {}).get("credits", -1)) != 1250:
+		_fail("backup automático não preservou a versão anterior do progresso.")
+		return
 	var damaged := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
 	damaged.store_string("{corrupted save")
 	damaged.close()
@@ -73,6 +83,15 @@ func _run() -> void:
 		return
 	if int(player_data.get("credits", -1)) != 1250 or int(player_data.get("hypercoins", -1)) != 3 or int(player_data.get("angel_tokens", -1)) != 9:
 		_fail("moedas não foram recuperadas do backup")
+		return
+	if not FileAccess.file_exists("user://tobias_city_save.json") or not FileAccess.file_exists("user://tobias_city_save.bak"):
+		_fail("recuperação não restaurou o arquivo principal e preservou o backup.")
+		return
+	var repaired_file := FileAccess.open("user://tobias_city_save.json", FileAccess.READ)
+	var repaired_data = JSON.parse_string(repaired_file.get_as_text())
+	repaired_file.close()
+	if not repaired_data is Dictionary or int(repaired_data.get("player", {}).get("credits", -1)) != 1250:
+		_fail("arquivo principal não foi reparado a partir do backup.")
 		return
 	var stored: Array = second.get_home_storage()
 	if stored.size() != 1 or stored[0].get("id", "") != "medkit" or int(stored[0].get("quantity", 0)) != 4:

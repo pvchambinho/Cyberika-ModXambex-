@@ -96,7 +96,7 @@ func load_game() -> bool:
 	save_write_blocked = false
 	if not FileAccess.file_exists(SAVE_PATH):
 		if FileAccess.file_exists(BACKUP_PATH):
-			if _load_from_path(BACKUP_PATH):
+			if _restore_from_backup():
 				return true
 			new_game()
 			save_write_blocked = true
@@ -106,12 +106,48 @@ func load_game() -> bool:
 	if _load_from_path(SAVE_PATH):
 		return true
 	push_warning("SaveManager: tentando recuperar o backup.")
-	if FileAccess.file_exists(BACKUP_PATH) and _load_from_path(BACKUP_PATH):
+	if FileAccess.file_exists(BACKUP_PATH) and _restore_from_backup():
 		return true
 	# Never replace an unreadable or unsupported existing save with a fresh game.
 	new_game()
 	save_write_blocked = true
 	return false
+
+func _restore_from_backup() -> bool:
+	if not _load_from_path(BACKUP_PATH):
+		return false
+	# Promote the verified backup back to the primary path while retaining the
+	# backup itself. If repair fails, keep the loaded state but block writes so
+	# a later save cannot rotate a corrupt primary over the only good backup.
+	var backup_file := FileAccess.open(BACKUP_PATH, FileAccess.READ)
+	if backup_file == null:
+		save_write_blocked = true
+		push_error("SaveManager: backup foi lido, mas não pôde ser reaberto para restauração.")
+		return true
+	var backup_text := backup_file.get_as_text()
+	backup_file.close()
+	var temp_file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
+	if temp_file == null:
+		save_write_blocked = true
+		push_error("SaveManager: não foi possível preparar a restauração do backup.")
+		return true
+	temp_file.store_string(backup_text)
+	temp_file.flush()
+	temp_file.close()
+	var save_abs := ProjectSettings.globalize_path(SAVE_PATH)
+	var temp_abs := ProjectSettings.globalize_path(TEMP_PATH)
+	if FileAccess.file_exists(SAVE_PATH):
+		var remove_result := DirAccess.remove_absolute(save_abs)
+		if remove_result != OK:
+			DirAccess.remove_absolute(temp_abs)
+			save_write_blocked = true
+			push_error("SaveManager: não foi possível substituir o arquivo corrompido pelo backup.")
+			return true
+	var restore_result := DirAccess.rename_absolute(temp_abs, save_abs)
+	if restore_result != OK:
+		save_write_blocked = true
+		push_error("SaveManager: backup carregado, mas a restauração do arquivo principal falhou.")
+	return true
 
 func _load_from_path(path: String) -> bool:
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -250,21 +286,23 @@ func save_game() -> bool:
 	var save_abs := ProjectSettings.globalize_path(SAVE_PATH)
 	var temp_abs := ProjectSettings.globalize_path(TEMP_PATH)
 	var backup_abs := ProjectSettings.globalize_path(BACKUP_PATH)
-	if FileAccess.file_exists(BACKUP_PATH):
-		DirAccess.remove_absolute(backup_abs)
 	if FileAccess.file_exists(SAVE_PATH):
+		if FileAccess.file_exists(BACKUP_PATH):
+			var remove_backup_result := DirAccess.remove_absolute(backup_abs)
+			if remove_backup_result != OK:
+				push_error("SaveManager: não foi possível substituir o backup anterior.")
+				return false
 		var backup_result := DirAccess.rename_absolute(save_abs, backup_abs)
 		if backup_result != OK:
 			push_error("SaveManager: não foi possível proteger o salvamento anterior.")
 			return false
 	var write_result := DirAccess.rename_absolute(temp_abs, save_abs)
 	if write_result != OK:
-		if FileAccess.file_exists(BACKUP_PATH):
+		if FileAccess.file_exists(BACKUP_PATH) and not FileAccess.file_exists(SAVE_PATH):
 			DirAccess.rename_absolute(backup_abs, save_abs)
 		push_error("SaveManager: falha ao concluir a gravação.")
 		return false
-	if FileAccess.file_exists(BACKUP_PATH):
-		DirAccess.remove_absolute(backup_abs)
+	# Keep the previous valid save as the recovery backup after a successful write.
 	return true
 
 func set_player_transform(scene_id: String, position: Vector3, rotation_y: float) -> void:
