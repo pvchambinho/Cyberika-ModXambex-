@@ -45,6 +45,13 @@ func _build_visual() -> void:
 	head.position = Vector3(0.0, 1.72, 0.0)
 	head.material_override = skin
 	add_child(head)
+	# Dr. Ícaro recebe silhueta clínica própria, distinta dos contatos genéricos.
+	if contact_id == "dr_icaro":
+		_add_contact_box("ClinicUniform", Vector3(0.48, 0.68, 0.22), Vector3(0.0, 0.98, 0.20), Color(0.82, 0.91, 0.86))
+		_add_contact_box("ClinicMedicalBadge", Vector3(0.15, 0.18, 0.045), Vector3(0.13, 1.18, 0.335), Color(0.08, 0.55, 0.43))
+		_add_contact_box("ClinicBadgeCrossHorizontal", Vector3(0.09, 0.025, 0.012), Vector3(0.13, 1.18, 0.362), Color(0.92, 1.0, 0.94))
+		_add_contact_box("ClinicBadgeCrossVertical", Vector3(0.025, 0.09, 0.012), Vector3(0.13, 1.18, 0.362), Color(0.92, 1.0, 0.94))
+		_add_contact_box("ClinicPatientTablet", Vector3(0.22, 0.30, 0.045), Vector3(0.34, 0.86, 0.20), Color(0.035, 0.09, 0.12))
 	var nameplate := Label3D.new()
 	nameplate.text = display_name
 	nameplate.position = Vector3(0.0, 2.15, 0.0)
@@ -72,6 +79,20 @@ func _build_visual() -> void:
 	collision.position = Vector3(0.0, 0.9, 0.0)
 	blocker.add_child(collision)
 	add_child(blocker)
+
+func _add_contact_box(node_name: String, box_size: Vector3, local_position: Vector3, color: Color) -> void:
+	var visual := MeshInstance3D.new()
+	visual.name = node_name
+	var box := BoxMesh.new()
+	box.size = box_size
+	visual.mesh = box
+	visual.position = local_position
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.68
+	visual.material_override = material
+	add_child(visual)
+
 
 func _process(_delta: float) -> void:
 	if nearby_player and Input.is_action_just_pressed("interact"):
