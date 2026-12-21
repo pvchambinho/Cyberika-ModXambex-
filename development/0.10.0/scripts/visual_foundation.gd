@@ -720,6 +720,29 @@ func _build_civic_plaza(parent: Node3D) -> void:
 	for slat_index in range(9):
 		var slat := _box(plaza, Vector3(0.08, 0.06, 5.55), Vector3(-3.5 + float(slat_index) * 0.875, 3.81, 0.0), cyan if slat_index % 3 == 0 else frame)
 		slat.name = "PlazaShadeSlat_%02d" % (slat_index + 1)
+	# Cobertura fotovoltaica: seis módulos integrados à pérgola alimentam a rede cívica.
+	var solar_array := Node3D.new()
+	solar_array.name = "CivicSolarArray"
+	solar_array.position = Vector3(0.0, 3.9, 0.0)
+	solar_array.add_to_group("civic_solar_arrays")
+	plaza.add_child(solar_array)
+	var solar_frame := _mat(Color(0.12, 0.18, 0.23), 0.82, 0.32)
+	var solar_cell := _mat(Color(0.025, 0.09, 0.17), 0.62, 0.26, Color(0.012, 0.045, 0.11))
+	var solar_trace := _mat(Color(0.12, 0.68, 0.82), 0.48, 0.28, Color(0.035, 0.32, 0.48))
+	for panel_z in [-1.05, 1.05]:
+		for panel_x in [-2.25, 0.0, 2.25]:
+			var panel := Node3D.new()
+			panel.name = "CivicSolarPanel_%02d" % (solar_array.get_child_count() + 1)
+			panel.position = Vector3(panel_x, 0.0, panel_z)
+			panel.add_to_group("civic_solar_panels")
+			solar_array.add_child(panel)
+			_box(panel, Vector3(2.02, 0.075, 1.84), Vector3.ZERO, solar_frame)
+			var surface := _box(panel, Vector3(1.88, 0.045, 1.70), Vector3(0.0, 0.055, 0.0), solar_cell)
+			surface.name = "SolarPanelSurface"
+			for grid_x in [-0.62, 0.0, 0.62]:
+				_box(panel, Vector3(0.025, 0.018, 1.58), Vector3(grid_x, 0.084, 0.0), solar_trace)
+			for grid_z in [-0.52, 0.52]:
+				_box(panel, Vector3(1.78, 0.018, 0.025), Vector3(0.0, 0.084, grid_z), solar_trace)
 	# Totem de serviços e encontro, com painel visível nos dois lados do passeio.
 	var kiosk := Node3D.new()
 	kiosk.name = "CivicServiceKiosk"

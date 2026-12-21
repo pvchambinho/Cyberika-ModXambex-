@@ -220,6 +220,15 @@ func _run() -> void:
 	if civic_plazas.size() != 1 or civic_plazas[0].get_node_or_null("CivicServiceKiosk/CivicServiceDisplay") == null or civic_plazas[0].get_node_or_null("CivicPlazaLight") == null or civic_plazas[0].find_children("CivicPlazaBench_*", "Node3D", true, false).size() != 2:
 		_fail("A praça cívica central precisa de quiosque, iluminação e dois bancos.")
 		return
+	var civic_solar_arrays := get_tree().get_nodes_in_group("civic_solar_arrays")
+	var civic_solar_panels := get_tree().get_nodes_in_group("civic_solar_panels")
+	if civic_solar_arrays.size() != 1 or civic_solar_panels.size() != 6:
+		_fail("A cobertura da praça precisa de uma matriz fotovoltaica com seis módulos.")
+		return
+	for solar_panel in civic_solar_panels:
+		if solar_panel.get_node_or_null("SolarPanelSurface") == null:
+			_fail("Módulo fotovoltaico sem superfície de células solares: " + solar_panel.name)
+			return
 	var civic_streetscapes := get_tree().get_nodes_in_group("center_civic_streetscape")
 	var civic_streetscape_colliders := get_tree().get_nodes_in_group("center_civic_streetscape_colliders")
 	if civic_streetscapes.size() != 1 or civic_streetscape_colliders.size() != 4:
