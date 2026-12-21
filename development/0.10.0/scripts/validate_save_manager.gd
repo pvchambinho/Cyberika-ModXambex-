@@ -246,7 +246,7 @@ func _run() -> void:
 			_fail("falha ao criar backup durante teste de rotação")
 			return
 	var retained_backups: Array = backup_manager.call("list_backups")
-	if retained_backups.size() > int(backup_manager.get("MAX_BACKUPS")):
+	if retained_backups.size() > 5:
 		_fail("rotação excedeu o limite configurado de backups")
 		return
 	var backup_directory := DirAccess.open("user://backups")
