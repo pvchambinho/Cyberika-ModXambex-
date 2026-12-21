@@ -35,13 +35,16 @@ func create_backup(reason: String = "manual") -> bool:
 	var payload: Dictionary = SaveManager.state.duplicate(true)
 	if not _valid_save_payload(payload):
 		return _set_error("O estado atual não passou na validação.")
+	var checksum := _checksum(payload)
+	if checksum.is_empty():
+		return _set_error("Não foi possível calcular a assinatura SHA-256 do backup.")
 	var timestamp := int(Time.get_unix_time_from_system())
 	var filename := _next_filename(timestamp)
 	var envelope := {
 		"backup_version": BACKUP_VERSION,
 		"created_at_unix": timestamp,
 		"reason": reason,
-		"checksum": _checksum(payload),
+		"checksum": checksum,
 		"save_data": payload
 	}
 	var temporary_path := BACKUP_DIR + "/" + filename + ".tmp"
@@ -128,7 +131,9 @@ func _read_backup(path: String) -> Dictionary:
 	var payload: Variant = envelope.get("save_data", null)
 	if not payload is Dictionary or not _valid_save_payload(payload):
 		return {"valid": false}
-	if str(envelope.get("checksum", "")) != _checksum(payload):
+	var stored_checksum := str(envelope.get("checksum", ""))
+	var calculated_checksum := _checksum(payload)
+	if stored_checksum.is_empty() or calculated_checksum.is_empty() or stored_checksum != calculated_checksum:
 		return {"valid": false}
 	return {
 		"valid": true,
@@ -169,12 +174,19 @@ func _next_filename(timestamp: int) -> String:
 
 func _prune_backups() -> void:
 	var backups := list_backups()
-	if backups.size() <= MAX_BACKUPS:
+	var retained: Dictionary = {}
+	for index in range(mini(MAX_BACKUPS, backups.size())):
+		retained[str(backups[index].get("filename", ""))] = true
+	var directory := DirAccess.open(BACKUP_DIR)
+	if directory == null:
 		return
-	for index in range(MAX_BACKUPS, backups.size()):
-		var filename := str(backups[index].get("filename", ""))
-		if _safe_filename(filename):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(BACKUP_DIR + "/" + filename))
+	for filename in directory.get_files():
+		var is_backup_file := filename.begins_with(FILE_PREFIX) and (filename.ends_with(".json") or filename.ends_with(".tmp"))
+		if not is_backup_file:
+			continue
+		if filename.ends_with(".json") and retained.has(filename):
+			continue
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(BACKUP_DIR + "/" + filename))
 
 func _set_error(message: String) -> bool:
 	last_error = message
