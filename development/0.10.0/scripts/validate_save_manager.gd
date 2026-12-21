@@ -298,6 +298,13 @@ func _run() -> void:
 	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
 		_fail("BackupManager aceitou quantidade negativa no inventário")
 		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_player = malformed_backup.get("player", {}).duplicate(true)
+	malformed_player["inventory"] = [{"id": "medkit", "quantity": 1.5}]
+	malformed_backup["player"] = malformed_player
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou quantidade fracionária no inventário")
+		return
 	save_singleton.call("set_currency", 111, 1, 1)
 	if not bool(backup_manager.call("restore_backup", protected_filename)):
 		_fail("restauração do backup válido falhou: " + str(backup_manager.get("last_error")))
