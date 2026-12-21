@@ -55,8 +55,8 @@ func _initialize() -> void:
 		if zone_id != EXPECTED_ZONES[zone_index] or str(zone.get("name", "")) != EXPECTED_ZONE_NAMES[zone_index]:
 			_fail("As quatro zonas devem manter IDs e nomes canônicos em ordem: " + zone_id)
 			return
-		if not EXPECTED_FACTIONS.has(str(zone.get("faction_id", ""))):
-			_fail("Zona sem facção dominante válida: " + zone_id)
+		if str(zone.get("faction_id", "")) != EXPECTED_FACTIONS[zone_index]:
+			_fail("Cada zona deve manter sua facção canônica correspondente: " + zone_id)
 			return
 		var linked_neighborhoods = zone.get("neighborhood_ids", [])
 		if typeof(linked_neighborhoods) != TYPE_ARRAY or not linked_neighborhoods.is_empty():
@@ -72,19 +72,21 @@ func _initialize() -> void:
 
 	var faction_ids: Dictionary = {}
 	var faction_gangs: Dictionary = {}
-	for faction in factions:
+	for faction_index in range(factions.size()):
+		var faction: Dictionary = factions[faction_index]
 		var faction_id := str(faction.get("id", ""))
 		if faction_id.is_empty() or faction_ids.has(faction_id):
 			_fail("ID de facção vazio ou duplicado: " + faction_id)
 			return
 		faction_ids[faction_id] = true
 		var dominant_zone := str(faction.get("dominant_zone_id", ""))
-		if not zone_ids.has(dominant_zone):
-			_fail("Facção aponta para zona inexistente: " + faction_id)
+		if dominant_zone != EXPECTED_ZONES[faction_index] or not zone_ids.has(dominant_zone):
+			_fail("Cada facção deve manter sua zona dominante canônica: " + faction_id)
 			return
 		var gang_ids: Array = faction.get("gang_ids", [])
-		if gang_ids.size() != 2 or gang_ids[0] == gang_ids[1]:
-			_fail("Cada facção deve conter duas gangues distintas: " + faction_id)
+		var expected_gang_pair := [EXPECTED_GANGS[faction_index * 2], EXPECTED_GANGS[faction_index * 2 + 1]]
+		if gang_ids != expected_gang_pair:
+			_fail("Cada facção deve manter exatamente seu par canônico de gangues: " + faction_id)
 			return
 		faction_gangs[faction_id] = gang_ids
 	for expected_faction in EXPECTED_FACTIONS:
