@@ -44,12 +44,16 @@ func _initialize() -> void:
 		return
 
 	var zone_ids: Dictionary = {}
-	for zone in zones:
+	for zone_index in range(zones.size()):
+		var zone: Dictionary = zones[zone_index]
 		var zone_id := str(zone.get("id", ""))
 		if zone_id.is_empty() or zone_ids.has(zone_id):
 			_fail("ID de zona vazio ou duplicado: " + zone_id)
 			return
 		zone_ids[zone_id] = true
+		if zone_id != EXPECTED_ZONES[zone_index] or str(zone.get("name", "")) != "Zona " + char(65 + zone_index):
+			_fail("As quatro zonas devem manter IDs e nomes canônicos em ordem: " + zone_id)
+			return
 		if not EXPECTED_FACTIONS.has(str(zone.get("faction_id", ""))):
 			_fail("Zona sem facção dominante válida: " + zone_id)
 			return
@@ -153,6 +157,9 @@ func _initialize() -> void:
 		return
 
 	var mapping_policy: Dictionary = parsed.get("mapping_policy", {})
+	if mapping_policy.get("assign_neighborhoods_only_after", "") != "verified_contiguous_cartographic_review":
+		_fail("A atribuição territorial exige revisão cartográfica contínua e verificada.")
+		return
 	if mapping_policy.get("do_not_invent_road_geometry", false) != true:
 		_fail("A política deve proibir geometria viária inventada.")
 		return
@@ -164,9 +171,16 @@ func _initialize() -> void:
 		if int(target_distribution[index]) != EXPECTED_NEIGHBORHOOD_DISTRIBUTION[index]:
 			_fail("Distribuição-alvo dos 15 bairros deve permanecer 4/4/4/3.")
 			return
+	var continuous_world: Dictionary = parsed.get("continuous_world", {})
+	if continuous_world.get("enabled", false) != true or continuous_world.get("travel_mode", "") != "continuous_on_foot" or continuous_world.get("mandatory_district_teleport", true) != false:
+		_fail("A exploração deve permanecer contínua e sem teleporte obrigatório entre distritos.")
+		return
 	var home: Dictionary = parsed.get("player_home", {})
 	if home.get("neighborhood_reference", "") != "Lagoa da Porta":
 		_fail("A residência do protagonista deve permanecer em Lagoa da Porta.")
+		return
+	if home.get("street_reference", "") != "Travessa Maria Alves de Menezes (Maria Mulata)":
+		_fail("A referência de rua da residência deve permanecer identificada corretamente.")
 		return
 	if home.get("street_reference_usage", "") != "cartographic_only":
 		_fail("A referência de rua da residência deve ser usada somente para localização cartográfica.")
