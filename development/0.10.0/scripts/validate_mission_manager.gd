@@ -9,7 +9,7 @@ func _run() -> void:
 	MissionManager.initialize_campaign()
 	await get_tree().process_frame
 	var snapshot := MissionManager.get_mission_snapshot()
-	if snapshot.size() != 6 or snapshot[0].get("status", "") != "active":
+	if snapshot.size() != 8 or snapshot[0].get("status", "") != "active":
 		_fail("a missão introdutória não foi aceita automaticamente")
 		return
 	if MissionManager.report_event("unrelated_event", 1) != 0:
@@ -89,12 +89,37 @@ func _run() -> void:
 		if not MissionManager.claim_reward(str(contract_id)):
 			_fail("Recompensa do contrato territorial não foi resgatada: " + str(contract_id))
 			return
+	# A campanha territorial desbloqueia a história de Downtown e a primeira noite no Jogo do Anjo.
+	var post_contract_status: Dictionary = {}
+	for entry in MissionManager.get_mission_snapshot():
+		post_contract_status[str(entry.get("id", ""))] = str(entry.get("status", ""))
+	if str(post_contract_status.get("angel_welcome", "")) != "active":
+		_fail("concluir as quatro facções não desbloqueou o encontro com o Anjo")
+		return
+	if MissionManager.report_event("angel_owner_contacted", 1) != 1:
+		_fail("conversa com o Anjo não avançou a missão de Downtown")
+		return
+	if not MissionManager.claim_reward("angel_welcome"):
+		_fail("recompensa do encontro com o Anjo não foi resgatada")
+		return
+	post_contract_status.clear()
+	for entry in MissionManager.get_mission_snapshot():
+		post_contract_status[str(entry.get("id", ""))] = str(entry.get("status", ""))
+	if str(post_contract_status.get("angel_search_challenge", "")) != "active":
+		_fail("encontro com o Anjo não desbloqueou o desafio de busca")
+		return
+	if MissionManager.report_event("street_search_completed", 3) != 3:
+		_fail("buscas não avançaram o desafio da primeira noite")
+		return
+	if not MissionManager.claim_reward("angel_search_challenge"):
+		_fail("recompensa da primeira noite não foi resgatada")
+		return
 	var manager_script: Script = load("res://scripts/save_manager.gd")
 	var restored: Node = manager_script.new()
 	get_tree().root.add_child(restored)
 	await get_tree().process_frame
 	var completed: Array = restored.state.get("world", {}).get("completed_missions", [])
-	if not completed.has("first_contact") or not completed.has("street_cleanup") or completed.size() != 6:
+	if not completed.has("first_contact") or not completed.has("street_cleanup") or completed.size() != 8:
 		_fail("missões concluídas não sobreviveram ao recarregamento do save")
 		return
 	restored.queue_free()
