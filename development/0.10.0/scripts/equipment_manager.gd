@@ -50,6 +50,7 @@ func equip_item(item_id: String) -> bool:
 	if category == "weapon":
 		player["equipped_weapon"] = item_id
 		player["weapon_damage"] = int(item.get("weapon_damage", 0))
+		player["weapon_range"] = float(item.get("weapon_range", 14.0))
 	else:
 		player["equipped_armor"] = item_id
 		player["armor_level"] = int(item.get("armor_level", 0))
