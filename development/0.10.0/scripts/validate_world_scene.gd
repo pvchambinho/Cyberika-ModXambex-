@@ -504,6 +504,15 @@ func _run() -> void:
 		_fail("Raider derrotado não foi removido da cena.")
 		return
 	print("WORLD_TEST_STAGE: all search containers validated")
+	# Uma falha de gravação não pode aplicar dano apenas em memória nem deixar morte pendente.
+	var before_failed_player_damage: Dictionary = SaveManager.state.duplicate(true)
+	var hp_before_failed_damage := int(SaveManager.state.get("player", {}).get("hp", 100))
+	SaveManager.save_write_blocked = true
+	player.call("apply_damage", 25)
+	if SaveManager.state != before_failed_player_damage or player.is_dead or int(SaveManager.state.get("player", {}).get("hp", -1)) != hp_before_failed_damage:
+		_fail("Falha de save no dano do protagonista não restaurou HP e estado anterior.")
+		return
+	SaveManager.save_write_blocked = false
 	# A derrota registra o estado pendente; o jogador escolhe retornar gratuitamente para casa.
 	player.global_position = Vector3(4.0, 0.0, 2.0)
 	SaveManager.set_player_transform(player.scene_id, player.global_position, 0.0)
