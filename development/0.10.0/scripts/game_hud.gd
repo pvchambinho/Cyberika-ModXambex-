@@ -295,6 +295,8 @@ func open_contact(contact_id: String) -> void:
 			mode = "clinic"
 		"razor":
 			mode = "missions"
+		"angel_owner":
+			mode = "angel"
 		_:
 			return
 	_open_economy_panel(mode)
@@ -305,6 +307,8 @@ func open_contact(contact_id: String) -> void:
 			_add_service_text("DR. ÍCARO: A cidade machuca. Eu conserto pessoas, mas não faço milagres.")
 		"razor":
 			_add_service_text("RAZOR: Quer trabalho? Limpe as ruas e prove seu valor.")
+		"angel_owner":
+			_add_service_text("O ANJO: Bem-vindo à minha boate. Mostre seu valor no Jogo do Anjo e troque suas fichas por recompensas.")
 
 func _board_accept_mission(mission_id: String) -> void:
 	MissionManager.accept_mission(mission_id)
