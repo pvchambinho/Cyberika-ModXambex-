@@ -159,6 +159,7 @@ func claim_reward(mission_id: String) -> bool:
 	player["hypercoins"] = maxi(0, int(player.get("hypercoins", 0)) + int(rewards.get("hypercoins", 0)))
 	player["angel_tokens"] = maxi(0, int(player.get("angel_tokens", 0)) + int(rewards.get("angel_tokens", 0)))
 	_grant_experience(player, maxi(0, int(rewards.get("xp", 0))))
+	PremiumPassManager.add_progress(maxi(0, int(rewards.get("xp", 0))), "mission:" + mission_id, false)
 	SaveManager.state["player"] = player
 	for item in rewards.get("items", []):
 		if item is Dictionary:
