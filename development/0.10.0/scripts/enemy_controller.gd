@@ -168,7 +168,10 @@ func _update_health_label() -> void:
 		health_label.text = "%s  %d / %d" % [display_name, health, max_health]
 
 func _defeat() -> void:
-	var player: Dictionary = SaveManager.state.get("player", {})
+	# Uma derrota concede XP, créditos, progresso de missão e pontos do Anjo
+	# como uma única transação. Se o save falhar, nenhum prêmio parcial fica em memória.
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
+	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
 	player["experience"] = int(player.get("experience", 0)) + xp_reward
 	player["credits"] = int(player.get("credits", 0)) + credit_reward
 	player["kills"] = int(player.get("kills", 0)) + 1
@@ -182,11 +185,16 @@ func _defeat() -> void:
 	player["experience"] = xp
 	player["level"] = level
 	SaveManager.state["player"] = player
-	MissionManager.report_event("raider_defeated", 1)
+	MissionManager.report_event("raider_defeated", 1, false)
 	if not gang_id.is_empty():
-		MissionManager.report_event("gang_defeated_" + gang_id, 1)
-	AngelGameManager.add_points(25, "enemy elimination")
+		MissionManager.report_event("gang_defeated_" + gang_id, 1, false)
+	AngelGameManager.add_points(25, "enemy elimination", false)
 	if randf() < 0.55:
 		SaveManager.add_inventory_item("scrap", 1)
-	SaveManager.save_game()
-	queue_free()
+	if SaveManager.save_game():
+		queue_free()
+		return
+	SaveManager.state = previous_state
+	health = 1
+	_update_health_label()
+	push_warning("EnemyController: recompensa revertida porque o salvamento falhou; inimigo permanece no mundo.")
