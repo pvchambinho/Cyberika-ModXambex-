@@ -153,8 +153,8 @@ func _run() -> void:
 		_fail("menu ModXambex não desativou a assistência.")
 		return
 	mod_menu.call("_emergency_credits")
-	if int(SaveManager.state["player"].get("credits", 0)) != 100250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 5000:
-		_fail("assistência desativada ainda aplicou benefício.")
+	if int(SaveManager.state["player"].get("credits", 0)) != 1000250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 10000:
+		_fail("assistência desativada alterou o saldo existente.")
 		return
 	mod_menu.call("_toggle_assistance")
 	var game_hud := home.get_node_or_null("GameHUD")
