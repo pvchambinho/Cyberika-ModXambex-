@@ -22,6 +22,7 @@ func _ready() -> void:
 	_spawn_zone_gangs()
 	_build_contacts()
 	_build_home_entry_portal()
+	_build_angel_club_entry()
 	_build_camera()
 	_build_hud()
 	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
@@ -564,6 +565,25 @@ func _build_home_entry_portal() -> void:
 	var collision := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(3.0, 2.5, 1.8)
+	collision.shape = shape
+	portal.add_child(collision)
+	add_child(portal)
+
+
+func _build_angel_club_entry() -> void:
+	# Boate do Anjo no núcleo central de Downtown; interior próprio e salvável.
+	var origin := Vector3(18.0, 0.0, -10.0)
+	_build_facade(origin, Vector3(9.0, 7.0, 5.0), Color(0.075, 0.045, 0.12), "BOATE DO ANJO", Color(0.22, 0.72, 1.0))
+	var portal := Area3D.new()
+	portal.name = "AngelClubEntryPortal"
+	portal.set_script(load("res://scripts/door_portal.gd"))
+	portal.destination_scene = "res://scenes/angel_club.tscn"
+	portal.destination_scene_id = "downtown_angel_club"
+	portal.destination_spawn = Vector3(0.0, 0.0, 7.0)
+	portal.position = origin + Vector3(0.0, 0.0, 3.4)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(3.2, 2.5, 1.8)
 	collision.shape = shape
 	portal.add_child(collision)
 	add_child(portal)
