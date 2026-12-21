@@ -29,6 +29,7 @@ func _initialize() -> void:
 	var faction_ids: Dictionary = {}
 	var expected_faction_ids := ["faction_a", "faction_b", "faction_c", "faction_d"]
 	var expected_zone_ids := ["zone_a", "zone_b", "zone_c", "zone_d"]
+	var expected_gang_pairs := [["gang_a1", "gang_a2"], ["gang_b1", "gang_b2"], ["gang_c1", "gang_c2"], ["gang_d1", "gang_d2"]]
 	for faction_index in range(factions.size()):
 		var faction: Dictionary = factions[faction_index]
 		var faction_id := str(faction.get("id", ""))
@@ -39,7 +40,7 @@ func _initialize() -> void:
 			_fail("IDs e zonas das quatro facções devem permanecer no pareamento canônico.")
 			return
 		faction_ids[faction_id] = 0
-		var expected_pair := ["gang_%s1" % char(97 + faction_index), "gang_%s2" % char(97 + faction_index)]
+		var expected_pair: Array = expected_gang_pairs[faction_index]
 		if faction.get("gang_ids", []) != expected_pair:
 			_fail("Cada facção deve manter seu par canônico de gangues.")
 			return
