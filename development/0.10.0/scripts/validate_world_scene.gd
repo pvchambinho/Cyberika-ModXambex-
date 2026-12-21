@@ -525,6 +525,21 @@ func _run() -> void:
 	if saved_death_position.size() != 3 or not Vector3(float(saved_death_position[0]), float(saved_death_position[1]), float(saved_death_position[2])).is_equal_approx(Vector3(4.0, 0.0, 2.0)):
 		_fail("Local exato da derrota não foi persistido.")
 		return
+	# Uma falha ao salvar a revivificação deve restaurar também a transformação física.
+	var revive_player_data: Dictionary = SaveManager.state.get("player", {})
+	revive_player_data["hypercoins"] = maxi(2, int(revive_player_data.get("hypercoins", 0)))
+	SaveManager.state["player"] = revive_player_data
+	var before_failed_revive_state: Dictionary = SaveManager.state.duplicate(true)
+	var before_failed_revive_position: Vector3 = player.global_position + Vector3(2.0, 0.0, 0.0)
+	var before_failed_revive_velocity := Vector3(1.0, 0.0, 0.0)
+	player.global_position = before_failed_revive_position
+	player.velocity = before_failed_revive_velocity
+	SaveManager.save_write_blocked = true
+	var failed_revive_result: bool = player.call("revive_at_death")
+	if failed_revive_result or SaveManager.state != before_failed_revive_state or not player.global_position.is_equal_approx(before_failed_revive_position) or not player.velocity.is_equal_approx(before_failed_revive_velocity) or not player.is_dead:
+		_fail("Falha de save na revivificação não restaurou estado, posição, velocidade e derrota.")
+		return
+	SaveManager.save_write_blocked = false
 	if not player.call("return_home_after_death", false):
 		_fail("Retorno gratuito à residência falhou.")
 		return
