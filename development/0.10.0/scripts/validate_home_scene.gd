@@ -2,8 +2,14 @@ extends Node
 ## Instancia a residência em headless com os autoloads do projeto e valida sistemas conectados.
 ## Esta integração cobre residência, inventário, menu, HUD e dano de combate com os autoloads reais.
 
-class CombatTarget extends Node3D:
+class CombatTarget extends CharacterBody3D:
 	var health := 100
+	func _init() -> void:
+		var collider := CollisionShape3D.new()
+		var sphere := SphereShape3D.new()
+		sphere.radius = 0.45
+		collider.shape = sphere
+		add_child(collider)
 	func take_damage(amount: int) -> void:
 		health -= amount
 
@@ -243,6 +249,8 @@ func _run() -> void:
 	if combat == null:
 		_fail("Componente de combate do protagonista não foi instanciado.")
 		return
+	# Usa um alvo com corpo físico real em um trecho livre, como os inimigos do jogo.
+	player.global_position = Vector3(35.0, 0.0, 35.0)
 	var target := CombatTarget.new()
 	target.add_to_group("enemies")
 	add_child(target)
