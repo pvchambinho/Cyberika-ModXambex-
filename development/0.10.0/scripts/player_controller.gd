@@ -9,16 +9,33 @@ extends CharacterBody3D
 @export var scene_id: String = "lagoa_da_porta_outside"
 
 var autosave_elapsed := 0.0
+var is_dead := false
+var death_position := Vector3.ZERO
 const AUTOSAVE_INTERVAL := 15.0
+const REVIVE_HYPERCOIN_COST := 2
+const HOME_SCENE := "res://scenes/home_interior.tscn"
 
 func _ready() -> void:
-	if SaveManager.state.get("player", {}).get("scene_id", "") == scene_id:
+	var saved_player: Dictionary = SaveManager.state.get("player", {})
+	if saved_player.get("scene_id", "") == scene_id:
 		global_position = SaveManager.get_player_position()
-		visual_root.rotation.y = float(SaveManager.state["player"].get("rotation_y", 0.0))
+		visual_root.rotation.y = float(saved_player.get("rotation_y", 0.0))
+	if bool(saved_player.get("death_pending", false)):
+		var saved_death: Variant = saved_player.get("death_position", [global_position.x, global_position.y, global_position.z])
+		if saved_death is Array and saved_death.size() == 3:
+			death_position = Vector3(float(saved_death[0]), float(saved_death[1]), float(saved_death[2]))
+		else:
+			death_position = global_position
+		is_dead = true
+		velocity = Vector3.ZERO
+		call_deferred("_present_pending_death")
 
 @onready var visual_root: Node3D = $VisualRoot
 
 func _physics_process(delta: float) -> void:
+	if is_dead:
+		velocity = Vector3.ZERO
+		return
 	var input_2d := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	var direction := Vector3(input_2d.x, 0.0, input_2d.y)
 	if direction.length_squared() > 1.0:
@@ -60,20 +77,74 @@ func _notification(what: int) -> void:
 
 
 func apply_damage(amount: int) -> void:
-	if amount <= 0:
+	if amount <= 0 or is_dead:
 		return
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	var protection := int(player_data.get("armor_level", 0))
 	var hp := int(player_data.get("hp", 100))
-	var max_hp := int(player_data.get("max_hp", 100))
+	var max_hp := maxi(1, int(player_data.get("max_hp", 100)))
 	hp = maxi(0, hp - maxi(1, amount - protection))
-	if hp <= 0:
-		hp = max_hp
-		player_data["credits"] = maxi(0, int(player_data.get("credits", 0)) - 50)
-		global_position = Vector3(0, 0, 3)
-		velocity = Vector3.ZERO
 	player_data["hp"] = hp
+	if hp <= 0:
+		is_dead = true
+		velocity = Vector3.ZERO
+		death_position = global_position
+		player_data["death_pending"] = true
+		player_data["death_position"] = [death_position.x, death_position.y, death_position.z]
 	SaveManager.state["player"] = player_data
-	# Persistir o ponto de reaparecimento evita voltar ao local da derrota após reiniciar.
+	if not SaveManager.save_game():
+		push_error("PlayerController: não foi possível persistir o estado após dano.")
+	if hp <= 0:
+		_present_pending_death()
+
+func _present_pending_death() -> void:
+	var hud := get_tree().get_first_node_in_group("game_hud")
+	if is_instance_valid(hud) and hud.has_method("open_death_choices"):
+		hud.call("open_death_choices", self)
+
+func revive_at_death() -> bool:
+	if not is_dead:
+		return false
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
+	var player_data: Dictionary = SaveManager.state.get("player", {})
+	var balance := int(player_data.get("hypercoins", 0))
+	if balance < REVIVE_HYPERCOIN_COST:
+		return false
+	player_data["hypercoins"] = balance - REVIVE_HYPERCOIN_COST
+	player_data["hp"] = maxi(1, int(player_data.get("max_hp", 100)))
+	player_data["death_pending"] = false
+	player_data.erase("death_position")
+	SaveManager.state["player"] = player_data
+	global_position = death_position
+	velocity = Vector3.ZERO
 	SaveManager.set_player_transform(scene_id, global_position, visual_root.rotation.y)
-	SaveManager.save_game()
+	if not SaveManager.save_game():
+		SaveManager.state = previous_state
+		return false
+	is_dead = false
+	return true
+
+func return_home_after_death() -> bool:
+	if not is_dead:
+		return false
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
+	var previous_scene_id := scene_id
+	var previous_position := global_position
+	var player_data: Dictionary = SaveManager.state.get("player", {})
+	player_data["hp"] = maxi(1, int(player_data.get("max_hp", 100)))
+	player_data["death_pending"] = false
+	player_data.erase("death_position")
+	SaveManager.state["player"] = player_data
+	var home_spawn := Vector3(0, 0, 1.0)
+	SaveManager.set_player_transform("lagoa_da_porta_home", home_spawn, 0.0)
+	if not SaveManager.save_game():
+		SaveManager.state = previous_state
+		return false
+	var result := get_tree().change_scene_to_file(HOME_SCENE)
+	if result != OK:
+		SaveManager.state = previous_state
+		SaveManager.set_player_transform(previous_scene_id, previous_position, visual_root.rotation.y)
+		SaveManager.save_game()
+		push_error("PlayerController: não foi possível retornar à residência.")
+		return false
+	return true

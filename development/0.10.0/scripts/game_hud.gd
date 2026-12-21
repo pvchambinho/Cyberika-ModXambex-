@@ -22,6 +22,10 @@ var mission_action_id := ""
 var mission_action_status := ""
 var backup_confirmation: ConfirmationDialog
 var selected_backup_filename := ""
+var death_panel: PanelContainer
+var death_description: Label
+var death_revive_button: Button
+var death_player: Node3D
 
 func _ready() -> void:
 	add_to_group("game_hud")
@@ -122,6 +126,7 @@ func _build_hud() -> void:
 	inv_stack.add_child(close)
 	inventory_panel.visible = false
 	_build_service_access()
+	_build_death_choices()
 
 func _build_service_access() -> void:
 	var row := HBoxContainer.new()
@@ -572,3 +577,78 @@ func _confirm_backup_restore() -> void:
 	_refresh_stats()
 	_open_economy_panel("backups")
 	_add_service_text("Backup restaurado com sucesso." if success else "Restauração cancelada: " + BackupManager.last_error)
+
+
+func _build_death_choices() -> void:
+	var overlay := ColorRect.new()
+	overlay.name = "DeathOverlay"
+	overlay.color = Color(0.005, 0.008, 0.018, 0.88)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(overlay)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(center)
+	death_panel = PanelContainer.new()
+	death_panel.custom_minimum_size = Vector2(480, 270)
+	death_panel.add_theme_stylebox_override("panel", _panel_style())
+	center.add_child(death_panel)
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 24)
+	margin.add_theme_constant_override("margin_right", 24)
+	margin.add_theme_constant_override("margin_top", 20)
+	margin.add_theme_constant_override("margin_bottom", 20)
+	death_panel.add_child(margin)
+	var stack := VBoxContainer.new()
+	stack.add_theme_constant_override("separation", 12)
+	margin.add_child(stack)
+	var title := Label.new()
+	title.text = "SINAL VITAL PERDIDO"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 23)
+	title.add_theme_color_override("font_color", Color(1.0, 0.38, 0.34))
+	stack.add_child(title)
+	death_description = Label.new()
+	death_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	death_description.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stack.add_child(death_description)
+	var home_button := Button.new()
+	home_button.text = "VOLTAR PARA CASA — GRATUITO"
+	home_button.custom_minimum_size = Vector2(0, 42)
+	home_button.pressed.connect(_choose_return_home)
+	stack.add_child(home_button)
+	death_revive_button = Button.new()
+	death_revive_button.text = "REVIVER AQUI — 2 HYPERCOINS"
+	death_revive_button.custom_minimum_size = Vector2(0, 42)
+	death_revive_button.pressed.connect(_choose_revive_here)
+	stack.add_child(death_revive_button)
+	death_panel.visible = false
+	overlay.visible = false
+
+func open_death_choices(player: Node3D) -> void:
+	death_player = player
+	var balance := int(SaveManager.state.get("player", {}).get("hypercoins", 0))
+	death_description.text = "Você foi derrotado. Escolha onde continuar.\nHypercoins disponíveis: %d" % balance
+	death_revive_button.disabled = balance < 2
+	death_revive_button.tooltip_text = "São necessárias 2 Hypercoins." if balance < 2 else "Pague 2 Hypercoins para voltar ao local da derrota."
+	death_panel.get_parent().get_parent().visible = true
+	death_panel.visible = true
+
+func _close_death_choices() -> void:
+	death_panel.visible = false
+	death_panel.get_parent().get_parent().visible = false
+
+func _choose_return_home() -> void:
+	if is_instance_valid(death_player) and death_player.has_method("return_home_after_death"):
+		if death_player.call("return_home_after_death"):
+			_close_death_choices()
+		else:
+			death_description.text = "Não foi possível salvar o retorno. Tente novamente."
+
+func _choose_revive_here() -> void:
+	if is_instance_valid(death_player) and death_player.has_method("revive_at_death"):
+		if death_player.call("revive_at_death"):
+			_close_death_choices()
+			_refresh_stats()
+		else:
+			death_description.text = "Reviver indisponível: são necessárias 2 Hypercoins e um salvamento válido."
