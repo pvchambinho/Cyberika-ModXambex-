@@ -97,11 +97,29 @@ func _run() -> void:
 	if furniture_colliders.size() < 13:
 		_fail("Colisões dos móveis principais não foram integradas aos cômodos.")
 		return
-	var storage := home.get_node_or_null("HomeStorage")
-	if storage == null:
-		_fail("Armário de armazenamento interativo não foi instanciado.")
-		return
-	SaveManager.new_game()
+\tvar storage := home.get_node_or_null("HomeStorage")
+\tif storage == null:
+\t\t_fail("Armário de armazenamento interativo não foi instanciado.")
+\t\treturn
+\tvar rest_station := home.get_node_or_null("HomeRestStation")
+\tif rest_station == null:
+\t\t_fail("Ponto de descanso junto à cama não foi instanciado.")
+\t\treturn
+\tSaveManager.new_game()
+\tvar injured_player: Dictionary = SaveManager.state["player"].duplicate(true)
+\tinjured_player["hp"] = 42
+\tSaveManager.state["player"] = injured_player
+\trest_station.call("_rest")
+\tif int(SaveManager.state["player"].get("hp", 0)) != 100 or int(SaveManager.state["home"].get("last_rest_unix", 0)) <= 0:
+\t\t_fail("descanso não restaurou vida ou não persistiu o intervalo.")
+\t\treturn
+\tinjured_player = SaveManager.state["player"].duplicate(true)
+\tinjured_player["hp"] = 25
+\tSaveManager.state["player"] = injured_player
+\trest_station.call("_rest")
+\tif int(SaveManager.state["player"].get("hp", 0)) != 25:
+\t\t_fail("intervalo de descanso permitiu recuperar vida repetidamente.")
+\t\treturn
 	SaveManager.add_inventory_item("scrap", 2)
 	storage.call("_deposit", "scrap", 2)
 	var stored_after_deposit := SaveManager.get_home_storage()

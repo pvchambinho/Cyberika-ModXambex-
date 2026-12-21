@@ -13,6 +13,7 @@ func _ready() -> void:
 	_spawn_player()
 	_build_exit()
 	_build_storage_point()
+	_build_rest_station()
 	_build_camera_and_hud()
 	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
 	add_child(touch_controls)
@@ -171,6 +172,21 @@ func _build_camera_and_hud() -> void:
 	hint.add_theme_font_size_override("font_size", 18)
 	hint.add_theme_color_override("font_color", Color(0.65, 0.91, 1.0))
 	layer.add_child(hint)
+
+
+
+func _build_rest_station() -> void:
+	# Interação junto à cama: recuperação persistente com intervalo de quatro horas.
+	var station := Area3D.new()
+	station.name = "HomeRestStation"
+	station.set_script(load("res://scripts/home_rest_station.gd"))
+	station.position = Vector3(-5.45, 0.0, 1.15)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 1.55
+	collision.shape = shape
+	station.add_child(collision)
+	add_child(station)
 
 
 func _build_storage_point() -> void:
