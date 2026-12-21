@@ -11,20 +11,37 @@ func _initialize() -> void:
 	if not parsed is Dictionary:
 		_fail("JSON de facções inválido.")
 		return
+	if str(parsed.get("status", "")) != "creative_draft_pending_user_review":
+		_fail("O roster deve permanecer identificado como rascunho aguardando revisão do usuário.")
+		return
+	var world_rules: Dictionary = parsed.get("world_rules", {})
+	if int(world_rules.get("faction_count", 0)) != 4 or int(world_rules.get("gang_count", 0)) != 8 or int(world_rules.get("gangs_per_faction", 0)) != 2:
+		_fail("As regras declaradas devem corresponder a quatro facções, oito gangues e duas por facção.")
+		return
+	if world_rules.get("neighborhood_assignments", "") != "pending_verified_cartography" or world_rules.get("central_core_is_not_a_faction_zone", false) != true:
+		_fail("O roster não pode atribuir bairros reais nem transformar o Centro em zona de facção.")
+		return
 	var factions: Array = parsed.get("factions", [])
 	var gangs: Array = parsed.get("gangs", [])
 	if factions.size() != 4 or gangs.size() != 8:
 		_fail("O rascunho precisa manter quatro facções e oito gangues.")
 		return
 	var faction_ids: Dictionary = {}
-	for faction in factions:
+	var expected_faction_ids := ["faction_a", "faction_b", "faction_c", "faction_d"]
+	var expected_zone_ids := ["zone_a", "zone_b", "zone_c", "zone_d"]
+	for faction_index in range(factions.size()):
+		var faction: Dictionary = factions[faction_index]
 		var faction_id := str(faction.get("id", ""))
 		if faction_id.is_empty() or faction_ids.has(faction_id):
 			_fail("ID de facção vazio ou duplicado.")
 			return
+		if faction_id != expected_faction_ids[faction_index] or str(faction.get("zone_id", "")) != expected_zone_ids[faction_index]:
+			_fail("IDs e zonas das quatro facções devem permanecer no pareamento canônico.")
+			return
 		faction_ids[faction_id] = 0
-		if str(faction.get("zone_id", "")).is_empty() or faction.get("gang_ids", []).size() != 2:
-			_fail("Cada facção deve dominar uma zona e conter duas gangues.")
+		var expected_pair := ["gang_%s1" % char(97 + faction_index), "gang_%s2" % char(97 + faction_index)]
+		if faction.get("gang_ids", []) != expected_pair:
+			_fail("Cada facção deve manter seu par canônico de gangues.")
 			return
 	var gang_ids: Dictionary = {}
 	var allowed_archetypes := ["scout", "armored_guard", "technician", "bruiser", "disruptor", "infiltrator", "roadblocker", "raider"]
