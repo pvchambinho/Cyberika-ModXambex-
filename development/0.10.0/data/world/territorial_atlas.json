@@ -136,7 +136,7 @@
         "name": "Santa Rita",
         "zone_id": null,
         "mapping_status": "pending_verified_cartography",
-        "reference_orientation": "west",
+        "reference_orientation": "west_southwest",
         "orientation_evidence": "ufs_figure_06_2022",
         "orientation_precision": "approximate_visual_reference_not_geometry"
       },
@@ -145,7 +145,7 @@
         "name": "Pinheiro",
         "zone_id": null,
         "mapping_status": "pending_verified_cartography",
-        "reference_orientation": "west_southwest",
+        "reference_orientation": "west",
         "orientation_evidence": "ufs_figure_06_2022",
         "orientation_precision": "approximate_visual_reference_not_geometry"
       },
