@@ -46,6 +46,7 @@ func search_spot(spot_id: String, kind: String, save_now: bool = true) -> bool:
 	angel["searched_spots"] = searched
 	angel["points"] = int(angel.get("points", 0)) + activity_points
 	angel["shared_points"] = int(angel.get("shared_points", 0)) + activity_points
+	PremiumPassManager.add_progress(activity_points, "angel:" + spot_id, false)
 	SaveManager.state["angel_game"] = angel
 	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
 	player["credits"] = int(player.get("credits", 0)) + randi_range(8, 24)
