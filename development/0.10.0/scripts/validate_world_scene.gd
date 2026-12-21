@@ -247,17 +247,29 @@ func _run() -> void:
 			_fail("Módulo de fachada associado a distrito inválido: " + facade_zone)
 			return
 		facade_zones[facade_zone] = int(facade_zones.get(facade_zone, 0)) + 1
-		if facade_module.get_child_count() != 14:
-			_fail("Módulo de fachada sem quatro janelas, quatro peitoris, duas unidades e dois frisos de cobertura: " + facade_zone)
+		# 12 malhas: quatro janelas, quatro peitoris, duas unidades e dois frisos.
+		if facade_module.get_child_count() != 12:
+			_fail("Módulo de fachada deve conter exatamente 12 componentes visuais: " + facade_zone)
 			return
 		for window_name in ["UpperWindow_1_1", "UpperWindow_1_2", "UpperWindow_2_1", "UpperWindow_2_2"]:
 			var facade_window := facade_module.get_node_or_null(window_name)
 			if facade_window == null or not facade_window is MeshInstance3D:
 				_fail("Janela visual ausente no módulo de fachada: " + facade_zone)
 				return
+		for sill_name in ["WindowSill_1_1", "WindowSill_1_2", "WindowSill_2_1", "WindowSill_2_2"]:
+			var facade_sill := facade_module.get_node_or_null(sill_name)
+			if facade_sill == null or not facade_sill is MeshInstance3D:
+				_fail("Peitoril visual ausente no módulo de fachada: " + facade_zone)
+				return
 		for unit_name in ["RoofClimateUnit_01", "RoofClimateUnit_02"]:
-			if facade_module.get_node_or_null(unit_name) == null:
+			var climate_unit := facade_module.get_node_or_null(unit_name)
+			if climate_unit == null or not climate_unit is MeshInstance3D:
 				_fail("Unidade técnica de cobertura ausente: " + facade_zone)
+				return
+		for trim_name in ["RoofClimateTrim_01", "RoofClimateTrim_02"]:
+			var climate_trim := facade_module.get_node_or_null(trim_name)
+			if climate_trim == null or not climate_trim is MeshInstance3D:
+				_fail("Friso luminoso de cobertura ausente: " + facade_zone)
 				return
 	for facade_zone in expected_zones:
 		if int(facade_zones.get(facade_zone, 0)) != 2:

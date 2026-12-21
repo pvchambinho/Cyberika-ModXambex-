@@ -573,7 +573,8 @@ func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, ti
 				dark
 			)
 			ac_unit.name = "RoofClimateUnit_%02d" % (unit_index + 1)
-			_box(facade_module, Vector3(0.72, 0.08, 0.08), Vector3(unit_x, height + 0.34, -0.27), facade_glow)
+			var roof_trim := _box(facade_module, Vector3(0.72, 0.08, 0.08), Vector3(unit_x, height + 0.34, -0.27), facade_glow)
+			roof_trim.name = "RoofClimateTrim_%02d" % (unit_index + 1)
 		if index == 0:
 			var sign := Label3D.new()
 			sign.name = "DistrictIdentitySign"
