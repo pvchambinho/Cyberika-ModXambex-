@@ -43,7 +43,7 @@ func _attack() -> void:
 			best_distance = distance
 			best_target = enemy
 	if is_instance_valid(best_target):
-		best_target.call("take_damage", damage)
+		best_target.call("take_damage", damage, actor.global_position)
 
 
 func _has_line_of_sight(enemy: Node3D) -> bool:

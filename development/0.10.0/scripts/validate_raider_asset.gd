@@ -22,8 +22,7 @@ func _initialize() -> void:
 	model.queue_free()
 	await process_frame
 
-	# Smoke test do comportamento novo: dano não letal deve reduzir vida e
-	# iniciar a janela de hit-stun, sem acionar a rotina de derrota/recompensa.
+	# Dano não letal deve reduzir vida, iniciar hit-stun e produzir reação direcional.
 	var enemy_scene: PackedScene = load("res://scenes/raider.tscn")
 	if enemy_scene == null:
 		_fail("Cena jogável do raider não pôde ser carregada.")
@@ -32,10 +31,13 @@ func _initialize() -> void:
 	if enemy == null:
 		_fail("Cena do raider não instancia CharacterBody3D.")
 		return
+	var attacker := Node3D.new()
+	attacker.position = Vector3(-2.0, 0.0, 0.0)
+	root.add_child(attacker)
 	root.add_child(enemy)
 	await process_frame
 	var initial_health := int(enemy.get("health"))
-	enemy.call("take_damage", 10)
+	enemy.call("take_damage", 10, attacker.global_position)
 	if int(enemy.get("health")) != initial_health - 10:
 		_fail("Dano não letal não reduziu a vida do raider corretamente.")
 		return
@@ -49,12 +51,17 @@ func _initialize() -> void:
 	if hit_animator == null or hit_animator.current_animation != "hit" or not hit_animator.is_playing():
 		_fail("AnimationPlayer não está reproduzindo efetivamente o clip hit.")
 		return
+	var knockback_velocity: Vector3 = enemy.get("velocity")
+	if knockback_velocity.x <= 0.1 or absf(knockback_velocity.z) > 0.1:
+		_fail("Impacto não empurrou o raider para longe da origem do golpe.")
+		return
 	if int(enemy.get("health")) <= 0 or not enemy.is_in_group("enemies"):
 		_fail("A reação de impacto removeu ou derrotou indevidamente o inimigo.")
 		return
 	enemy.queue_free()
+	attacker.queue_free()
 	await process_frame
-	print("RAIDER_COMBAT_OK: non-lethal hit reduces health and starts hit-stun.")
+	print("RAIDER_COMBAT_OK: hit-stun, hit animation and directional knockback.")
 	quit(0)
 
 func _fail(message: String) -> void:

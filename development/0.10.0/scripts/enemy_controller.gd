@@ -22,6 +22,7 @@ var health: int
 var attack_timer := 0.0
 var hit_stun_left := 0.0
 const HIT_STUN_DURATION := 0.24
+const HIT_KNOCKBACK_SPEED := 3.4
 var patrol_origin: Vector3
 var patrol_destination: Vector3
 var patrol_pause_left := 0.0
@@ -181,13 +182,20 @@ func _on_animation_finished(clip: StringName) -> void:
 			animator.play("idle", 0.12)
 			current_animation = "idle"
 
-func take_damage(amount: int) -> void:
+func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
 	if amount <= 0 or health <= 0:
 		return
 	health = maxi(0, health - amount)
 	_update_health_label()
 	if health > 0:
 		hit_stun_left = HIT_STUN_DURATION
+		# O impacto empurra o raider para longe da origem do golpe durante o hit-stun.
+		var knockback_direction := global_position - source_position
+		knockback_direction.y = 0.0
+		if knockback_direction.length_squared() > 0.0001:
+			knockback_direction = knockback_direction.normalized()
+			velocity.x = knockback_direction.x * HIT_KNOCKBACK_SPEED
+			velocity.z = knockback_direction.z * HIT_KNOCKBACK_SPEED
 		_play("hit")
 	if health <= 0:
 		_defeat()
