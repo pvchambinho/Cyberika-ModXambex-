@@ -52,6 +52,7 @@ jobs:
           test -s development/0.10.0/scripts/visual_foundation.gd
           test -s development/0.10.0/scripts/premium_pass_manager.gd
           test -s development/0.10.0/scripts/validate_premium_pass.gd
+          test -s development/0.10.0/scenes/validate_premium_pass.tscn
           test -s development/0.10.0/scripts/mission_manager.gd
           test -s development/0.10.0/scripts/validate_mission_manager.gd
           test -s development/0.10.0/scenes/validate_mission_manager.tscn
@@ -108,7 +109,7 @@ jobs:
 
       - name: Validate 50-level Premium Pass progression and rewards
         run: |
-          godot --headless --path development/0.10.0 --script res://scripts/validate_premium_pass.gd
+          godot --headless --path development/0.10.0 res://scenes/validate_premium_pass.tscn
 
       - name: Validate local save and restore cycle
         run: |
