@@ -1190,6 +1190,19 @@ func _build_zone_streetscape(parent: Node3D, zone_id: String, tint: Color) -> vo
 				_cylinder(post, 0.19, 0.12, Vector3(0.0, 2.05, 0.0), glow)
 		var base_ring := _cylinder(post, 0.17, 0.055, Vector3(0.0, 0.34, 0.0), accent)
 		base_ring.name = "FactionBaseRing"
+		# Placa de identificação legível aproxima a assinatura da escala de rua.
+		var plaque := _box(post, Vector3(0.62, 0.28, 0.07), Vector3(0.0, 0.78, 0.18), dark)
+		plaque.name = "FixtureFactionPlaque"
+		var plaque_text := Label3D.new()
+		plaque_text.name = "FixtureFactionCode"
+		plaque_text.text = str({"zone_a": "VERTICE", "zone_b": "FORJA", "zone_c": "NEBULA", "zone_d": "MARE"}.get(zone_id, "ZONA"))
+		plaque_text.font_size = 10
+		plaque_text.pixel_size = 0.004
+		plaque_text.position = Vector3(0.0, 0.78, 0.225)
+		plaque_text.modulate = tint.lightened(0.32)
+		plaque_text.outline_size = 3
+		plaque_text.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		post.add_child(plaque_text)
 
 func _add_world_boundary(boundary_name: String, origin: Vector3, dimensions: Vector3) -> void:
 	var boundary := StaticBody3D.new()

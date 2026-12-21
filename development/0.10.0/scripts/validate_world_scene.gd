@@ -362,6 +362,16 @@ func _run() -> void:
 		if not expected_zones.has(streetscape_zone) or streetscape_zones.has(streetscape_zone) or streetscape.get_child_count() != 4:
 			_fail("Mobiliário territorial ausente, duplicado ou incompleto: " + streetscape_zone)
 			return
+		for fixture_index in range(4):
+			var fixture := streetscape.get_node_or_null("TerritorialFixture_%02d" % (fixture_index + 1)) as Node3D
+			if fixture == null or fixture.get_child_count() < 8:
+				_fail("Marco de rua sem componentes de identidade completos: " + streetscape_zone)
+				return
+			var plaque := fixture.get_node_or_null("FixtureFactionPlaque") as MeshInstance3D
+			var plaque_text := fixture.get_node_or_null("FixtureFactionCode") as Label3D
+			if plaque == null or plaque_text == null or plaque_text.text.is_empty():
+				_fail("Placa de facção ausente em marco de rua: " + streetscape_zone)
+				return
 		streetscape_zones[streetscape_zone] = true
 	# Cada distrito apresenta duas bandeiras com sigla e nome da facção.
 	var faction_banners := get_tree().get_nodes_in_group("zone_faction_banners")
