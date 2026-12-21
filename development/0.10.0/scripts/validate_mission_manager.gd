@@ -24,6 +24,15 @@ func _run() -> void:
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	var level_before := int(SaveManager.state.get("player", {}).get("level", 1))
 	var max_hp_before := int(SaveManager.state.get("player", {}).get("max_hp", 100))
+	var state_before_failed_claim := SaveManager.state.duplicate(true)
+	SaveManager.save_write_blocked = true
+	if MissionManager.claim_reward("first_contact"):
+		_fail("resgate foi aceito mesmo com gravação bloqueada")
+		return
+	if SaveManager.state != state_before_failed_claim:
+		_fail("falha de gravação não reverteu créditos, XP, itens e estado da missão")
+		return
+	SaveManager.save_write_blocked = false
 	if not MissionManager.claim_reward("first_contact"):
 		_fail("recompensa da missão introdutória não foi resgatada")
 		return
