@@ -58,6 +58,12 @@ class VirtualJoystick extends Control:
 			_update_vector(event.position)
 			accept_event()
 
+	func cancel_input() -> void:
+		touch_index = -1
+		mouse_active = false
+		active = false
+		_update_vector(size * 0.5)
+
 	func _update_vector(pointer: Vector2) -> void:
 		var center := size * 0.5
 		var offset := pointer - center
@@ -72,8 +78,11 @@ class VirtualJoystick extends Control:
 		vector_changed.emit(vector)
 		queue_redraw()
 
+var movement_joystick: VirtualJoystick
+
 func _ready() -> void:
 	var joystick := VirtualJoystick.new()
+	movement_joystick = joystick
 	joystick.name = "MovementJoystick"
 	joystick.anchor_left = 0.0
 	joystick.anchor_top = 1.0
@@ -84,6 +93,13 @@ func _ready() -> void:
 	add_child(joystick)
 	_build_action_button("interact", "E", Vector2(-104, -142))
 	_build_action_button("attack", "⚔", Vector2(-104, -230))
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		if is_instance_valid(movement_joystick):
+			movement_joystick.cancel_input()
+		for action in ["move_left", "move_right", "move_up", "move_down", "interact", "attack"]:
+			Input.action_release(action)
 
 func _set_move_vector(value: Vector2) -> void:
 	for action in ["move_left", "move_right", "move_up", "move_down"]:
