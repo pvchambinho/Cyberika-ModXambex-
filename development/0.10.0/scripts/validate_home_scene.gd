@@ -143,7 +143,7 @@ func _run() -> void:
 		return
 	SaveManager.new_game()
 	mod_menu.call("_emergency_credits")
-	if int(SaveManager.state["player"].get("credits", 0)) != 100250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 5000:
+	if int(SaveManager.state["player"].get("credits", 0)) != 1000250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 10000:
 		_fail("menu ModXambex não aplicou os três auxílios de moeda.")
 		return
 	mod_menu.call("_toggle_assistance")
