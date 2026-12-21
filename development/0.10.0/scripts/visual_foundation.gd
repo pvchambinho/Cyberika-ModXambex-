@@ -359,8 +359,8 @@ func _spawn_zone_gangs() -> void:
 
 
 func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, tint: Color) -> void:
-	# Dois marcos comerciais/industriais por zona dão escala e identidade visual
-	# sem fingir que estes quarteirões já correspondem aos bairros reais.
+	# Silhuetas e equipamentos distintos tornam cada território reconhecível à distância.
+	# A divisão continua ficcional e não atribui os bairros reais a zonas sem cartografia.
 	var landmark := Node3D.new()
 	landmark.name = "Landmark_" + zone_id
 	landmark.add_to_group("zone_landmarks")
@@ -368,6 +368,8 @@ func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, ti
 	parent.add_child(landmark)
 	var wall := _mat(Color(0.075, 0.09, 0.13), 0.28, 0.78)
 	var trim := _mat(tint * 0.72, 0.35, 0.38, tint * 0.22)
+	var glass := _mat(Color(0.025, 0.12, 0.18), 0.42, 0.2, tint * 0.34)
+	var dark := _mat(Color(0.025, 0.035, 0.055), 0.62, 0.4)
 	for index in range(2):
 		var building := Node3D.new()
 		building.name = "ZoneBuilding_%s_%d" % [zone_id, index + 1]
@@ -376,13 +378,47 @@ func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, ti
 		landmark.add_child(building)
 		var width := 6.4 if index == 0 else 5.2
 		var height := 5.5 if index == 0 else 7.0
+		if zone_id == "zone_a":
+			height += 1.4 if index == 1 else 0.0
+		elif zone_id == "zone_b":
+			width += 1.2 if index == 0 else 0.0
+			height += 0.8 if index == 0 else 0.0
+		elif zone_id == "zone_c":
+			height += 1.8 if index == 0 else 0.4
+		elif zone_id == "zone_d":
+			width += 0.8
 		_box(building, Vector3(width, height, 4.2), Vector3(0.0, height * 0.5, 0.0), wall)
 		_box(building, Vector3(width + 0.18, 0.22, 4.38), Vector3(0.0, height + 0.11, 0.0), trim)
-		_box(building, Vector3(width * 0.62, 1.25, 0.12), Vector3(0.0, 2.0, 2.16), trim)
-		_box(building, Vector3(0.12, height * 0.68, 0.14), Vector3(-width * 0.34, height * 0.55, 2.2), trim)
-		_box(building, Vector3(0.12, height * 0.68, 0.14), Vector3(width * 0.34, height * 0.55, 2.2), trim)
+		_box(building, Vector3(width * 0.62, 1.25, 0.12), Vector3(0.0, 2.0, 2.16), dark)
+		_box(building, Vector3(width * 0.54, 0.82, 0.08), Vector3(0.0, 2.0, 2.24), glass)
+		for window_x in [-1.0, 1.0]:
+			_box(building, Vector3(0.82, 1.1, 0.1), Vector3(window_x * width * 0.31, height * 0.62, 2.16), glass)
+		_box(building, Vector3(0.12, height * 0.68, 0.14), Vector3(-width * 0.42, height * 0.55, 2.2), trim)
+		_box(building, Vector3(0.12, height * 0.68, 0.14), Vector3(width * 0.42, height * 0.55, 2.2), trim)
+		match zone_id:
+			"zone_a":
+				# Norte: antenas e painéis de dados do Consórcio Vértice.
+				_cylinder(building, 0.11, 3.2, Vector3(0.0, height + 1.65, 0.0), trim)
+				_box(building, Vector3(2.8, 0.12, 0.18), Vector3(0.0, height + 2.1, 0.0), trim)
+				_box(building, Vector3(1.8, 0.72, 0.12), Vector3(0.0, height - 0.65, 2.2), glass)
+			"zone_b":
+				# Leste: dutos, exaustores e chaminés da Liga da Ferrugem.
+				for stack_x in [-1.5, 1.5]:
+					_cylinder(building, 0.32, 2.4, Vector3(stack_x, height + 1.2, -0.7), dark)
+				_box(building, Vector3(width + 0.8, 0.18, 0.35), Vector3(0.0, height - 0.25, -1.5), trim)
+			"zone_c":
+				# Sul: pórtico luminoso e painéis assimétricos do Coletivo Nébula.
+				_box(building, Vector3(width * 0.78, 0.16, 0.22), Vector3(0.0, height + 0.65, 0.0), trim)
+				_box(building, Vector3(0.18, 2.1, 0.22), Vector3(-width * 0.39, height + 0.1, 0.0), trim)
+				_box(building, Vector3(0.18, 2.1, 0.22), Vector3(width * 0.39, height + 0.1, 0.0), trim)
+			"zone_d":
+				# Oeste: reservatórios elevados e tubulação do Clã da Maré.
+				_cylinder(building, 0.82, 1.45, Vector3(0.0, height + 0.95, -0.4), glass)
+				_cylinder(building, 0.9, 0.16, Vector3(0.0, height + 1.72, -0.4), trim)
+				_box(building, Vector3(width * 0.72, 0.14, 0.22), Vector3(0.0, height + 0.25, -1.5), trim)
 		if index == 0:
 			var sign := Label3D.new()
+			sign.name = "DistrictIdentitySign"
 			sign.text = zone_name
 			sign.font_size = 18
 			sign.pixel_size = 0.008
