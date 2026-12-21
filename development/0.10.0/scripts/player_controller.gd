@@ -52,6 +52,12 @@ func _save_player_state() -> void:
 func _exit_tree() -> void:
 	_save_player_state()
 
+func _notification(what: int) -> void:
+	# O Android pode suspender o processo sem encerrar a cena; salvar no pause
+	# reduz a perda de posição/progresso entre autosaves de 15 segundos.
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_player_state()
+
 
 func apply_damage(amount: int) -> void:
 	if amount <= 0:
