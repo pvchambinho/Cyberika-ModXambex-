@@ -158,6 +158,7 @@ func _build_street() -> void:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 	_build_street_props()
 	_build_market_stall()
+	_build_transit_shelter()
 	_build_sidewalk_planters()
 	_build_search_containers()
 
@@ -803,6 +804,64 @@ func _build_sidewalk_planters() -> void:
 		body.add_child(collision)
 		add_child(body)
 
+
+
+func _build_transit_shelter() -> void:
+	# Abrigo aberto de transporte coletivo, com assento, painel de rotas e luz
+	# suave. A estrutura fica junto ao terminal, sem fechar a circulação do passeio.
+	var metal := _mat(Color(0.045, 0.065, 0.09), 0.78, 0.32)
+	var glass := _mat(Color(0.10, 0.28, 0.34), 0.38, 0.22, Color(0.025, 0.09, 0.12))
+	var seat_mat := _mat(Color(0.30, 0.19, 0.12), 0.08, 0.82)
+	var cyan := _mat(Color(0.06, 0.58, 0.76), 0.22, 0.28, Color(0.035, 0.38, 0.62))
+	var shelter := Node3D.new()
+	shelter.name = "TransitShelter_South"
+	shelter.position = Vector3(-9.0, 0.0, 11.0)
+	shelter.add_to_group("street_transit_shelters")
+	add_child(shelter)
+	# Quatro montantes e cobertura leve; frente voltada para a avenida permanece aberta.
+	for x in [-1.85, 1.85]:
+		for z in [-0.72, 0.72]:
+			_cylinder(shelter, 0.065, 2.65, Vector3(x, 1.32, z), metal)
+	_box(shelter, Vector3(4.05, 0.16, 1.82), Vector3(0.0, 2.67, 0.0), metal)
+	_box(shelter, Vector3(3.72, 0.055, 1.52), Vector3(0.0, 2.58, 0.0), cyan)
+	# Painel traseiro translúcido e faixa de privacidade em vidro fumê.
+	_box(shelter, Vector3(3.55, 1.45, 0.055), Vector3(0.0, 1.48, 0.70), glass)
+	_box(shelter, Vector3(3.58, 0.10, 0.08), Vector3(0.0, 0.78, 0.66), metal)
+	# Banco linear com ripas separadas para leitura de material na câmera isométrica.
+	_box(shelter, Vector3(2.75, 0.14, 0.48), Vector3(0.0, 0.78, 0.30), seat_mat)
+	for slat in range(5):
+		_box(shelter, Vector3(2.72, 0.035, 0.055), Vector3(0.0, 0.87, 0.08 + float(slat) * 0.105), seat_mat)
+	_box(shelter, Vector3(2.72, 0.10, 0.12), Vector3(0.0, 1.20, 0.56), seat_mat)
+	var route_panel := Label3D.new()
+	route_panel.name = "TransitRoutePanel"
+	route_panel.text = "PONTO // TC-04\nCENTRO • LAGUS"
+	route_panel.font_size = 18
+	route_panel.pixel_size = 0.007
+	route_panel.position = Vector3(0.0, 2.12, -0.77)
+	route_panel.modulate = Color(0.55, 0.88, 1.0)
+	route_panel.outline_size = 5
+	shelter.add_child(route_panel)
+	var lamp := OmniLight3D.new()
+	lamp.name = "TransitShelterLight"
+	lamp.position = Vector3(0.0, 2.38, 0.0)
+	lamp.light_color = Color(0.34, 0.72, 0.92)
+	lamp.light_energy = 0.42
+	lamp.omni_range = 5.2
+	lamp.shadow_enabled = false
+	shelter.add_child(lamp)
+	var body := StaticBody3D.new()
+	body.name = "TransitShelter_South_Collision"
+	body.add_to_group("street_transit_shelter_colliders")
+	for x in [-1.85, 1.85]:
+		for z in [-0.72, 0.72]:
+			var post_shape := BoxShape3D.new()
+			post_shape.size = Vector3(0.16, 2.65, 0.16)
+			var post_collision := CollisionShape3D.new()
+			post_collision.shape = post_shape
+			post_collision.position = Vector3(x, 1.32, z)
+			body.add_child(post_collision)
+	body.position = shelter.position
+	add_child(body)
 
 func _build_market_stall() -> void:
 	# Pequena banca de feira de rua: traz escala cotidiana e comércio local

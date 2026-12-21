@@ -418,6 +418,19 @@ func _run() -> void:
 		if planter_meshes.size() < 8 or planter.get_node_or_null("PlanterFrontMetalBand") == null:
 			_fail("Canteiro urbano sem recipiente, faixa metálica ou vegetação suficiente: " + planter.name)
 			return
+	var transit_shelters := get_tree().get_nodes_in_group("street_transit_shelters")
+	var transit_shelter_colliders := get_tree().get_nodes_in_group("street_transit_shelter_colliders")
+	if transit_shelters.size() != 1 or transit_shelter_colliders.size() != 1:
+		_fail("O ponto de ônibus precisa de uma estrutura e colisões próprias.")
+		return
+	var transit_shelter := transit_shelters[0]
+	if transit_shelter.find_children("*", "MeshInstance3D", true, false).size() < 20 or transit_shelter.get_node_or_null("TransitRoutePanel") == null or transit_shelter.get_node_or_null("TransitShelterLight") == null:
+		_fail("O abrigo de transporte precisa de cobertura, assento, painel de rotas e iluminação.")
+		return
+	var shelter_collision_shapes := transit_shelter_colliders[0].find_children("*", "CollisionShape3D", true, false)
+	if shelter_collision_shapes.size() != 4:
+		_fail("Os quatro montantes do abrigo precisam de colisões individuais.")
+		return
 	var market_stalls := get_tree().get_nodes_in_group("street_market_stalls")
 	var market_stall_colliders := get_tree().get_nodes_in_group("street_market_stall_colliders")
 	if market_stalls.size() != 1 or market_stall_colliders.size() != 1:
