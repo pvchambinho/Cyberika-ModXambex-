@@ -536,6 +536,7 @@ func _place_street_prop(asset_path: String, prop_name: String, origin: Vector3, 
 	prop.position = origin
 	prop.add_to_group("street_props")
 	add_child(prop)
+	_decorate_street_prop(prop, prop_name)
 	if prop_name == "StreetBin_North":
 		_attach_angel_search_spot(prop)
 	var body := StaticBody3D.new()
@@ -548,6 +549,48 @@ func _place_street_prop(asset_path: String, prop_name: String, origin: Vector3, 
 	collision.shape = shape
 	body.add_child(collision)
 	add_child(body)
+
+
+func _decorate_street_prop(prop: Node3D, prop_name: String) -> void:
+	# Acabamento luminoso integrado aos três módulos existentes; não altera
+	# seus pontos de interação, grupos nem volumes de colisão.
+	var details := Node3D.new()
+	details.name = "StreetPropVisualDetails"
+	prop.add_child(details)
+	var frame := _mat(Color(0.025, 0.04, 0.065), 0.72, 0.34)
+	var cyan := _mat(Color(0.08, 0.62, 0.78), 0.22, 0.3, Color(0.04, 0.48, 0.78))
+	var warm := _mat(Color(0.78, 0.42, 0.16), 0.18, 0.42, Color(0.55, 0.19, 0.035))
+	match prop_name:
+		"StreetBin_North":
+			_box(details, Vector3(0.72, 0.055, 0.055), Vector3(0.0, 0.82, 0.48), cyan)
+			_box(details, Vector3(0.12, 0.18, 0.08), Vector3(0.26, 1.12, 0.48), warm)
+			var bin_label := Label3D.new()
+			bin_label.name = "RecyclingMark"
+			bin_label.text = "ECO"
+			bin_label.font_size = 16
+			bin_label.pixel_size = 0.006
+			bin_label.position = Vector3(0.0, 1.18, 0.51)
+			bin_label.modulate = Color(0.42, 0.9, 0.82)
+			bin_label.outline_size = 4
+			details.add_child(bin_label)
+		"StreetBench_South":
+			_box(details, Vector3(1.65, 0.07, 0.08), Vector3(0.0, 0.62, 0.42), frame)
+			_box(details, Vector3(1.35, 0.035, 0.045), Vector3(0.0, 0.68, 0.47), cyan)
+			for side in [-1.0, 1.0]:
+				_box(details, Vector3(0.07, 0.48, 0.07), Vector3(side * 0.78, 0.28, 0.0), warm)
+		"PublicTerminal_South":
+			_box(details, Vector3(0.62, 0.92, 0.09), Vector3(0.0, 1.52, 0.43), frame)
+			_box(details, Vector3(0.48, 0.62, 0.035), Vector3(0.0, 1.55, 0.49), cyan)
+			_box(details, Vector3(0.5, 0.055, 0.04), Vector3(0.0, 2.02, 0.5), warm)
+			var terminal_label := Label3D.new()
+			terminal_label.name = "PublicNetworkLabel"
+			terminal_label.text = "REDE // TC"
+			terminal_label.font_size = 13
+			terminal_label.pixel_size = 0.005
+			terminal_label.position = Vector3(0.0, 2.12, 0.5)
+			terminal_label.modulate = Color(0.5, 0.9, 1.0)
+			terminal_label.outline_size = 3
+			details.add_child(terminal_label)
 
 func _attach_angel_search_spot(prop: Node3D) -> void:
 	var spot := Area3D.new()
