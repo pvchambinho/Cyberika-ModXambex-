@@ -57,6 +57,22 @@ func _initialize() -> void:
 	if not FileAccess.file_exists("res://scenes/home_interior.tscn") or not FileAccess.file_exists("res://scripts/door_portal.gd"):
 		_fail("Cena ou lógica de porta ausente.")
 		return
+	if data.get("entry_scene", "") != "res://scenes/home_interior.tscn" or data.get("outside_scene_id", "") != "lagoa_da_porta_outside":
+		_fail("Destino de entrada ou identificador do exterior residencial divergente.")
+		return
+
+	var transitions: Dictionary = data.get("transitions", {})
+	if transitions.get("entry_action", "") != "interact" or transitions.get("exit_action", "") != "interact":
+		_fail("Entrada e saída da residência devem permanecer baseadas em interação.")
+		return
+	if transitions.get("continuous_world_goal", false) != true or transitions.get("teleport_menu_required", true) != false:
+		_fail("A residência não pode exigir menu de teleporte e deve preservar a integração com o mundo contínuo.")
+		return
+
+	var customization: Dictionary = data.get("customization", {})
+	if typeof(customization.get("unlocked_items", null)) != TYPE_ARRAY or typeof(customization.get("placed_items", null)) != TYPE_ARRAY:
+		_fail("Os dados de personalização residencial devem manter listas válidas de itens.")
+		return
 	print("HOME_OK: Lagoa da Porta, referência cartográfica restrita, quatro cômodos e armazenamento.")
 	quit(0)
 
