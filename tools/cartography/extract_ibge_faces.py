@@ -81,7 +81,7 @@ def main() -> int:
             if missing:
                 raise RuntimeError("Campos IBGE ausentes: " + ", ".join(missing))
 
-            where = f"SUBSTR(CD_SETOR, 1, 7) = '{args.municipality}'"
+            where = f"CD_SETOR LIKE '{args.municipality}%'"
             run([
                 "ogr2ogr", "-f", "GeoJSON", str(args.output), str(selected),
                 "-where", where, "-lco", "RFC7946=NO",
