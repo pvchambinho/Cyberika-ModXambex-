@@ -76,6 +76,23 @@ func _run() -> void:
 		return
 	joystick.active = false
 	joystick._update_vector(joystick_center)
+	# Os botões táteis devem manter a Input Action pressionada somente durante o toque.
+	interact_touch.button_down.emit()
+	if not Input.is_action_pressed("interact"):
+		_fail("Botão tátil de interação não aciona a Input Action interact.")
+		return
+	interact_touch.button_up.emit()
+	if Input.is_action_pressed("interact"):
+		_fail("Botão tátil de interação não libera a Input Action interact.")
+		return
+	attack_touch.button_down.emit()
+	if not Input.is_action_pressed("attack"):
+		_fail("Botão tátil de ataque não aciona a Input Action attack.")
+		return
+	attack_touch.button_up.emit()
+	if Input.is_action_pressed("attack"):
+		_fail("Botão tátil de ataque não libera a Input Action attack.")
+		return
 	var mod_toggle := modxambex_menu.find_child("ModXambexToggle", true, false) as Button
 	var mod_panel := modxambex_menu.find_child("ModXambexPanel", true, false) as PanelContainer
 	if mod_toggle == null or mod_panel == null or mod_panel.visible:
