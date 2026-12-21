@@ -15,6 +15,16 @@ func _run() -> void:
 	if MissionManager.report_event("unrelated_event", 1) != 0:
 		_fail("evento desconhecido avançou missão")
 		return
+	var before_invalid_events: Dictionary = SaveManager.state.duplicate(true)
+	if MissionManager.report_event("raider_defeated", 0) != 0 or MissionManager.report_event("raider_defeated", -2) != 0:
+		_fail("evento com quantidade zero ou negativa foi aceito")
+		return
+	if SaveManager.state != before_invalid_events:
+		_fail("evento inválido alterou o progresso salvo")
+		return
+	if MissionManager.accept_mission("street_cleanup") or MissionManager.accept_mission("mission_that_does_not_exist"):
+		_fail("missão bloqueada ou inexistente foi aceita")
+		return
 	var before_failed_event: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
 	if MissionManager.report_event("raider_defeated", 3) != 0:
