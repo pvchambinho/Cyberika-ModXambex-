@@ -26,6 +26,16 @@ func _run() -> void:
 		if str(item.get("category", "")) == "equipment" and int(item.get("armor_level", 0)) <= 0:
 			_fail("blindagem sem nível de proteção válido: " + str(item_id))
 			return
+	var recipes := EconomyManager.get_recipes()
+	for recipe_id in recipes:
+		var recipe: Dictionary = recipes[recipe_id]
+		if int(recipe.get("credits", -1)) < 0 or not catalog.has(str(recipe.get("result_item", ""))) or int(recipe.get("result_quantity", 0)) <= 0:
+			_fail("receita possui custo ou resultado inválido: " + str(recipe_id))
+			return
+		for ingredient in recipe.get("ingredients", []):
+			if not ingredient is Dictionary or not catalog.has(str(ingredient.get("id", ""))) or int(ingredient.get("quantity", 0)) <= 0:
+				_fail("receita possui ingrediente inválido: " + str(recipe_id))
+				return
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	if not EconomyManager.buy_item("medkit", 1):
 		_fail("compra válida de injetor foi recusada")
