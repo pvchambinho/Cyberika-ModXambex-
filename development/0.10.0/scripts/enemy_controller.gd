@@ -115,6 +115,8 @@ func _physics_process(delta: float) -> void:
 			_play("attack")
 			if target.has_method("apply_damage"):
 				var effective_damage := maxi(1, roundi(float(attack_damage) * float(profile.get("damage", 1.0))))
+				if _is_ranged_archetype():
+					_show_ranged_attack()
 				target.call("apply_damage", effective_damage)
 	move_and_slide()
 
@@ -127,11 +129,11 @@ func _archetype_profile() -> Dictionary:
 		"armored_guard":
 			return {"speed": 0.72, "detection": 1.05, "range": 1.12, "damage": 1.2, "interval": 1.18}
 		"technician":
-			return {"speed": 0.9, "detection": 1.12, "range": 1.0, "damage": 0.95, "interval": 0.92}
+			return {"speed": 0.9, "detection": 1.12, "range": 2.8, "damage": 0.95, "interval": 0.92}
 		"bruiser":
 			return {"speed": 0.72, "detection": 0.92, "range": 0.92, "damage": 1.45, "interval": 1.28}
 		"disruptor":
-			return {"speed": 1.0, "detection": 1.22, "range": 1.15, "damage": 0.88, "interval": 0.86}
+			return {"speed": 1.0, "detection": 1.22, "range": 3.5, "damage": 0.88, "interval": 0.86}
 		"infiltrator":
 			return {"speed": 1.28, "detection": 1.08, "range": 0.88, "damage": 1.12, "interval": 0.82}
 		"roadblocker":
@@ -141,6 +143,31 @@ func _archetype_profile() -> Dictionary:
 		_:
 			# Arquétipos desconhecidos permanecem no perfil-base, sem quebrar a IA.
 			return {"speed": 1.0, "detection": 1.0, "range": 1.0, "damage": 1.0, "interval": 1.0}
+
+func _is_ranged_archetype() -> bool:
+	return combat_archetype in ["technician", "disruptor"]
+
+func _show_ranged_attack() -> void:
+	# Um pulso luminoso curto comunica o disparo dos especialistas sem criar
+	# projéteis persistentes ou depender de recursos externos.
+	if not is_instance_valid(target):
+		return
+	var beam_material := StandardMaterial3D.new()
+	beam_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	beam_material.albedo_color = Color(0.55, 0.35, 1.0, 0.95) if combat_archetype == "disruptor" else Color(0.25, 0.85, 1.0, 0.95)
+	beam_material.emission_enabled = true
+	beam_material.emission = beam_material.albedo_color
+	beam_material.emission_energy_multiplier = 3.0
+	var beam_mesh := ImmediateMesh.new()
+	beam_mesh.surface_begin(Mesh.PRIMITIVE_LINES, beam_material)
+	beam_mesh.surface_add_vertex(Vector3(0.0, 1.0, 0.0))
+	beam_mesh.surface_add_vertex(to_local(target.global_position + Vector3.UP))
+	beam_mesh.surface_end()
+	var beam := MeshInstance3D.new()
+	beam.name = "RangedAttackPulse"
+	beam.mesh = beam_mesh
+	add_child(beam)
+	get_tree().create_timer(0.14).timeout.connect(beam.queue_free)
 
 func _patrol(delta: float) -> void:
 	var offset := patrol_destination - global_position

@@ -54,6 +54,9 @@ func _initialize() -> void:
 			_fail("Dois arquétipos compartilham o mesmo perfil tático: " + archetype)
 			return
 		profile_signatures[signature] = archetype
+		if archetype in ["technician", "disruptor"] and float(profile.get("range", 0.0)) < 2.5:
+			_fail("Especialista de longo alcance sem distância tática suficiente: " + archetype)
+			return
 	var faction_membership: Dictionary = {}
 	for faction in factions:
 		var faction_id := str(faction.get("id", ""))
