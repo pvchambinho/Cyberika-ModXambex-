@@ -1,7 +1,7 @@
-extends SceneTree
+extends Node
 ## Valida 50 níveis, XP integrado, resgates únicos, trilha Premium e persistência.
 
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
@@ -72,8 +72,8 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
 	print("PREMIUM_PASS_OK: 50 levels, XP progression, free/premium claims, unlock, cap and save persistence.")
-	quit(0)
+	get_tree().quit(0)
 
 func _fail(message: String) -> void:
 	push_error("PREMIUM_PASS_VALIDATION_FAILED: " + message)
-	quit(1)
+	get_tree().quit(1)
