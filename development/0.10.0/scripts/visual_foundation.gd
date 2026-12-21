@@ -660,12 +660,34 @@ func _build_search_containers() -> void:
 		_box(container, Vector3(0.08, 1.72, 1.72), Vector3(1.63, 1.05, 0.0), dark)
 		_box(container, Vector3(0.10, 1.72, 0.78), Vector3(1.70, 1.05, -0.43), edge)
 		_box(container, Vector3(0.10, 1.72, 0.78), Vector3(1.70, 1.05, 0.43), edge)
+		# Sinalização territorial diferencia os pontos de busca sem alterar
+		# IDs persistentes, áreas de interação ou colisões dos contentores.
+		var faction_code := "LAGUS"
+		var faction_tint := Color(0.35, 0.72, 0.82)
+		match zone_id:
+			"zone_a":
+				faction_code = "VERTICE"
+				faction_tint = Color(0.28, 0.72, 0.95)
+			"zone_b":
+				faction_code = "FERRUGEM"
+				faction_tint = Color(0.94, 0.52, 0.28)
+			"zone_c":
+				faction_code = "NEBULA"
+				faction_tint = Color(0.68, 0.48, 0.96)
+			"zone_d":
+				faction_code = "MARE"
+				faction_tint = Color(0.30, 0.82, 0.68)
+		var faction_trim := _mat(faction_tint, 0.24, 0.3, faction_tint * 0.68)
+		_box(container, Vector3(2.9, 0.075, 0.08), Vector3(0.0, 1.78, 0.94), faction_trim)
+		_box(container, Vector3(0.075, 1.45, 0.08), Vector3(-1.56, 1.05, 0.94), faction_trim)
 		var label := Label3D.new()
-		label.text = "CONTENTOR  //  BUSCA"
-		label.font_size = 20
+		label.name = "TerritorialSearchLabel"
+		label.text = faction_code + "  //  BUSCA" if not zone_id.is_empty() else "LAGUS  //  BUSCA"
+		label.font_size = 17
 		label.pixel_size = 0.008
 		label.position = Vector3(0.0, 2.28, 0.0)
-		label.modulate = Color(0.72, 0.88, 0.95)
+		label.modulate = faction_tint.lightened(0.16)
+		label.outline_size = 5
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		container.add_child(label)
 
