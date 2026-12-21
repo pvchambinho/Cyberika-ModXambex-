@@ -1031,7 +1031,7 @@ func _build_zone_faction_banners(parent: Node3D, zone_id: String, faction_name: 
 	var dark := _mat(Color(0.018, 0.028, 0.045), 0.62, 0.42)
 	var cloth := _mat(tint.darkened(0.28), 0.08, 0.88)
 	var trim := _mat(tint.lightened(0.16), 0.22, 0.34, tint * 0.72)
-	var crest_text := {"zone_a":"V", "zone_b":"F", "zone_c":"N", "zone_d":"M"}.get(zone_id, "?")
+	var crest_text: String = str({"zone_a":"V", "zone_b":"F", "zone_c":"N", "zone_d":"M"}.get(zone_id, "?"))
 	for index in range(2):
 		var banner := Node3D.new()
 		banner.name = "FactionBanner_%s_%02d" % [zone_id, index + 1]
