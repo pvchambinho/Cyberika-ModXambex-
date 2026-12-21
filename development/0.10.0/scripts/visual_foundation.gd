@@ -144,7 +144,6 @@ func _build_street() -> void:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 	_build_street_props()
 	_build_search_containers()
-	_build_continuous_world()
 
 
 func _build_continuous_world() -> void:
