@@ -225,6 +225,14 @@ func _run() -> void:
 	if crossings.size() != 2 or crossing_stripes.size() != 14:
 		_fail("A avenida central precisa de duas faixas de pedestres com sete listras cada.")
 		return
+	var crossing_signals := get_tree().get_nodes_in_group("pedestrian_crossing_signals")
+	if crossing_signals.size() != 4:
+		_fail("As duas travessias precisam de quatro sinalizadores de pedestres.")
+		return
+	for signal_node in crossing_signals:
+		if signal_node.find_children("*", "MeshInstance3D", true, false).size() < 4 or signal_node.find_child("Label3D", true, false) == null:
+			_fail("Sinalizador de pedestres sem poste, luzes ou indicação WALK: " + signal_node.name)
+			return
 	for crossing_index in range(crossings.size()):
 		var crossing := crossings[crossing_index] as Node3D
 		var expected_x := -6.0 if crossing_index == 0 else 6.0
