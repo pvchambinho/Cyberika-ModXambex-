@@ -181,6 +181,81 @@ func _run() -> void:
 	legacy_manager.queue_free()
 	first.queue_free()
 	second.queue_free()
+	# Dedicated BackupManager integrity, restore and retention coverage.
+	var save_singleton: Node = root.get_node_or_null("SaveManager")
+	if save_singleton == null:
+		_fail("autoload SaveManager indisponível para validar BackupManager")
+		return
+	var backup_script: Script = load("res://scripts/backup_manager.gd")
+	var backup_manager: Node = backup_script.new()
+	root.add_child(backup_manager)
+	await process_frame
+	save_singleton.call("new_game")
+	save_singleton.call("set_currency", 777, 4, 12)
+	if not bool(save_singleton.call("save_game")):
+		_fail("não foi possível preparar o save para o teste de backup")
+		return
+	if not bool(backup_manager.call("create_backup", "validacao")):
+		_fail("BackupManager não criou uma cópia válida")
+		return
+	var initial_backups: Array = backup_manager.call("list_backups")
+	if initial_backups.is_empty():
+		_fail("BackupManager não listou a cópia recém-criada")
+		return
+	var protected_filename := str(initial_backups[0].get("filename", ""))
+	if not bool(backup_manager.call("verify_backup", protected_filename)):
+		_fail("checksum SHA-256 rejeitou um backup recém-criado")
+		return
+	save_singleton.call("set_currency", 111, 1, 1)
+	if not bool(backup_manager.call("restore_backup", protected_filename)):
+		_fail("restauração do backup válido falhou: " + str(backup_manager.get("last_error")))
+		return
+	var restored_player: Dictionary = save_singleton.get("state").get("player", {})
+	if int(restored_player.get("credits", -1)) != 777 or int(restored_player.get("hypercoins", -1)) != 4 or int(restored_player.get("angel_tokens", -1)) != 12:
+		_fail("restauração do backup não recuperou os dados originais")
+		return
+	# Tampering with the checksum must make verification and restore fail closed.
+	var tamper_path := "user://backups/" + protected_filename
+	var tamper_file := FileAccess.open(tamper_path, FileAccess.READ)
+	if tamper_file == null:
+		_fail("não foi possível abrir o backup para o teste de integridade")
+		return
+	var tamper_parser := JSON.new()
+	var tamper_parse_result := tamper_parser.parse(tamper_file.get_as_text())
+	tamper_file.close()
+	if tamper_parse_result != OK or not tamper_parser.data is Dictionary:
+		_fail("envelope do backup não pôde ser analisado no teste de integridade")
+		return
+	var tampered_envelope: Dictionary = tamper_parser.data
+	tampered_envelope["checksum"] = "checksum-adulterado"
+	var tampered_file := FileAccess.open(tamper_path, FileAccess.WRITE)
+	if tampered_file == null:
+		_fail("não foi possível adulterar a cópia de teste")
+		return
+	tampered_file.store_string(JSON.stringify(tampered_envelope))
+	tampered_file.close()
+	if bool(backup_manager.call("verify_backup", protected_filename)) or bool(backup_manager.call("restore_backup", protected_filename)):
+		_fail("BackupManager aceitou um checksum adulterado")
+		return
+	if int(save_singleton.get("state").get("player", {}).get("credits", -1)) != 777:
+		_fail("tentativa de restaurar backup adulterado alterou o progresso atual")
+		return
+	# Rotation must retain no more than MAX_BACKUPS valid copies.
+	for index in range(7):
+		if not bool(backup_manager.call("create_backup", "rotacao_%d" % index)):
+			_fail("falha ao criar backup durante teste de rotação")
+			return
+	var retained_backups: Array = backup_manager.call("list_backups")
+	if retained_backups.size() > int(backup_manager.get("MAX_BACKUPS")):
+		_fail("rotação excedeu o limite configurado de backups")
+		return
+	var backup_directory := DirAccess.open("user://backups")
+	if backup_directory != null:
+		for backup_filename in backup_directory.get_files():
+			if str(backup_filename).ends_with(".json") or str(backup_filename).ends_with(".tmp"):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path("user://backups/" + str(backup_filename)))
+	backup_manager.queue_free()
+	print("BackupManager SHA-256 integrity, restore, tamper rejection and retention passed.")
 	print("Save manager round-trip, backup recovery, inventory transfer, v1 migration and full 0.9.3 legacy migration passed.")
 	quit(0)
 
