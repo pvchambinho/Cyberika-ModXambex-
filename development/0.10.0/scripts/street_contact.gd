@@ -75,14 +75,20 @@ func _build_visual() -> void:
 
 func _process(_delta: float) -> void:
 	if nearby_player and Input.is_action_just_pressed("interact"):
-		var hud := get_tree().get_first_node_in_group("game_hud")
-		if contact_id == "angel_owner":
-			MissionManager.report_event("angel_owner_contacted", 1)
-		elif not contact_id.is_empty():
-			# Contatos de serviços também avançam a campanha quando a missão está ativa.
-			MissionManager.report_event("contact_" + contact_id, 1)
-		if is_instance_valid(hud) and hud.has_method("open_contact"):
-			hud.call("open_contact", contact_id)
+		interact_with_contact()
+
+## Entrada única para interação física e testes de progressão dos contatos.
+func interact_with_contact() -> int:
+	var changed := 0
+	if contact_id == "angel_owner":
+		changed = MissionManager.report_event("angel_owner_contacted", 1)
+	elif not contact_id.is_empty():
+		# Contatos de serviços também avançam a campanha quando a missão está ativa.
+		changed = MissionManager.report_event("contact_" + contact_id, 1)
+	var hud := get_tree().get_first_node_in_group("game_hud")
+	if is_instance_valid(hud) and hud.has_method("open_contact"):
+		hud.call("open_contact", contact_id)
+	return changed
 
 func _on_body_entered(body: Node3D) -> void:
 	if body.is_in_group("player"):
