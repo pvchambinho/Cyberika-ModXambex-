@@ -16,6 +16,85 @@ func _run() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().physics_frame
+	# O mundo precisa ser uma única superfície contínua com Centro e quatro zonas cardeais.
+	var regions := get_tree().get_nodes_in_group("world_regions")
+	var faction_zones := get_tree().get_nodes_in_group("world_faction_zones")
+	var roads := get_tree().get_nodes_in_group("world_roads")
+	if regions.size() != 5 or faction_zones.size() != 4 or roads.size() != 2:
+		_fail("O mapa contínuo precisa ter Centro, quatro zonas e duas avenidas conectadas.")
+		return
+	var expected_zones := {
+		"zone_a": Vector3(0.0, 0.0, -50.0),
+		"zone_b": Vector3(50.0, 0.0, 0.0),
+		"zone_c": Vector3(0.0, 0.0, 50.0),
+		"zone_d": Vector3(-50.0, 0.0, 0.0)
+	}
+	var landmarks := get_tree().get_nodes_in_group("zone_landmarks")
+	var landmark_buildings := get_tree().get_nodes_in_group("zone_landmark_buildings")
+	if landmarks.size() != 4 or landmark_buildings.size() != 8:
+		_fail("Cada zona precisa de dois marcos arquitetônicos identificáveis.")
+		return
+	var landmark_zones: Dictionary = {}
+	for landmark in landmarks:
+		var landmark_zone := str(landmark.get_meta("zone_id", ""))
+		if not expected_zones.has(landmark_zone) or landmark_zones.has(landmark_zone):
+			_fail("Marco arquitetônico associado a zona inválida ou duplicada.")
+			return
+		landmark_zones[landmark_zone] = true
+	if get_tree().get_nodes_in_group("continuous_world_ground").size() != 1 or get_tree().get_nodes_in_group("continuous_world_ground_collision").size() != 1:
+		_fail("A cidade expandida precisa de piso contínuo e colisão física de 150 x 150.")
+		return
+	if world.get_node_or_null("Region_Centro") == null:
+		_fail("O núcleo central comercial está ausente.")
+		return
+	for zone_node in faction_zones:
+		var zone_id := str(zone_node.get_meta("zone_id", ""))
+		if not expected_zones.has(zone_id) or not (zone_node as Node3D).position.is_equal_approx(expected_zones.get(zone_id, Vector3.ZERO)):
+			_fail("Zona territorial fora da posição cardeal esperada: " + zone_id)
+			return
+	# Cada gangue do roster precisa de um representante jogável na zona correspondente.
+	var gang_members := get_tree().get_nodes_in_group("faction_gang_members")
+	if gang_members.size() != 8:
+		_fail("O mapa precisa instanciar oito patrulhas, uma para cada gangue do roster.")
+		return
+	var gang_ids: Dictionary = {}
+	var gang_counts_by_zone: Dictionary = {}
+	var archetype_profiles: Dictionary = {}
+	for gang_member in gang_members:
+		var gang_id := str(gang_member.get("gang_id"))
+		var zone_id := str(gang_member.get_meta("zone_id", ""))
+		if gang_id.is_empty() or gang_ids.has(gang_id) or not expected_zones.has(zone_id):
+			_fail("Patrulha de gangue com ID duplicado ou zona inválida.")
+			return
+		gang_ids[gang_id] = true
+		gang_counts_by_zone[zone_id] = int(gang_counts_by_zone.get(zone_id, 0)) + 1
+		if int(gang_member.get("max_health")) <= 0 or float(gang_member.get("move_speed")) <= 0.0:
+			_fail("Arquétipo de combate de gangue sem atributos válidos: " + gang_id)
+			return
+		var archetype := str(gang_member.get("combat_archetype"))
+		var profile: Dictionary = gang_member.call("_archetype_profile")
+		for profile_key in ["speed", "detection", "range", "damage", "interval"]:
+			if float(profile.get(profile_key, 0.0)) <= 0.0:
+				_fail("Perfil tático sem multiplicador positivo: " + archetype + "/" + str(profile_key))
+				return
+		if archetype_profiles.has(archetype) and archetype_profiles[archetype] != profile:
+			_fail("Arquétipo repetido recebeu perfis táticos inconsistentes: " + archetype)
+			return
+		archetype_profiles[archetype] = profile
+		var patrol_origin: Vector3 = gang_member.get("patrol_origin")
+		var patrol_destination: Vector3 = gang_member.get("patrol_destination")
+		var patrol_radius := float(gang_member.get("patrol_radius"))
+		var patrol_distance := Vector2(patrol_destination.x - patrol_origin.x, patrol_destination.z - patrol_origin.z).length()
+		if patrol_radius <= 0.0 or patrol_distance <= 0.1 or patrol_distance > patrol_radius + 0.1:
+			_fail("Patrulha sem rota local válida: " + gang_id)
+			return
+	for zone_id in expected_zones:
+		if int(gang_counts_by_zone.get(zone_id, 0)) != 2:
+			_fail("Cada zona precisa de duas patrulhas de gangue: " + zone_id)
+			return
+	if get_tree().get_nodes_in_group("world_bounds").size() != 4:
+		_fail("Os limites externos da cidade precisam proteger o mapa sem bloquear as avenidas internas.")
+		return
 	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
 	if street_buildings.size() != 5:
 		_fail("A rua precisa instanciar os cinco módulos arquitetônicos.")
@@ -69,6 +148,12 @@ func _run() -> void:
 	if hud == null or hud.get_node_or_null("MissionTracker") == null or hud.get_node_or_null("EconomyServicesPanel") == null:
 		_fail("HUD precisa expor contratos, mercado, oficina e clínica.")
 		return
+	if hud.find_child("ZoneLabel", true, false) == null:
+		_fail("HUD não exibe a zona atual do protagonista.")
+		return
+	if str(hud.call("get_region_name", Vector3.ZERO)) != "CENTRO" or str(hud.call("get_region_name", Vector3(50.0, 0.0, 0.0))) != "ZONA LESTE" or str(hud.call("get_region_name", Vector3(0.0, 0.0, -50.0))) != "ZONA NORTE":
+		_fail("HUD não identifica corretamente o Centro e as zonas cardeais.")
+		return
 	var contacts := get_tree().get_nodes_in_group("street_contacts")
 	if contacts.size() != 3:
 		_fail("a rua precisa apresentar Maya, Dr. Ícaro e Razor como contatos interativos.")
@@ -111,12 +196,17 @@ func _run() -> void:
 		_fail("Animação do raider não retorna ao idle após o ataque.")
 		return
 	# Validar o caminho real de ataque do protagonista, não apenas chamar dano no inimigo.
-	raider.global_position = player.global_position + Vector3(0.0, 0.0, -1.25)
+	raider.global_position = player.global_position + Vector3(0.0, 0.0, -8.0)
 	var combat: Node = player.get_node_or_null("PlayerCombat")
 	if combat == null:
 		_fail("Componente de combate do protagonista ausente.")
 		return
-	for _hit in range(4):
+	var initial_raider_health := int(raider.get("health"))
+	combat.call("_attack")
+	if int(raider.get("health")) != initial_raider_health - 28:
+		_fail("Pistola inicial não acertou um alvo a oito metros.")
+		return
+	for _hit in range(3):
 		combat.call("_attack")
 	await get_tree().process_frame
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
