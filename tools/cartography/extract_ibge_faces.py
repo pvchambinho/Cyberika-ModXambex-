@@ -15,7 +15,7 @@ import subprocess
 import sys
 import tempfile
 import zipfile
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 REQUIRED_FIELDS = {
     "CD_SETOR", "CD_QUADRA", "CD_FACE", "NM_TIP_LOG",
@@ -38,6 +38,12 @@ def safe_extract(archive: Path, destination: Path) -> None:
     root = destination.resolve()
     with zipfile.ZipFile(archive) as package:
         for member in package.infolist():
+            # ZIP paths may be interpreted with Windows separators even when
+            # extraction runs on POSIX; reject both forms before resolving.
+            windows_path = PureWindowsPath(member.filename)
+            normalized_parts = member.filename.replace("\\\\", "/").split("/")
+            if windows_path.is_absolute() or windows_path.drive or ".." in normalized_parts:
+                raise RuntimeError(f"Caminho inseguro no ZIP: {member.filename}")
             target = (destination / member.filename).resolve()
             if target != root and root not in target.parents:
                 raise RuntimeError(f"Caminho inseguro no ZIP: {member.filename}")
