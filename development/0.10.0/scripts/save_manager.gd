@@ -76,10 +76,21 @@ func _default_state() -> Dictionary:
 func _merge_defaults(target: Dictionary, defaults: Dictionary) -> void:
 	for key in defaults:
 		var default_value: Variant = defaults[key]
-		if not target.has(key) or typeof(target[key]) != typeof(default_value):
+		if not target.has(key) or not _save_value_type_compatible(target[key], default_value):
 			target[key] = default_value.duplicate(true) if default_value is Dictionary or default_value is Array else default_value
 		elif target[key] is Dictionary and default_value is Dictionary:
 			_merge_defaults(target[key], default_value)
+
+func _save_value_type_compatible(value: Variant, default_value: Variant) -> bool:
+	var value_type := typeof(value)
+	var default_type := typeof(default_value)
+	# JSON numeric values may be decoded as either int or float. Both are
+	# compatible with numeric defaults; strings and containers are not.
+	var value_is_number := value_type == TYPE_INT or value_type == TYPE_FLOAT
+	var default_is_number := default_type == TYPE_INT or default_type == TYPE_FLOAT
+	if value_is_number and default_is_number:
+		return true
+	return value_type == default_type
 
 func load_game() -> bool:
 	save_write_blocked = false

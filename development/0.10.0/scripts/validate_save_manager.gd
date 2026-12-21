@@ -34,6 +34,16 @@ func _run() -> void:
 	if not normalized_world.get("completed_missions", null) is Array:
 		_fail("normalização de progresso de missões inválido falhou")
 		return
+	var numeric_save: Dictionary = {
+		"player": {"credits": 321.0},
+		"premium_pass": {"xp": 125.0, "level": 1.0}
+	}
+	first.call("_merge_defaults", numeric_save, first.call("_default_state"))
+	var numeric_player: Dictionary = numeric_save.get("player", {})
+	var numeric_pass: Dictionary = numeric_save.get("premium_pass", {})
+	if int(numeric_player.get("credits", 0)) != 321 or int(numeric_pass.get("xp", 0)) != 125 or int(numeric_pass.get("level", 0)) != 1:
+		_fail("normalização descartou valores numéricos JSON decodificados como float")
+		return
 	first.set_player_transform("lagoa_da_porta_home", Vector3(12.5, 0.0, -7.25), 1.2)
 	first.set_currency(1250, 3, 9)
 	if not first.store_home_item("medkit", 4):

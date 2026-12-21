@@ -66,8 +66,8 @@ func _run() -> void:
 		_fail("não foi possível recarregar o progresso salvo")
 		return
 	var restored: Dictionary = PremiumPassManager.get_snapshot()
-	if int(restored.get("level", 0)) != 50 or not bool(restored.get("premium_unlocked", false)) or int(restored.get("claimed_free", 0)) != 1 or int(restored.get("claimed_premium", 0)) != 1:
-		_fail("nível, desbloqueio ou resgates não sobreviveram ao recarregamento")
+	if int(restored.get("level", 0)) != 50 or int(restored.get("xp", 0)) != 5000 or not bool(restored.get("premium_unlocked", false)) or int(restored.get("claimed_free", 0)) != 1 or int(restored.get("claimed_premium", 0)) != 1:
+		_fail("XP, nível, desbloqueio ou resgates não sobreviveram ao recarregamento")
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
