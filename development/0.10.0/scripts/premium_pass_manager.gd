@@ -11,14 +11,14 @@ func _state() -> Dictionary:
 	var raw: Variant = SaveManager.state.get("premium_pass", {})
 	return raw.duplicate(true) if raw is Dictionary else {}
 
-func _store(next_state: Dictionary, previous: Dictionary) -> bool:
+func _store(next_state: Dictionary, previous: Dictionary, save_now: bool = true) -> bool:
 	SaveManager.state["premium_pass"] = next_state.duplicate(true)
-	if SaveManager.save_game():
+	if not save_now or SaveManager.save_game():
 		return true
 	SaveManager.state = previous
 	return false
 
-func add_progress(amount: int, _source: String = "") -> bool:
+func add_progress(amount: int, _source: String = "", save_now: bool = true) -> bool:
 	if amount <= 0:
 		return false
 	var previous := SaveManager.state.duplicate(true)
@@ -27,7 +27,7 @@ func add_progress(amount: int, _source: String = "") -> bool:
 	pass_state["xp"] = mini(MAX_LEVEL * XP_PER_LEVEL, current + amount)
 	pass_state["level"] = clampi(int(pass_state["xp"]) / XP_PER_LEVEL, 0, MAX_LEVEL)
 	pass_state["season_id"] = str(pass_state.get("season_id", "TOBIAS-01"))
-	return _store(pass_state, previous)
+	return _store(pass_state, previous, save_now)
 
 func unlock_premium() -> bool:
 	var pass_state := _state()
