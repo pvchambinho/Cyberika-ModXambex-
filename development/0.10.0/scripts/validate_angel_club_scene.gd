@@ -29,9 +29,13 @@ func _run() -> void:
 	if str(exit_portal.get("destination_scene_id")) != "lagoa_da_porta_outside":
 		_fail("portal da boate não grava o identificador correto da rua")
 		return
-	var exit_collision := exit_portal.get_node_or_null("CollisionShape3D") as CollisionShape3D
-	if exit_collision == null or exit_collision.shape == null:
-		_fail("portal de saída não possui colisão física")
+	var exit_collisions := exit_portal.find_children("*", "CollisionShape3D", true, false)
+	if exit_collisions.is_empty():
+		_fail("portal de saída não possui CollisionShape3D")
+		return
+	var exit_collision := exit_collisions[0] as CollisionShape3D
+	if exit_collision.shape == null or exit_collision.disabled:
+		_fail("colisão física do portal de saída está sem forma ou desativada")
 		return
 	if angel_contact == null or not angel_contact.is_in_group("street_contacts"):
 		_fail("proprietário do Anjo não foi instanciado como contato interativo")
