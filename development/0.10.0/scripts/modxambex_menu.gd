@@ -62,7 +62,7 @@ func _build_ui() -> void:
 	_add_button(stack, "ATIVAR / DESATIVAR", _toggle_assistance)
 	_add_button(stack, "+1.000.000 CRÉDITOS", _emergency_credits)
 	_add_button(stack, "+10.000 HYPERCOINS", _emergency_hypercoins)
-	_add_button(stack, "+5.000 FICHAS DO ARCANJO", _emergency_angel_tokens)
+	_add_button(stack, "+10.000 FICHAS DO ARCANJO", _emergency_angel_tokens)
 	_add_button(stack, "FECHAR PAINEL", _toggle_panel)
 	panel.visible = false
 
