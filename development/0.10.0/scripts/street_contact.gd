@@ -89,7 +89,7 @@ func interact_with_contact() -> int:
 	if is_inside_tree():
 		hud = get_tree().get_first_node_in_group("game_hud")
 	if is_instance_valid(hud) and hud.has_method("open_contact"):
-		hud.call("open_contact", contact_id)
+		hud.call("open_contact", contact_id, dialogue_line)
 	return changed
 
 func _on_body_entered(body: Node3D) -> void:
