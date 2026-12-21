@@ -60,8 +60,8 @@ func _run() -> void:
 	if PremiumPassManager.claim_reward("premium", 1):
 		_fail("recompensa Premium foi resgatada mais de uma vez")
 		return
-	if not PremiumPassManager.add_progress(10000, "test_cap"):
-		_fail("progresso até o nível máximo falhou")
+	if not PremiumPassManager.add_progress(2147483647, "test_integer_overflow"):
+		_fail("progresso com XP extremo deveria ser limitado sem overflow")
 		return
 	var capped: Dictionary = PremiumPassManager.get_snapshot()
 	if int(capped.get("level", 0)) != 50 or int(capped.get("xp", 0)) != 5000:
