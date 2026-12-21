@@ -16,8 +16,10 @@ func _ready() -> void:
 		return
 	_build_environment()
 	_build_street()
+	_build_continuous_world()
 	_build_player()
 	_spawn_raider()
+	_spawn_zone_gangs()
 	_build_contacts()
 	_build_home_entry_portal()
 	_build_camera()
@@ -100,12 +102,12 @@ func _build_street() -> void:
 	var concrete := _mat(Color(0.24, 0.25, 0.29), 0.0, 0.95)
 	var dark_concrete := _mat(Color(0.095, 0.11, 0.15), 0.08, 0.82)
 	var lane := _mat(Color(0.7, 0.72, 0.66), 0.0, 0.8)
-	_box(self, Vector3(34.0, 0.22, 18.0), Vector3(0, -0.16, 0), asphalt)
+	_box(self, Vector3(150.0, 0.22, 150.0), Vector3(0, -0.16, 0), asphalt)
 	var ground_body := StaticBody3D.new()
 	ground_body.position = Vector3(0.0, -0.16, 0.0)
 	var ground_collision := CollisionShape3D.new()
 	var ground_shape := BoxShape3D.new()
-	ground_shape.size = Vector3(34.0, 0.22, 18.0)
+	ground_shape.size = Vector3(150.0, 0.22, 150.0)
 	ground_collision.shape = ground_shape
 	ground_body.add_child(ground_collision)
 	add_child(ground_body)
@@ -123,10 +125,10 @@ func _build_street() -> void:
 		sidewalk_body.add_child(sidewalk_collision)
 		add_child(sidewalk_body)
 	# Limites invisíveis mantêm o personagem dentro da fatia jogável até a expansão das ruas.
-	_add_world_boundary("WestBoundary", Vector3(-17.1, 1.25, 0.0), Vector3(0.4, 2.5, 26.4))
-	_add_world_boundary("EastBoundary", Vector3(17.1, 1.25, 0.0), Vector3(0.4, 2.5, 26.4))
-	_add_world_boundary("NorthBoundary", Vector3(0.0, 1.25, -13.1), Vector3(34.4, 2.5, 0.4))
-	_add_world_boundary("SouthBoundary", Vector3(0.0, 1.25, 13.1), Vector3(34.4, 2.5, 0.4))
+	_add_world_boundary("WestBoundary", Vector3(-75.2, 1.25, 0.0), Vector3(0.4, 2.5, 150.4))
+	_add_world_boundary("EastBoundary", Vector3(75.2, 1.25, 0.0), Vector3(0.4, 2.5, 150.4))
+	_add_world_boundary("NorthBoundary", Vector3(0.0, 1.25, -75.2), Vector3(150.4, 2.5, 0.4))
+	_add_world_boundary("SouthBoundary", Vector3(0.0, 1.25, 75.2), Vector3(150.4, 2.5, 0.4))
 	_box(self, Vector3(34.0, 0.12, 0.16), Vector3(0, 0.01, -8.85), dark_concrete)
 	_box(self, Vector3(34.0, 0.12, 0.16), Vector3(0, 0.01, 8.85), dark_concrete)
 	for x in range(-15, 17, 5):
@@ -142,6 +144,198 @@ func _build_street() -> void:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 	_build_street_props()
 	_build_search_containers()
+
+
+func _build_continuous_world() -> void:
+	# Mapa graybox contínuo: Centro no núcleo e quatro zonas cardeais conectadas
+	# por avenidas abertas. A divisão é ficcional/abstrata; bairros reais seguem
+	# sem atribuição até validação cartográfica independente.
+	var road_material := _mat(Color(0.035, 0.045, 0.062), 0.12, 0.94)
+	var center_material := _mat(Color(0.12, 0.15, 0.19), 0.12, 0.88)
+	var zone_materials := [
+		_mat(Color(0.13, 0.17, 0.22), 0.08, 0.92),
+		_mat(Color(0.20, 0.14, 0.10), 0.08, 0.92),
+		_mat(Color(0.13, 0.11, 0.20), 0.08, 0.92),
+		_mat(Color(0.08, 0.17, 0.17), 0.08, 0.92)
+	]
+	# Avenidas contínuas norte-sul e leste-oeste; não há teleporte entre zonas.
+	var north_south := _box(self, Vector3(9.0, 0.08, 150.0), Vector3(0.0, 0.015, 0.0), road_material)
+	north_south.add_to_group("world_roads")
+	var east_west := _box(self, Vector3(150.0, 0.08, 9.0), Vector3(0.0, 0.016, 0.0), road_material)
+	east_west.add_to_group("world_roads")
+	# Núcleo comercial central.
+	var center := Node3D.new()
+	center.name = "Region_Centro"
+	center.position = Vector3.ZERO
+	center.add_to_group("world_regions")
+	center.add_to_group("world_region_center")
+	add_child(center)
+	_box(center, Vector3(28.0, 0.06, 28.0), Vector3(0.0, 0.02, 0.0), center_material)
+	_add_region_label(center, "CENTRO", "NÚCLEO COMERCIAL // HUB CENTRAL", Color(0.55, 0.88, 1.0))
+	# Zonas e facções ficam em posições cardeais e ligadas ao mesmo piso.
+	var zones := [
+		{"id":"zone_a","name":"ZONA NORTE","faction":"CONSÓRCIO VÉRTICE","gangs":"CÃES DE VIDRO  •  LINHA DE CHOQUE","position":Vector3(0,0,-50),"color":Color(0.28,0.72,0.95),"material":zone_materials[0]},
+		{"id":"zone_b","name":"ZONA LESTE","faction":"LIGA DA FERRUGEM","gangs":"FORJA BAIXA  •  MARTELO CINZA","position":Vector3(50,0,0),"color":Color(0.94,0.52,0.28),"material":zone_materials[1]},
+		{"id":"zone_c","name":"ZONA SUL","faction":"COLETIVO NÉBULA","gangs":"SINAL FANTASMA  •  MÁSCARAS DE DADOS","position":Vector3(0,0,50),"color":Color(0.68,0.48,0.96),"material":zone_materials[2]},
+		{"id":"zone_d","name":"ZONA OESTE","faction":"CLÃ DA MARÉ","gangs":"CAIS SECO  •  DENTES DO RIO","position":Vector3(-50,0,0),"color":Color(0.30,0.82,0.68),"material":zone_materials[3]}
+	]
+	for zone in zones:
+		var region := Node3D.new()
+		region.name = "Region_" + str(zone["id"])
+		region.position = zone["position"]
+		region.add_to_group("world_regions")
+		region.add_to_group("world_faction_zones")
+		region.set_meta("zone_id", str(zone["id"]))
+		region.set_meta("faction_name", str(zone["faction"]))
+		add_child(region)
+		_box(region, Vector3(34.0, 0.06, 34.0), Vector3.ZERO, zone["material"])
+		_add_region_label(region, str(zone["name"]), str(zone["faction"]) + "\n" + str(zone["gangs"]), zone["color"])
+		_build_zone_gate(region, str(zone["faction"]), zone["color"])
+		_build_zone_landmark(region, str(zone["id"]), str(zone["name"]), zone["color"])
+	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
+	for ground in get_children():
+		if ground is MeshInstance3D:
+			var ground_mesh := (ground as MeshInstance3D).mesh as BoxMesh
+			if ground_mesh != null and ground_mesh.size.is_equal_approx(Vector3(150.0, 0.22, 150.0)):
+				ground.add_to_group("continuous_world_ground")
+	for body in get_children():
+		if body is StaticBody3D and body.position == Vector3(0.0, -0.16, 0.0):
+			body.name = "ContinuousWorldGroundCollision"
+			body.add_to_group("continuous_world_ground_collision")
+
+
+func _spawn_zone_gangs() -> void:
+	var roster_file := FileAccess.open("res://data/world/faction_roster_draft.json", FileAccess.READ)
+	if roster_file == null:
+		push_error("Roster de facções indisponível; patrulhas territoriais não foram criadas.")
+		return
+	var roster = JSON.parse_string(roster_file.get_as_text())
+	roster_file.close()
+	if not roster is Dictionary:
+		push_error("Roster de facções inválido; patrulhas territoriais não foram criadas.")
+		return
+	var factions_by_id: Dictionary = {}
+	var palette := {
+		"faction_a": Color(0.28, 0.72, 0.95),
+		"faction_b": Color(0.94, 0.52, 0.28),
+		"faction_c": Color(0.68, 0.48, 0.96),
+		"faction_d": Color(0.30, 0.82, 0.68)
+	}
+	for faction in roster.get("factions", []):
+		if faction is Dictionary:
+			factions_by_id[str(faction.get("id", ""))] = str(faction.get("name", "Facção"))
+	var zone_origins := {
+		"zone_a": Vector3(0.0, 0.0, -50.0),
+		"zone_b": Vector3(50.0, 0.0, 0.0),
+		"zone_c": Vector3(0.0, 0.0, 50.0),
+		"zone_d": Vector3(-50.0, 0.0, 0.0)
+	}
+	var archetype_stats := {
+		"scout": {"health":65,"speed":3.2,"damage":6},
+		"armored_guard": {"health":130,"speed":1.8,"damage":10},
+		"technician": {"health":80,"speed":2.0,"damage":8},
+		"bruiser": {"health":150,"speed":1.7,"damage":12},
+		"disruptor": {"health":70,"speed":2.8,"damage":7},
+		"infiltrator": {"health":75,"speed":3.1,"damage":9},
+		"roadblocker": {"health":120,"speed":1.6,"damage":10},
+		"raider": {"health":90,"speed":2.5,"damage":8}
+	}
+	var zone_slots: Dictionary = {}
+	var packed: PackedScene = load("res://scenes/raider.tscn")
+	if packed == null:
+		push_error("Cena-base de patrulha não foi carregada.")
+		return
+	for gang in roster.get("gangs", []):
+		if not gang is Dictionary:
+			continue
+		var gang_id := str(gang.get("id", ""))
+		var zone_id := str(gang.get("zone_id", ""))
+		var faction_id := str(gang.get("faction_id", ""))
+		if gang_id.is_empty() or not zone_origins.has(zone_id):
+			continue
+		var slot := int(zone_slots.get(zone_id, 0))
+		zone_slots[zone_id] = slot + 1
+		var patrol := packed.instantiate() as CharacterBody3D
+		patrol.name = "GangPatrol_" + gang_id
+		patrol.set("gang_id", gang_id)
+		patrol.set("gang_name", str(gang.get("name", "Patrulha")))
+		patrol.set("faction_name", str(factions_by_id.get(faction_id, "Facção")))
+		patrol.set("gang_color", palette.get(faction_id, Color(0.8, 0.8, 0.8)))
+		var archetype := str(gang.get("combat_archetype", "raider"))
+		patrol.set("combat_archetype", archetype)
+		var stats: Dictionary = archetype_stats.get(archetype, archetype_stats["raider"])
+		patrol.set("max_health", int(stats.get("health", 90)))
+		patrol.set("move_speed", float(stats.get("speed", 2.25)))
+		patrol.set("attack_damage", int(stats.get("damage", 8)))
+		var side := -8.0 if slot == 0 else 8.0
+		patrol.position = zone_origins[zone_id] + Vector3(side, 0.0, 7.0)
+		patrol.add_to_group("faction_gang_members")
+		patrol.set_meta("zone_id", zone_id)
+		patrol.set_meta("faction_id", faction_id)
+		add_child(patrol)
+
+
+func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, tint: Color) -> void:
+	# Dois marcos comerciais/industriais por zona dão escala e identidade visual
+	# sem fingir que estes quarteirões já correspondem aos bairros reais.
+	var landmark := Node3D.new()
+	landmark.name = "Landmark_" + zone_id
+	landmark.add_to_group("zone_landmarks")
+	landmark.set_meta("zone_id", zone_id)
+	parent.add_child(landmark)
+	var wall := _mat(Color(0.075, 0.09, 0.13), 0.28, 0.78)
+	var trim := _mat(tint * 0.72, 0.35, 0.38, tint * 0.22)
+	for index in range(2):
+		var building := Node3D.new()
+		building.name = "ZoneBuilding_%s_%d" % [zone_id, index + 1]
+		building.add_to_group("zone_landmark_buildings")
+		building.position = Vector3(-10.0 if index == 0 else 10.0, 0.0, 1.0)
+		landmark.add_child(building)
+		var width := 6.4 if index == 0 else 5.2
+		var height := 5.5 if index == 0 else 7.0
+		_box(building, Vector3(width, height, 4.2), Vector3(0.0, height * 0.5, 0.0), wall)
+		_box(building, Vector3(width + 0.18, 0.22, 4.38), Vector3(0.0, height + 0.11, 0.0), trim)
+		_box(building, Vector3(width * 0.62, 1.25, 0.12), Vector3(0.0, 2.0, 2.16), trim)
+		_box(building, Vector3(0.12, height * 0.68, 0.14), Vector3(-width * 0.34, height * 0.55, 2.2), trim)
+		_box(building, Vector3(0.12, height * 0.68, 0.14), Vector3(width * 0.34, height * 0.55, 2.2), trim)
+		if index == 0:
+			var sign := Label3D.new()
+			sign.text = zone_name
+			sign.font_size = 18
+			sign.pixel_size = 0.008
+			sign.position = Vector3(0.0, height + 0.45, 0.0)
+			sign.modulate = tint
+			sign.outline_size = 6
+			sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			building.add_child(sign)
+
+
+func _add_region_label(parent: Node3D, heading: String, detail: String, tint: Color) -> void:
+	var label := Label3D.new()
+	label.text = heading + "\n" + detail
+	label.font_size = 30
+	label.pixel_size = 0.012
+	label.position = Vector3(0.0, 4.2, 0.0)
+	label.modulate = tint
+	label.outline_size = 10
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	parent.add_child(label)
+
+func _build_zone_gate(parent: Node3D, faction_name: String, tint: Color) -> void:
+	var material := _mat(tint, 0.42, 0.32, tint * 0.28)
+	var dark := _mat(Color(0.025, 0.035, 0.055), 0.68, 0.38)
+	_box(parent, Vector3(0.45, 5.0, 0.55), Vector3(-11.0, 2.5, -11.0), dark)
+	_box(parent, Vector3(0.45, 5.0, 0.55), Vector3(11.0, 2.5, -11.0), dark)
+	_box(parent, Vector3(23.0, 0.42, 0.65), Vector3(0.0, 5.0, -11.0), material)
+	var sign := Label3D.new()
+	sign.text = faction_name
+	sign.font_size = 22
+	sign.pixel_size = 0.009
+	sign.position = Vector3(0.0, 5.65, -10.5)
+	sign.modulate = tint
+	sign.outline_size = 8
+	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	parent.add_child(sign)
 
 func _add_world_boundary(boundary_name: String, origin: Vector3, dimensions: Vector3) -> void:
 	var boundary := StaticBody3D.new()
@@ -387,7 +581,7 @@ func _build_hud() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
 	var title := Label.new()
-	title.text = "TOBIAS CITY  //  LAGOA DA PORTA — FUNDAÇÃO VISUAL 0.10.0"
+	title.text = "TOBIAS CITY  //  CENTRO + QUATRO ZONAS — 0.10.0"
 	title.position = Vector2(28, 22)
 	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", Color(0.58, 0.91, 1.0))
