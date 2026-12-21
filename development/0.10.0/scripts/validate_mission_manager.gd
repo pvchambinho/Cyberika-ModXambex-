@@ -151,7 +151,7 @@ func _run() -> void:
 	if MissionManager.report_event("contact_razor", 1) != 1 or not MissionManager.claim_reward("razor_contract_board"):
 		_fail("interação com Razor não concluiu a missão do quadro de contratos")
 		return
-	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 1260:
+	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 1280:
 		_fail("as três missões de contato não concederam o XP esperado ao Passe")
 		return
 	var manager_script: Script = load("res://scripts/save_manager.gd")
