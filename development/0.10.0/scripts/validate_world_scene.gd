@@ -81,7 +81,7 @@ func _run() -> void:
 		if fixture.get_node_or_null("EmissiveCap") == null or not fixture.get_node_or_null("PathOmniLight") is OmniLight3D:
 			_fail("Balizador residencial sem acabamento emissivo ou luz de proximidade.")
 			return
-		if fixture.get_child_count() != 3:
+		if fixture.get_child_count() != 4:
 			_fail("Balizador residencial possui componentes inesperados.")
 			return
 	# A cena Android precisa expor controles táteis reais ligados às Input Actions.
