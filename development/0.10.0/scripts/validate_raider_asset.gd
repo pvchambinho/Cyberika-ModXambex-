@@ -45,6 +45,10 @@ func _initialize() -> void:
 	if str(enemy.get("current_animation")) != "hit":
 		_fail("Dano não letal não iniciou o clip visual de impacto.")
 		return
+	var hit_animator := enemy.get("animator") as AnimationPlayer
+	if hit_animator == null or hit_animator.current_animation != "hit" or not hit_animator.is_playing():
+		_fail("AnimationPlayer não está reproduzindo efetivamente o clip hit.")
+		return
 	if int(enemy.get("health")) <= 0 or not enemy.is_in_group("enemies"):
 		_fail("A reação de impacto removeu ou derrotou indevidamente o inimigo.")
 		return
