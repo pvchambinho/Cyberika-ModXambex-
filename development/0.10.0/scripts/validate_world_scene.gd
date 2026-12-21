@@ -54,6 +54,27 @@ func _run() -> void:
 	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_up"):
 		_fail("Analógico virtual não libera os eixos ao retornar ao centro.")
 		return
+	# Confere os quatro quadrantes/cardinais e o limite circular do analógico.	
+	var joystick_center: Vector2 = joystick.size * 0.5
+	var joystick_radius: float = minf(joystick.size.x, joystick.size.y) * 0.5 - 10.0
+	var cardinal_checks := [
+		{"offset": Vector2(-1.0, 0.0), "negative": "move_left", "positive": "move_right"},
+		{"offset": Vector2(1.0, 0.0), "negative": "move_right", "positive": "move_left"},
+		{"offset": Vector2(0.0, -1.0), "negative": "move_up", "positive": "move_down"},
+		{"offset": Vector2(0.0, 1.0), "negative": "move_down", "positive": "move_up"}
+	]
+	for check in cardinal_checks:
+		joystick.active = true
+		joystick._update_vector(joystick_center + check["offset"] * joystick_radius)
+		if not Input.is_action_pressed(str(check["negative"])) or Input.is_action_pressed(str(check["positive"])):
+			_fail("Analógico virtual falhou em uma direção cardinal: " + str(check["negative"]))
+			return
+	joystick._update_vector(joystick_center + Vector2(-joystick_radius * 3.0, -joystick_radius * 3.0))
+	if (joystick.get("vector") as Vector2).length() > 1.001:
+		_fail("Analógico virtual ultrapassou o limite radial ao arrastar além da borda.")
+		return
+	joystick.active = false
+	joystick._update_vector(joystick_center)
 	var mod_toggle := modxambex_menu.find_child("ModXambexToggle", true, false) as Button
 	var mod_panel := modxambex_menu.find_child("ModXambexPanel", true, false) as PanelContainer
 	if mod_toggle == null or mod_panel == null or mod_panel.visible:
