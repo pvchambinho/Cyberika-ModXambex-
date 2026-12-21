@@ -16,7 +16,13 @@ func _ready() -> void:
 
 func _build_direction_button(action: String, caption: String, offset: Vector2) -> void:
 	var button := Button.new()
-	button.name = action.capitalize()
+	var button_names := {
+		"move_left": "MoveLeft",
+		"move_right": "MoveRight",
+		"move_up": "MoveUp",
+		"move_down": "MoveDown"
+	}
+	button.name = str(button_names.get(action, action))
 	button.text = caption
 	button.custom_minimum_size = BUTTON_SIZE
 	button.size = BUTTON_SIZE
