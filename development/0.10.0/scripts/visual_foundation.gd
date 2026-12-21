@@ -192,20 +192,20 @@ func _build_crossing_signals() -> void:
 	for crossing_index in range(2):
 		var crossing_x := -6.0 if crossing_index == 0 else 6.0
 		for side in [-1.0, 1.0]:
-			var signal := Node3D.new()
-			signal.name = "PedestrianSignal_%02d_%s" % [crossing_index + 1, "North" if side < 0.0 else "South"]
-			signal.position = Vector3(crossing_x + 3.2, 0.0, side * 10.8)
-			signal.add_to_group("pedestrian_crossing_signals")
-			signal.set_meta("stop_active_material", stop_active)
-			signal.set_meta("stop_inactive_material", stop_inactive)
-			signal.set_meta("walk_active_material", walk_active)
-			signal.set_meta("walk_inactive_material", walk_inactive)
-			add_child(signal)
-			_cylinder(signal, 0.065, 2.25, Vector3(0.0, 1.125, 0.0), post_material)
-			_box(signal, Vector3(0.48, 0.72, 0.22), Vector3(0.0, 2.48, -side * 0.12), housing_material)
-			var stop_lamp := _box(signal, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.62, -side * 0.245), stop_inactive)
+			var signal_node := Node3D.new()
+			signal_node.name = "PedestrianSignal_%02d_%s" % [crossing_index + 1, "North" if side < 0.0 else "South"]
+			signal_node.position = Vector3(crossing_x + 3.2, 0.0, side * 10.8)
+			signal_node.add_to_group("pedestrian_crossing_signals")
+			signal_node.set_meta("stop_active_material", stop_active)
+			signal_node.set_meta("stop_inactive_material", stop_inactive)
+			signal_node.set_meta("walk_active_material", walk_active)
+			signal_node.set_meta("walk_inactive_material", walk_inactive)
+			add_child(signal_node)
+			_cylinder(signal_node, 0.065, 2.25, Vector3(0.0, 1.125, 0.0), post_material)
+			_box(signal_node, Vector3(0.48, 0.72, 0.22), Vector3(0.0, 2.48, -side * 0.12), housing_material)
+			var stop_lamp := _box(signal_node, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.62, -side * 0.245), stop_inactive)
 			stop_lamp.name = "StopLamp"
-			var walk_lamp := _box(signal, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.32, -side * 0.245), walk_inactive)
+			var walk_lamp := _box(signal_node, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.32, -side * 0.245), walk_inactive)
 			walk_lamp.name = "WalkLamp"
 			var label := Label3D.new()
 			label.name = "PhaseLabel"
@@ -214,20 +214,20 @@ func _build_crossing_signals() -> void:
 			label.pixel_size = 0.008
 			label.position = Vector3(0.0, 1.98, -side * 0.25)
 			label.modulate = Color(1.0, 0.35, 0.38)
-			signal.add_child(label)
-			_set_crossing_signal_phase(signal, false)
+			signal_node.add_child(label)
+			_set_crossing_signal_phase(signal_node, false)
 
-func _set_crossing_signal_phase(signal: Node3D, walk_active: bool) -> void:
-	var stop_lamp := signal.get_node_or_null("StopLamp") as MeshInstance3D
-	var walk_lamp := signal.get_node_or_null("WalkLamp") as MeshInstance3D
-	var label := signal.get_node_or_null("PhaseLabel") as Label3D
+func _set_crossing_signal_phase(signal_node: Node3D, walk_active: bool) -> void:
+	var stop_lamp := signal_node.get_node_or_null("StopLamp") as MeshInstance3D
+	var walk_lamp := signal_node.get_node_or_null("WalkLamp") as MeshInstance3D
+	var label := signal_node.get_node_or_null("PhaseLabel") as Label3D
 	if stop_lamp == null or walk_lamp == null or label == null:
 		return
-	stop_lamp.material_override = signal.get_meta("stop_inactive_material") if walk_active else signal.get_meta("stop_active_material")
-	walk_lamp.material_override = signal.get_meta("walk_active_material") if walk_active else signal.get_meta("walk_inactive_material")
+	stop_lamp.material_override = signal_node.get_meta("stop_inactive_material") if walk_active else signal_node.get_meta("stop_active_material")
+	walk_lamp.material_override = signal_node.get_meta("walk_active_material") if walk_active else signal_node.get_meta("walk_inactive_material")
 	label.text = "WALK" if walk_active else "WAIT"
 	label.modulate = Color(0.35, 1.0, 0.72) if walk_active else Color(1.0, 0.35, 0.38)
-	signal.set_meta("walk_active", walk_active)
+	signal_node.set_meta("walk_active", walk_active)
 
 func _build_continuous_world() -> void:
 	# Mapa graybox contínuo: Centro no núcleo e quatro zonas cardeais conectadas
