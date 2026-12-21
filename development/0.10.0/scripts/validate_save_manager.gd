@@ -272,6 +272,27 @@ func _run() -> void:
 		return
 	malformed_backup = save_singleton.get("state").duplicate(true)
 	malformed_player = malformed_backup.get("player", {}).duplicate(true)
+	malformed_player["scene_id"] = 42
+	malformed_backup["player"] = malformed_player
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou identificador de cena com tipo inválido")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_player = malformed_backup.get("player", {}).duplicate(true)
+	malformed_player["rotation_y"] = INF
+	malformed_backup["player"] = malformed_player
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou rotação não finita do jogador")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_player = malformed_backup.get("player", {}).duplicate(true)
+	malformed_player["position"] = [0.0, INF, 3.0]
+	malformed_backup["player"] = malformed_player
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou coordenada não finita na posição do jogador")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_player = malformed_backup.get("player", {}).duplicate(true)
 	malformed_player["inventory"] = [{"id": "medkit", "quantity": -4}]
 	malformed_backup["player"] = malformed_player
 	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
