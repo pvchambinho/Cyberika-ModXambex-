@@ -408,6 +408,16 @@ func _run() -> void:
 	if prop_colliders.size() != 3:
 		_fail("Os três objetos urbanos precisam de colisões físicas próprias.")
 		return
+	var planters := get_tree().get_nodes_in_group("street_planters")
+	var planter_colliders := get_tree().get_nodes_in_group("street_planter_colliders")
+	if planters.size() != 4 or planter_colliders.size() != 4:
+		_fail("Os passeios precisam de quatro canteiros urbanos com colisões próprias.")
+		return
+	for planter in planters:
+		var planter_meshes := planter.find_children("*", "MeshInstance3D", true, false)
+		if planter_meshes.size() < 8 or planter.get_node_or_null("PlanterFrontMetalBand") == null:
+			_fail("Canteiro urbano sem recipiente, faixa metálica ou vegetação suficiente: " + planter.name)
+			return
 	var crossings := get_tree().get_nodes_in_group("pedestrian_crossings")
 	var crossing_stripes := get_tree().get_nodes_in_group("pedestrian_crossing_stripes")
 	if crossings.size() != 2 or crossing_stripes.size() != 14:

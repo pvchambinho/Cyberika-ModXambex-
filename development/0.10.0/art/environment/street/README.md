@@ -10,9 +10,9 @@ All assets in this folder are original procedural models generated with Blender 
 ## Street furniture
 - `street_bin.glb` — municipal waste container with lid, service ribs, wheels and reflective strips.
 - `street_bench.glb` — public bench with composite slats and metal supports.
-- `public_terminal.glb` — public information / transit terminal with illuminated display and service panel.
+- `public_terminal.glb` — public information / transit terminal with illuminated display and service panel.\n- Four original in-scene sidewalk planters add low, heat-tolerant greenery, mineral-colored containers and metal trim at the outer sidewalk edges; each planter has its own collision volume.
 
 ## Generation and validation
 Run `build_street_assets.py` with Blender in background mode. The `build-street-assets.yml` workflow validates GLB headers and file sizes before committing generated files. The Godot validation workflow imports every GLB, checks mesh bounds and material surfaces, then instantiates the street scene and verifies prop collision bodies.
 
-The models are production assets for the current visual slice, not final high-detail art. Further passes will add authored texture maps, decals, weathering, varied building facades, props and optimized lighting after in-device performance checks.
+The models and procedural streetscape props are production assets for the current visual slice, not final high-detail art. Further passes will add authored texture maps, decals, weathering, varied building facades, props and optimized lighting after in-device performance checks.

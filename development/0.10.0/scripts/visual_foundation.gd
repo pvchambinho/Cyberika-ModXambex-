@@ -156,6 +156,7 @@ func _build_street() -> void:
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 	_build_street_props()
+	_build_sidewalk_planters()
 	_build_search_containers()
 
 
@@ -724,6 +725,54 @@ func _build_facade(origin: Vector3, dimensions: Vector3, wall_color: Color, sign
 		for window_x in [-1.0, 1.0]:
 			_box(building, Vector3(1.1, 1.35, 0.08), Vector3(window_x * dimensions.x * 0.25, float(window_y), dimensions.z * 0.5 + 0.08), glass)
 
+
+
+func _build_sidewalk_planters() -> void:
+	# Canteiros baixos nos extremos dos passeios: vegetação resistente ao calor,
+	# materiais minerais e detalhes metálicos, sem ocupar os acessos centrais.
+	var planter_mat := _mat(Color(0.34, 0.19, 0.13), 0.08, 0.86)
+	var rim_mat := _mat(Color(0.16, 0.19, 0.22), 0.68, 0.42)
+	var soil_mat := _mat(Color(0.12, 0.085, 0.055), 0.0, 1.0)
+	var leaf_dark := _mat(Color(0.12, 0.29, 0.19), 0.0, 0.92)
+	var leaf_light := _mat(Color(0.26, 0.43, 0.24), 0.0, 0.88)
+	var positions := [
+		Vector3(-15.0, 0.0, -12.25),
+		Vector3(15.0, 0.0, -12.25),
+		Vector3(-15.0, 0.0, 12.25),
+		Vector3(15.0, 0.0, 12.25)
+	]
+	for index in range(positions.size()):
+		var planter := Node3D.new()
+		planter.name = "StreetPlanter_%02d" % (index + 1)
+		planter.position = positions[index]
+		planter.add_to_group("street_planters")
+		add_child(planter)
+		_box(planter, Vector3(2.0, 0.68, 0.82), Vector3(0.0, 0.38, 0.0), planter_mat)
+		_box(planter, Vector3(2.08, 0.09, 0.9), Vector3(0.0, 0.75, 0.0), rim_mat)
+		_box(planter, Vector3(1.82, 0.035, 0.68), Vector3(0.0, 0.81, 0.0), soil_mat)
+		for leaf_index in range(5):
+			var leaf_x := -0.68 + float(leaf_index) * 0.34
+			var leaf := _cylinder(
+				planter,
+				0.055 if leaf_index % 2 == 0 else 0.045,
+				0.82 if leaf_index % 2 == 0 else 0.68,
+				Vector3(leaf_x, 1.18, 0.0),
+				leaf_light if (leaf_index + index) % 2 == 0 else leaf_dark
+			)
+			leaf.rotation_degrees.z = float(leaf_index - 2) * 9.0
+			leaf.rotation_degrees.x = float((index % 2) * 12 - 6)
+		var collar := _box(planter, Vector3(1.82, 0.045, 0.035), Vector3(0.0, 0.48, 0.425), rim_mat)
+		collar.name = "PlanterFrontMetalBand"
+		var body := StaticBody3D.new()
+		body.name = planter.name + "_Collision"
+		body.position = positions[index] + Vector3(0.0, 0.38, 0.0)
+		body.add_to_group("street_planter_colliders")
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(2.0, 0.76, 0.82)
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		body.add_child(collision)
+		add_child(body)
 
 func _build_street_props() -> void:
 	# Mobiliário urbano original para dar escala humana e densidade aos passeios.
