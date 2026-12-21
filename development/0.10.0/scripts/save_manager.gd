@@ -57,6 +57,7 @@ func _default_state() -> Dictionary:
 			"mission_complete": false,
 			"razor_reward_claimed": false
 		},
+		"premium_pass": {"season_id": "TOBIAS-01", "xp": 0, "level": 0, "premium_unlocked": false, "claimed_free": [], "claimed_premium": []},
 		"angel_game": {
 			"points": 0,
 			"shared_points": 0,
