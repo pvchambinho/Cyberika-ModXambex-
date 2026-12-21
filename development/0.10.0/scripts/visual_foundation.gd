@@ -572,7 +572,7 @@ func _build_home_entry_portal() -> void:
 
 func _build_angel_club_entry() -> void:
 	# Boate do Anjo no núcleo central de Downtown; interior próprio e salvável.
-	var origin := Vector3(18.0, 0.0, -10.0)
+	var origin := Vector3(18.0, 0.0, 12.0)
 	_build_facade(origin, Vector3(9.0, 7.0, 5.0), Color(0.075, 0.045, 0.12), "BOATE DO ANJO", Color(0.22, 0.72, 1.0))
 	var portal := Area3D.new()
 	portal.name = "AngelClubEntryPortal"
