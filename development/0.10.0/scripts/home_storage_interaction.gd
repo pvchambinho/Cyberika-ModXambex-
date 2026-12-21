@@ -154,5 +154,4 @@ func _withdraw(item_id: String, quantity: int) -> void:
 	if not SaveManager.withdraw_home_item(item_id, quantity):
 		status_label.text = "Não foi possível retirar este item."
 		return
-	SaveManager.save_game()
 	_refresh_panel()
