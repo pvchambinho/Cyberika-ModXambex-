@@ -20,6 +20,9 @@ extends CharacterBody3D
 
 var health: int
 var attack_timer := 0.0
+var ranged_windup_left := 0.0
+var ranged_windup_damage := 0
+var ranged_windup_range := 0.0
 var hit_stun_left := 0.0
 const HIT_STUN_DURATION := 0.24
 const HIT_KNOCKBACK_SPEED := 3.4
@@ -92,6 +95,23 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		move_and_slide()
 		return
+	# Especialistas anunciam o disparo antes de causar dano. O jogador pode
+	# quebrar linha de visão ou sair do alcance durante essa janela de reação.
+	if ranged_windup_left > 0.0:
+		ranged_windup_left = maxf(0.0, ranged_windup_left - delta)
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 8.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 8.0)
+		var windup_offset := target.global_position - global_position
+		var windup_distance := Vector2(windup_offset.x, windup_offset.z).length()
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-windup_offset.x, -windup_offset.z), minf(delta * 8.0, 1.0))
+		if ranged_windup_left <= 0.0:
+			if windup_distance <= ranged_windup_range and _has_line_of_sight_to_target() and target.has_method("apply_damage"):
+				_show_ranged_attack()
+				target.call("apply_damage", ranged_windup_damage)
+			ranged_windup_damage = 0
+			ranged_windup_range = 0.0
+		move_and_slide()
+		return
 	var offset := target.global_position - global_position
 	var distance := Vector2(offset.x, offset.z).length()
 	var profile := _archetype_profile()
@@ -116,8 +136,11 @@ func _physics_process(delta: float) -> void:
 			if target.has_method("apply_damage"):
 				var effective_damage := maxi(1, roundi(float(attack_damage) * float(profile.get("damage", 1.0))))
 				if _is_ranged_archetype():
-					_show_ranged_attack()
-				target.call("apply_damage", effective_damage)
+					ranged_windup_left = 0.32 if combat_archetype == "technician" else 0.42
+					ranged_windup_damage = effective_damage
+					ranged_windup_range = effective_attack_range
+				else:
+					target.call("apply_damage", effective_damage)
 	move_and_slide()
 
 func _archetype_profile() -> Dictionary:
