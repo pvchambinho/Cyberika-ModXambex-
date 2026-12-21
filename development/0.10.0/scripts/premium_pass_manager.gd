@@ -3,7 +3,7 @@ extends Node
 
 const MAX_LEVEL := 50
 const XP_PER_LEVEL := 100
-const PREMIUM_UNLOCK_COST := 15000
+const PREMIUM_UNLOCK_COST := 8000
 
 func _state() -> Dictionary:
 	if SaveManager.state.is_empty():
