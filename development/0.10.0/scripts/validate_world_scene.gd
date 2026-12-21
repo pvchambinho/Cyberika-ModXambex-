@@ -546,8 +546,8 @@ func _run() -> void:
 		_fail("Não foi possível preparar o estado anterior à falha de retorno para casa.")
 		return
 	var before_failed_home_state: Dictionary = SaveManager.state.duplicate(true)
-	var before_failed_home_scene := player.scene_id
-	var before_failed_home_position := player.global_position
+	var before_failed_home_scene: String = player.scene_id
+	var before_failed_home_position: Vector3 = player.global_position
 	var before_failed_home_velocity := Vector3(0.75, 0.0, -0.5)
 	player.velocity = before_failed_home_velocity
 	player.set("home_scene_transition_override", func() -> int: return ERR_CANT_OPEN)
