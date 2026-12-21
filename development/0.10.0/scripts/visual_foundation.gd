@@ -3,8 +3,11 @@ extends Node3D
 ## Fatia 3D com protagonistas humanoides, fachadas GLB detalhadas e vias em graybox otimizado.
 
 const CAMERA_OFFSET := Vector3(11.0, 13.0, 11.0)
+const CROSSING_SIGNAL_CYCLE := 10.0
+const CROSSING_WALK_DURATION := 4.0
 var player: Node3D
 var camera: Camera3D
+var crossing_signal_clock := 0.0
 
 func _ready() -> void:
 	var router_script: Script = load("res://scripts/scene_router.gd")
@@ -40,6 +43,12 @@ func _process(delta: float) -> void:
 		var target := player.global_position + CAMERA_OFFSET
 		camera.global_position = camera.global_position.lerp(target, minf(delta * 4.0, 1.0))
 		camera.look_at(player.global_position + Vector3(0.0, 0.8, 0.0), Vector3.UP)
+	# Ciclo sincronizado: seis segundos de espera e quatro segundos de travessia.
+	crossing_signal_clock = fposmod(crossing_signal_clock + delta, CROSSING_SIGNAL_CYCLE)
+	var walk_active := crossing_signal_clock >= CROSSING_SIGNAL_CYCLE - CROSSING_WALK_DURATION
+	for signal_node in get_tree().get_nodes_in_group("pedestrian_crossing_signals"):
+		if bool(signal_node.get_meta("walk_active", false)) != walk_active:
+			_set_crossing_signal_phase(signal_node as Node3D, walk_active)
 
 func _build_environment() -> void:
 	var world_env := WorldEnvironment.new()
@@ -173,11 +182,13 @@ func _build_pedestrian_crossings(stripe_material: Material) -> void:
 
 
 func _build_crossing_signals() -> void:
-	# Sinalização luminosa compacta nas duas travessias da avenida central.
+	# Quatro sinalizadores sincronizados: vermelho/WAIT e verde/WALK alternam em ciclo.
 	var post_material := _mat(Color(0.035, 0.045, 0.065), 0.68, 0.38)
 	var housing_material := _mat(Color(0.06, 0.075, 0.1), 0.55, 0.42)
-	var walk_material := _mat(Color(0.08, 0.72, 0.48), 0.15, 0.28, Color(0.05, 0.9, 0.48))
-	var stop_material := _mat(Color(0.62, 0.12, 0.16), 0.12, 0.32, Color(0.95, 0.08, 0.12))
+	var stop_active := _mat(Color(0.72, 0.08, 0.1), 0.12, 0.32, Color(1.0, 0.035, 0.045))
+	var stop_inactive := _mat(Color(0.12, 0.025, 0.035), 0.12, 0.42)
+	var walk_active := _mat(Color(0.08, 0.72, 0.48), 0.15, 0.28, Color(0.05, 0.9, 0.48))
+	var walk_inactive := _mat(Color(0.015, 0.12, 0.075), 0.12, 0.42)
 	for crossing_index in range(2):
 		var crossing_x := -6.0 if crossing_index == 0 else 6.0
 		for side in [-1.0, 1.0]:
@@ -185,19 +196,38 @@ func _build_crossing_signals() -> void:
 			signal.name = "PedestrianSignal_%02d_%s" % [crossing_index + 1, "North" if side < 0.0 else "South"]
 			signal.position = Vector3(crossing_x + 3.2, 0.0, side * 10.8)
 			signal.add_to_group("pedestrian_crossing_signals")
+			signal.set_meta("stop_active_material", stop_active)
+			signal.set_meta("stop_inactive_material", stop_inactive)
+			signal.set_meta("walk_active_material", walk_active)
+			signal.set_meta("walk_inactive_material", walk_inactive)
 			add_child(signal)
 			_cylinder(signal, 0.065, 2.25, Vector3(0.0, 1.125, 0.0), post_material)
 			_box(signal, Vector3(0.48, 0.72, 0.22), Vector3(0.0, 2.48, -side * 0.12), housing_material)
-			_box(signal, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.62, -side * 0.245), stop_material)
-			_box(signal, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.32, -side * 0.245), walk_material)
+			var stop_lamp := _box(signal, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.62, -side * 0.245), stop_inactive)
+			stop_lamp.name = "StopLamp"
+			var walk_lamp := _box(signal, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.32, -side * 0.245), walk_inactive)
+			walk_lamp.name = "WalkLamp"
 			var label := Label3D.new()
-			label.text = "WALK"
+			label.name = "PhaseLabel"
+			label.text = "WAIT"
 			label.font_size = 14
 			label.pixel_size = 0.008
 			label.position = Vector3(0.0, 1.98, -side * 0.25)
-			label.modulate = Color(0.35, 1.0, 0.72)
+			label.modulate = Color(1.0, 0.35, 0.38)
 			signal.add_child(label)
+			_set_crossing_signal_phase(signal, false)
 
+func _set_crossing_signal_phase(signal: Node3D, walk_active: bool) -> void:
+	var stop_lamp := signal.get_node_or_null("StopLamp") as MeshInstance3D
+	var walk_lamp := signal.get_node_or_null("WalkLamp") as MeshInstance3D
+	var label := signal.get_node_or_null("PhaseLabel") as Label3D
+	if stop_lamp == null or walk_lamp == null or label == null:
+		return
+	stop_lamp.material_override = signal.get_meta("stop_inactive_material") if walk_active else signal.get_meta("stop_active_material")
+	walk_lamp.material_override = signal.get_meta("walk_active_material") if walk_active else signal.get_meta("walk_inactive_material")
+	label.text = "WALK" if walk_active else "WAIT"
+	label.modulate = Color(0.35, 1.0, 0.72) if walk_active else Color(1.0, 0.35, 0.38)
+	signal.set_meta("walk_active", walk_active)
 
 func _build_continuous_world() -> void:
 	# Mapa graybox contínuo: Centro no núcleo e quatro zonas cardeais conectadas
