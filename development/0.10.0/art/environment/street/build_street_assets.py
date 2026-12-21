@@ -197,6 +197,59 @@ def build_residential():
     cylinder("LagoaResidential | water tank", (2.6, 0.6, h+1.0), 0.72, 1.7, STEEL)
     export_objects(start, OUT / "lagoa_residential.glb")
 
+
+def build_richelieu_atelier():
+    start = set(bpy.context.scene.objects)
+    # Local textile craft reimagined as a cyberpunk storefront: deep shade,
+    # pale plaster, stitched geometric panels and a visible workshop upstairs.
+    w, d, h = 9.5, 6.2, 8.2
+    front = -d / 2
+    cube("RichelieuAtelier | main shell", (0, 0, h / 2), (w, d, h), CONCRETE_LIGHT)
+    cube("RichelieuAtelier | dark stone plinth", (0, 0, 0.34), (w + 0.22, d + 0.18, 0.68), METAL)
+
+    # Ground-floor display and recessed entrance.
+    cube("RichelieuAtelier | display glass", (1.45, front - 0.07, 1.95), (4.35, 0.10, 2.85), GLASS)
+    for x in [-0.78, 0.68, 2.14, 3.60]:
+        cube("RichelieuAtelier | display mullion", (x, front - 0.15, 1.95), (0.075, 0.12, 2.95), STEEL, 0.012)
+    cube("RichelieuAtelier | entry frame", (-3.35, front - 0.12, 1.58), (1.55, 0.18, 3.16), METAL)
+    cube("RichelieuAtelier | entry glass", (-3.35, front - 0.23, 1.68), (1.18, 0.045, 2.55), CYAN, 0.02)
+    cube("RichelieuAtelier | door handle", (-2.92, front - 0.29, 1.55), (0.045, 0.055, 0.72), AMBER, 0.012)
+
+    # Textile awning with alternating fabric bands and visible supports.
+    for index in range(9):
+        x = -4.15 + index * 1.04
+        cube("RichelieuAtelier | awning fabric %02d" % index,
+             (x, front - 0.72, 3.48), (0.98, 1.18, 0.16),
+             FABRIC if index % 2 == 0 else CONCRETE_LIGHT, 0.025)
+    for x in [-4.35, 4.35]:
+        cube("RichelieuAtelier | awning support", (x, front - 0.72, 2.82), (0.12, 0.16, 1.25), STEEL)
+
+    # Signage and a restrained stitched motif instead of generic neon branding.
+    cube("RichelieuAtelier | sign backing", (0.0, front - 0.18, 4.45), (7.25, 0.30, 0.92), METAL)
+    text_mesh("CASA DO RICHELIEU", (-3.15, front - 0.37, 4.18), 0.52, AMBER, "RichelieuAtelier | sign")
+    cube("RichelieuAtelier | stitch line upper", (0.0, front - 0.22, 5.05), (6.75, 0.06, 0.055), MAGENTA, 0.01)
+    cube("RichelieuAtelier | stitch line lower", (0.0, front - 0.22, 3.88), (6.75, 0.06, 0.055), CYAN, 0.01)
+    for x in [-2.55, -1.70, -0.85, 0.0, 0.85, 1.70, 2.55]:
+        motif = cube("RichelieuAtelier | embroidery diamond", (x, front - 0.27, 4.46), (0.28, 0.07, 0.28), AMBER, 0.012)
+        motif.rotation_euler[1] = math.radians(45)
+
+    # Upper-floor workshop windows with deep reveals and textile display panels.
+    for x in [-3.0, 0.0, 3.0]:
+        cube("RichelieuAtelier | upper window frame", (x, front - 0.10, 6.45), (1.92, 0.16, 1.42), METAL)
+        cube("RichelieuAtelier | upper window glass", (x, front - 0.20, 6.45), (1.62, 0.045, 1.12), GLASS)
+        cube("RichelieuAtelier | upper sill", (x, front - 0.28, 5.70), (2.10, 0.32, 0.12), STEEL)
+        cube("RichelieuAtelier | loom light", (x, front - 0.25, 7.18), (1.10, 0.035, 0.045), CYAN, 0.01)
+
+    # Side ventilation, roof water reserve and practical urban infrastructure.
+    for z in [1.0, 1.8, 2.6, 3.4, 4.2, 5.0, 5.8, 6.6]:
+        cube("RichelieuAtelier | side vent", (4.78, -0.15, z), (0.10, 0.62, 0.12), STEEL, 0.015)
+    cube("RichelieuAtelier | roof parapet", (0, front - 0.04, h + 0.22), (w + 0.18, 0.32, 0.44), METAL)
+    cylinder("RichelieuAtelier | roof water tank", (2.85, 0.75, h + 0.85), 0.58, 1.35, STEEL)
+    for x in [-4.55, 4.55]:
+        cube("RichelieuAtelier | facade edge light", (x, front - 0.18, 4.15), (0.07, 0.08, 6.9), CYAN, 0.015)
+
+    export_objects(start, OUT / "richelieu_atelier.glb")
+
 def export_objects(before, path):
     bpy.ops.object.select_all(action="DESELECT")
     created = [obj for obj in bpy.context.scene.objects if obj not in before]
@@ -283,6 +336,7 @@ def build_public_terminal():
 build_market()
 build_workshop()
 build_residential()
+build_richelieu_atelier()
 build_street_bin()
 build_street_bench()
 build_public_terminal()
