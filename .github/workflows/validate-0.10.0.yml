@@ -61,6 +61,10 @@ jobs:
           test -s development/0.10.0/data/systems/crafting_recipes.json
           test -s development/0.10.0/data/systems/missions.json
           test -s development/0.10.0/scripts/street_search_spot.gd
+          test -s development/0.10.0/scenes/angel_club.tscn
+          test -s development/0.10.0/scripts/angel_club.gd
+          test -s development/0.10.0/scenes/validate_angel_club_scene.tscn
+          test -s development/0.10.0/scripts/validate_angel_club_scene.gd
           test -s development/0.10.0/scenes/home_interior.tscn
           test -s development/0.10.0/scenes/validate_home_scene.tscn
           test -s development/0.10.0/scenes/validate_world_scene.tscn
@@ -132,6 +136,15 @@ jobs:
           cat /tmp/godot-home-test.log
           if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-home-test.log; then
             echo "Residential scene reported engine or script errors."
+            exit 1
+          fi
+
+      - name: Instantiate Downtown Angel Club and validate owner interaction
+        run: |
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 45s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy res://scenes/validate_angel_club_scene.tscn > /tmp/godot-angel-club.log 2>&1 || { cat /tmp/godot-angel-club.log; exit 1; }
+          cat /tmp/godot-angel-club.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-angel-club.log; then
+            echo "Downtown Angel Club scene reported engine or script errors."
             exit 1
           fi
 
