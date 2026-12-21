@@ -345,7 +345,7 @@ func _purchase_angel_reward(item_id: String) -> void:
 	if not success:
 		_add_service_text("Compra não realizada: fichas insuficientes ou oferta inválida.")
 
-func open_contact(contact_id: String) -> void:
+func open_contact(contact_id: String, dialogue_override: String = "") -> void:
 	var mode := ""
 	match contact_id:
 		"maya":
@@ -359,15 +359,19 @@ func open_contact(contact_id: String) -> void:
 		_:
 			return
 	_open_economy_panel(mode)
-	match contact_id:
-		"maya":
-			_add_service_text("MAYA: Tenho suprimentos e equipamentos. Nada é de graça nesta cidade.")
-		"dr_icaro":
-			_add_service_text("DR. ÍCARO: A cidade machuca. Eu conserto pessoas, mas não faço milagres.")
-		"razor":
-			_add_service_text("RAZOR: Quer trabalho? Limpe as ruas e prove seu valor.")
-		"angel_owner":
-			_add_service_text("O ANJO: Bem-vindo à minha boate. Mostre seu valor no Jogo do Anjo e troque suas fichas por recompensas.")
+	var dialogue := dialogue_override.strip_edges()
+	if dialogue.is_empty():
+		match contact_id:
+			"maya":
+				dialogue = "MAYA: Tenho suprimentos e equipamentos. Nada é de graça nesta cidade."
+			"dr_icaro":
+				dialogue = "DR. ÍCARO: A cidade machuca. Eu conserto pessoas, mas não faço milagres."
+			"razor":
+				dialogue = "RAZOR: Quer trabalho? Limpe as ruas e prove seu valor."
+			"angel_owner":
+				dialogue = "O ANJO: Bem-vindo à minha boate. Mostre seu valor no Jogo do Anjo e troque suas fichas por recompensas."
+	if not dialogue.is_empty():
+		_add_service_text(dialogue)
 
 func _board_accept_mission(mission_id: String) -> void:
 	MissionManager.accept_mission(mission_id)
