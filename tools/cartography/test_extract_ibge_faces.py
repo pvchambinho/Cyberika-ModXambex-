@@ -1,0 +1,54 @@
+"""Dependency-free safety tests for the IBGE street-face extraction helper.
+
+Run with:
+  python -m unittest discover -s tools/cartography -p 'test_*.py'
+"""
+from pathlib import Path
+import tempfile
+import unittest
+import zipfile
+
+from extract_ibge_faces import safe_extract
+
+
+class SafeExtractTests(unittest.TestCase):
+    def test_extracts_archive_inside_destination(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "valid.zip"
+            destination = root / "out"
+            destination.mkdir()
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("nested/source.txt", "IBGE")
+            safe_extract(archive, destination)
+            self.assertEqual(
+                (destination / "nested" / "source.txt").read_text(encoding="utf-8"),
+                "IBGE",
+            )
+
+    def test_rejects_parent_directory_traversal(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "unsafe.zip"
+            destination = root / "out"
+            destination.mkdir()
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("../escaped.txt", "must not be written")
+            with self.assertRaisesRegex(RuntimeError, "Caminho inseguro"):
+                safe_extract(archive, destination)
+            self.assertFalse((root / "escaped.txt").exists())
+
+    def test_rejects_absolute_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "absolute.zip"
+            destination = root / "out"
+            destination.mkdir()
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("/tmp/escaped.txt", "must not be written")
+            with self.assertRaisesRegex(RuntimeError, "Caminho inseguro"):
+                safe_extract(archive, destination)
+
+
+if __name__ == "__main__":
+    unittest.main()
