@@ -189,6 +189,7 @@ func _defeat() -> void:
 	if not gang_id.is_empty():
 		MissionManager.report_event("gang_defeated_" + gang_id, 1, false)
 	AngelGameManager.add_points(25, "enemy elimination", false)
+	PremiumPassManager.add_progress(xp_reward, "combat", false)
 	if randf() < 0.55:
 		SaveManager.add_inventory_item("scrap", 1)
 	if SaveManager.save_game():
