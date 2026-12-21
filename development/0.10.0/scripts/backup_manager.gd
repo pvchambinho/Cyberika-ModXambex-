@@ -180,7 +180,11 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 	if not player.get("inventory", null) is Array:
 		return false
 	for item in player["inventory"]:
-		if not item is Dictionary or not item.get("id", null) is String or str(item.get("id", "")).is_empty() or not _is_number(item.get("quantity", null)) or int(item.get("quantity", 0)) <= 0:
+		if not item is Dictionary or not item.get("id", null) is String or str(item.get("id", "")).strip_edges().is_empty() or not _is_number(item.get("quantity", null)) or int(item.get("quantity", 0)) <= 0:
+			return false
+		# Inventory quantities are discrete item counts; fractional JSON values
+		# must not be silently truncated when a backup is restored.
+		if not is_equal_approx(float(item.get("quantity", 0)), floor(float(item.get("quantity", 0)))):
 			return false
 	var world: Dictionary = payload["world"]
 	if not world.get("completed_missions", null) is Array or not world.get("discovered_locations", null) is Array:
