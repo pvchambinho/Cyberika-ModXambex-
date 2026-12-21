@@ -108,7 +108,7 @@ func _spawn_player() -> void:
 		push_error("AngelClub: cena do protagonista não carregou.")
 		return
 	player = packed.instantiate() as CharacterBody3D
-	player.scene_id = "downtown_angel_club"
+	player.set("scene_id", "downtown_angel_club")
 	player.position = Vector3(0.0, 0.0, 7.0)
 	add_child(player)
 
