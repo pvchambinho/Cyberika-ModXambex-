@@ -76,6 +76,8 @@ func _build_visual() -> void:
 func _process(_delta: float) -> void:
 	if nearby_player and Input.is_action_just_pressed("interact"):
 		var hud := get_tree().get_first_node_in_group("game_hud")
+		if contact_id == "angel_owner":
+			MissionManager.report_event("angel_owner_contacted", 1)
 		if is_instance_valid(hud) and hud.has_method("open_contact"):
 			hud.call("open_contact", contact_id)
 
