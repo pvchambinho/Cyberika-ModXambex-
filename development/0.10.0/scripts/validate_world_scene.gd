@@ -216,6 +216,10 @@ func _run() -> void:
 	if regions.size() != 5 or faction_zones.size() != 4 or roads.size() != 2:
 		_fail("O mapa contínuo precisa ter Centro, quatro zonas e duas avenidas conectadas.")
 		return
+	var civic_plazas := get_tree().get_nodes_in_group("civic_plazas")
+	if civic_plazas.size() != 1 or civic_plazas[0].get_node_or_null("CivicServiceKiosk/CivicServiceDisplay") == null or civic_plazas[0].get_node_or_null("CivicPlazaLight") == null or civic_plazas[0].find_children("CivicPlazaBench_*", "Node3D", true, false).size() != 2:
+		_fail("A praça cívica central precisa de quiosque, iluminação e dois bancos.")
+		return
 	var expected_zones := {
 		"zone_a": Vector3(0.0, 0.0, -50.0),
 		"zone_b": Vector3(50.0, 0.0, 0.0),

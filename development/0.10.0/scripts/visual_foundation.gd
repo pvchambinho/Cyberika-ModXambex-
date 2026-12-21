@@ -286,6 +286,7 @@ func _build_continuous_world() -> void:
 	add_child(center)
 	_box(center, Vector3(28.0, 0.06, 28.0), Vector3(0.0, 0.02, 0.0), center_material)
 	_add_region_label(center, "CENTRO", "NÚCLEO COMERCIAL // HUB CENTRAL", Color(0.55, 0.88, 1.0))
+	_build_civic_plaza(center)
 	# Zonas e facções ficam em posições cardeais e ligadas ao mesmo piso.
 	var zones := [
 		{"id":"zone_a","name":"ZONA NORTE","faction":"CONSÓRCIO VÉRTICE","gangs":"CÃES DE VIDRO  •  LINHA DE CHOQUE","position":Vector3(0,0,-50),"color":Color(0.28,0.72,0.95),"material":zone_materials[0]},
@@ -629,6 +630,63 @@ func _add_region_label(parent: Node3D, heading: String, detail: String, tint: Co
 	label.outline_size = 10
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	parent.add_child(label)
+
+
+func _build_civic_plaza(parent: Node3D) -> void:
+	# Pequena praça cívica coberta: ponto de encontro legível no núcleo comercial.
+	# A estrutura aberta preserva circulação e não bloqueia as rotas do jogador.
+	var plaza := Node3D.new()
+	plaza.name = "CivicPlaza_Centro"
+	plaza.add_to_group("civic_plazas")
+	plaza.position = Vector3(0.0, 0.0, 7.0)
+	parent.add_child(plaza)
+	var frame := _mat(Color(0.075, 0.095, 0.13), 0.62, 0.38)
+	var canopy := _mat(Color(0.12, 0.19, 0.24), 0.32, 0.52)
+	var cyan := _mat(Color(0.12, 0.78, 0.88), 0.24, 0.3, Color(0.04, 0.42, 0.56))
+	var warm := _mat(Color(0.88, 0.58, 0.28), 0.12, 0.62, Color(0.32, 0.13, 0.035))
+	for x in [-4.0, 4.0]:
+		for z in [-3.0, 3.0]:
+			var post := _box(plaza, Vector3(0.22, 3.5, 0.22), Vector3(x, 1.75, z), frame)
+			post.name = "PlazaCanopyPost"
+	for z in [-3.0, 3.0]:
+		_box(plaza, Vector3(8.25, 0.22, 0.24), Vector3(0.0, 3.55, z), frame)
+	for x in [-4.0, 4.0]:
+		_box(plaza, Vector3(0.24, 0.22, 6.25), Vector3(x, 3.55, 0.0), frame)
+	_box(plaza, Vector3(7.9, 0.12, 5.9), Vector3(0.0, 3.72, 0.0), canopy)
+	for slat_index in range(9):
+		var slat := _box(plaza, Vector3(0.08, 0.06, 5.55), Vector3(-3.5 + float(slat_index) * 0.875, 3.81, 0.0), cyan if slat_index % 3 == 0 else frame)
+		slat.name = "PlazaShadeSlat_%02d" % (slat_index + 1)
+	# Totem de serviços e encontro, com painel visível nos dois lados do passeio.
+	var kiosk := Node3D.new()
+	kiosk.name = "CivicServiceKiosk"
+	kiosk.position = Vector3(0.0, 0.0, -4.2)
+	plaza.add_child(kiosk)
+	_box(kiosk, Vector3(1.55, 2.25, 0.72), Vector3(0.0, 1.125, 0.0), frame)
+	var screen := _box(kiosk, Vector3(1.22, 0.92, 0.08), Vector3(0.0, 1.55, 0.39), cyan)
+	screen.name = "CivicServiceDisplay"
+	var kiosk_label := Label3D.new()
+	kiosk_label.name = "CivicServiceLabel"
+	kiosk_label.text = "TOBIAS CITY\nSERVIÇOS // REDE"
+	kiosk_label.font_size = 14
+	kiosk_label.pixel_size = 0.009
+	kiosk_label.position = Vector3(0.0, 0.72, 0.42)
+	kiosk_label.modulate = Color(0.72, 0.96, 1.0)
+	kiosk.add_child(kiosk_label)
+	# Dois bancos baixos mantêm o espaço com escala humana.
+	for bench_index in range(2):
+		var bench := Node3D.new()
+		bench.name = "CivicPlazaBench_%02d" % (bench_index + 1)
+		bench.position = Vector3(-2.6 if bench_index == 0 else 2.6, 0.0, 4.15)
+		plaza.add_child(bench)
+		_box(bench, Vector3(2.25, 0.16, 0.58), Vector3(0.0, 0.62, 0.0), warm)
+		_box(bench, Vector3(2.0, 0.48, 0.14), Vector3(0.0, 0.88, -0.22), frame)
+	var plaza_light := OmniLight3D.new()
+	plaza_light.name = "CivicPlazaLight"
+	plaza_light.position = Vector3(0.0, 3.1, 0.0)
+	plaza_light.light_color = Color(0.18, 0.72, 0.86)
+	plaza_light.light_energy = 0.65
+	plaza_light.omni_range = 8.0
+	plaza.add_child(plaza_light)
 
 func _build_zone_gate(parent: Node3D, faction_name: String, tint: Color) -> void:
 	var material := _mat(tint, 0.42, 0.32, tint * 0.28)
