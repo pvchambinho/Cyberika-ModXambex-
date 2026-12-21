@@ -184,6 +184,65 @@
           }
         ]
       }
+    },
+    "angel_welcome": {
+      "title": "Convite do Anjo",
+      "description": "Depois de provar seu valor nas quatro zonas, encontre o proprietário da boate em Downtown.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "north_gate_clearance",
+        "east_scrap_route",
+        "south_signal_break",
+        "west_tide_route"
+      ],
+      "objectives": [
+        {
+          "id": "meet_angel",
+          "event": "angel_owner_contacted",
+          "description": "Converse com o Anjo na boate de Downtown",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 600,
+        "xp": 180,
+        "angel_tokens": 5,
+        "items": [
+          {
+            "id": "medkit",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "angel_search_challenge": {
+      "title": "A primeira noite",
+      "description": "Participe do Jogo do Anjo e investigue contentores para conquistar Fichas do Arcanjo.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "angel_welcome"
+      ],
+      "objectives": [
+        {
+          "id": "night_searches",
+          "event": "street_search_completed",
+          "description": "Pontos de busca investigados",
+          "target": 3
+        }
+      ],
+      "rewards": {
+        "credits": 450,
+        "xp": 140,
+        "angel_tokens": 3,
+        "items": [
+          {
+            "id": "scrap",
+            "quantity": 4
+          }
+        ]
+      }
     }
   }
 }
