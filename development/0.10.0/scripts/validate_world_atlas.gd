@@ -36,6 +36,10 @@ func _initialize() -> void:
 		_fail("O atlas não contém um objeto JSON válido.")
 		return
 
+	if str(parsed.get("schema_version", "")) != "1.0" or str(parsed.get("project", "")) != "Cyberika: Tobias City":
+		_fail("Versão de esquema ou identidade do projeto divergente no atlas.")
+		return
+
 	var world: Dictionary = parsed.get("world_model", {})
 	var zones: Array = world.get("zones", [])
 	var factions: Array = world.get("factions", [])
