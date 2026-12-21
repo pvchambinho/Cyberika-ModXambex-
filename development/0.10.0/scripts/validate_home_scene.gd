@@ -9,6 +9,7 @@ class CombatTarget extends CharacterBody3D:
 		var sphere := SphereShape3D.new()
 		sphere.radius = 0.45
 		collider.shape = sphere
+		collider.position.y = 1.0
 		add_child(collider)
 	func take_damage(amount: int) -> void:
 		health -= amount
