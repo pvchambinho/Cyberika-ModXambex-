@@ -16,14 +16,14 @@ func _run() -> void:
 	await get_tree().physics_frame
 	var player := club.get_node_or_null("Player")
 	var exit_portal := club.get_node_or_null("ClubExitPortal")
-	var owner := club.get_node_or_null("AngelClubOwner")
+	var angel_contact := club.get_node_or_null("AngelClubOwner")
 	if player == null or not player.is_in_group("player"):
 		_fail("protagonista não foi instanciado na boate")
 		return
 	if exit_portal == null or not exit_portal is Area3D:
 		_fail("portal de saída da boate não foi criado")
 		return
-	if owner == null or not owner.is_in_group("street_contacts"):
+	if angel_contact == null or not angel_contact.is_in_group("street_contacts"):
 		_fail("proprietário do Anjo não foi instanciado como contato interativo")
 		return
 	var hud := get_tree().get_first_node_in_group("game_hud")
