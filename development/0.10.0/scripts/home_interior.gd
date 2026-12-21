@@ -14,6 +14,7 @@ func _ready() -> void:
 	_build_exit()
 	_build_storage_point()
 	_build_rest_station()
+	_build_kitchen_station()
 	_build_camera_and_hud()
 	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
 	add_child(touch_controls)
@@ -201,3 +202,17 @@ func _build_storage_point() -> void:
 	collision.shape = shape
 	storage.add_child(collision)
 	add_child(storage)
+
+
+func _build_kitchen_station() -> void:
+	# Bancada doméstica conectada ao mesmo sistema de receitas da Oficina.
+	var station := Area3D.new()
+	station.name = "HomeKitchenStation"
+	station.set_script(load("res://scripts/home_kitchen_station.gd"))
+	station.position = Vector3(7.0, 0.0, -3.45)
+	var collision := CollisionShape3D.new()
+	var shape := SphereShape3D.new()
+	shape.radius = 1.05
+	collision.shape = shape
+	station.add_child(collision)
+	add_child(station)

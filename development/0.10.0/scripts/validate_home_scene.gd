@@ -179,6 +179,23 @@ func _run() -> void:
 	if SaveManager.get_inventory_quantity("pistol_mk2") != 0 or SaveManager.get_inventory_quantity("armor_patch") != 0:
 		_fail("equipamento já instalado foi duplicado sem item no inventário.")
 		return
+	var kitchen := home.get_node_or_null("HomeKitchenStation")
+	if kitchen == null:
+		_fail("bancada doméstica da cozinha não foi instanciada.")
+		return
+	if not bool(kitchen.call("_open_workshop")):
+		_fail("bancada doméstica não encontrou o HUD para abrir a fabricação.")
+		return
+	await get_tree().process_frame
+	var economy_panel := game_hud.get("economy_panel") as Control
+	if str(game_hud.get("economy_mode")) != "crafting" or economy_panel == null or not economy_panel.visible:
+		_fail("bancada doméstica não abriu o painel compartilhado da Oficina.")
+		return
+	game_hud.call("_service_craft_item", "medkit")
+	if SaveManager.get_inventory_quantity("medkit") != 2 or SaveManager.get_inventory_quantity("scrap") != 1 or int(SaveManager.state["player"].get("credits", 0)) != 215:
+		_fail("fabricação pela cozinha não consumiu materiais e créditos ou não entregou o item.")
+		return
+	game_hud.call("_close_economy_panel")
 	var combat_script: Script = load("res://scripts/player_combat.gd")
 	if combat_script == null or not combat_script.can_instantiate():
 		_fail("Script de combate não compilou corretamente.")
