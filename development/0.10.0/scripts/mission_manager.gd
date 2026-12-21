@@ -38,9 +38,11 @@ func _store_world(world: Dictionary, save_now: bool = true) -> bool:
 	SaveManager.state = previous_state
 	return false
 
-func initialize_campaign() -> void:
+func initialize_campaign() -> bool:
 	# A 0.9.3 já concedia a recompensa do contrato principal ao concluir três abates.
 	# Marcar esse marco como concluído evita que a migração faça o jogador repetir e duplicar a recompensa.
+	# A aceitação automática também precisa ser persistida antes de a campanha ficar jogável.
+	var previous_state := SaveManager.state.duplicate(true)
 	var world := _world()
 	if bool(world.get("mission_complete", false)):
 		var completed: Array = world.get("completed_missions", [])
@@ -55,8 +57,15 @@ func initialize_campaign() -> void:
 			"claimed": true
 		}
 		world["missions"] = states
-		_store_world(world, false)
+		if not _store_world(world, false):
+			SaveManager.state = previous_state
+			return false
 	_start_unlocked_auto_missions()
+	if not SaveManager.save_game():
+		SaveManager.state = previous_state
+		push_error("MissionManager: não foi possível persistir a inicialização da campanha; estado anterior restaurado.")
+		return false
+	return true
 
 func _start_unlocked_auto_missions() -> void:
 	var missions: Dictionary = config.get("missions", {})
