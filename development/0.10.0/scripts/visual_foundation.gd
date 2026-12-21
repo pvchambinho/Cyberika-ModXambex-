@@ -11,8 +11,8 @@ func _ready() -> void:
 	var router: RefCounted = router_script.new()
 	var saved_scene_id := str(SaveManager.state.get("player", {}).get("scene_id", "lagoa_da_porta_outside"))
 	var start_scene_path := str(router.call("get_scene_path", saved_scene_id))
-	if start_scene_path == "res://scenes/home_interior.tscn":
-		get_tree().call_deferred("change_scene_to_file", "res://scenes/home_interior.tscn")
+	if start_scene_path != "res://scenes/visual_foundation.tscn":
+		get_tree().call_deferred("change_scene_to_file", start_scene_path)
 		return
 	_build_environment()
 	_build_street()
