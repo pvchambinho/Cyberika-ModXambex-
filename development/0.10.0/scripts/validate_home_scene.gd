@@ -207,6 +207,9 @@ func _run() -> void:
 	if not bool(player.get("is_dead")) or int(SaveManager.state["player"].get("hp", -1)) != 0 or not bool(SaveManager.state["player"].get("death_pending", false)):
 		_fail("derrota não congelou o protagonista ou não persistiu o estado de morte.")
 		return
+	if SaveManager.get_player_position().distance_to(Vector3(2.0, 0.0, -1.0)) > 0.01:
+		_fail("local exato da derrota não foi persistido para recuperação após reinício.")
+		return
 	if not bool(game_hud.get("death_panel").get_parent().get_parent().visible):
 		_fail("HUD não apresentou as opções de retorno após a derrota.")
 		return
@@ -217,6 +220,7 @@ func _run() -> void:
 	if int(revived_player.get("hypercoins", -1)) != 1 or int(revived_player.get("hp", 0)) != int(revived_player.get("max_hp", 100)) or bool(revived_player.get("death_pending", false)):
 		_fail("revive não cobrou exatamente 2 Hypercoins ou não restaurou a vida.")
 		return
+	game_hud.call("_close_death_choices")
 	if bool(player.call("revive_at_death")) or int(SaveManager.state["player"].get("hypercoins", -1)) != 1:
 		_fail("revive duplicado cobrou Hypercoins mais de uma vez.")
 		return
