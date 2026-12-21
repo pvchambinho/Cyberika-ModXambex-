@@ -265,6 +265,7 @@ func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
 		return
 	health = maxi(0, health - amount)
 	_update_health_label()
+	_show_damage_number(amount)
 	if health > 0:
 		# Sofrer um golpe cancela o disparo anunciado: o jogador ganha uma
 		# interrupção real, em vez de apenas atrasar um ataque já enfileirado.
@@ -283,6 +284,25 @@ func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
 		_play("hit")
 	if health <= 0:
 		_defeat()
+
+func _show_damage_number(amount: int) -> void:
+	# Dano flutuante confirma cada acerto mesmo quando a barra de vida está distante.
+	var popup := Label3D.new()
+	popup.name = "DamageNumber"
+	popup.text = "-%d" % amount
+	popup.position = Vector3(randf_range(-0.18, 0.18), 2.8, randf_range(-0.12, 0.12))
+	popup.font_size = 36
+	popup.pixel_size = 0.007
+	popup.outline_size = 8
+	popup.outline_modulate = Color(0.08, 0.04, 0.06, 1.0)
+	popup.modulate = Color(1.0, 0.38, 0.28, 1.0)
+	add_child(popup)
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(popup, "position:y", 3.55, 0.6)
+	tween.tween_property(popup, "modulate:a", 0.0, 0.6)
+	tween.chain().tween_callback(popup.queue_free)
+
 
 func _update_health_label() -> void:
 	if is_instance_valid(health_label):
