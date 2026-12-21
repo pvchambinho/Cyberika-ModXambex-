@@ -15,12 +15,30 @@ func _run() -> void:
 	if MissionManager.report_event("unrelated_event", 1) != 0:
 		_fail("evento desconhecido avançou missão")
 		return
+	var before_failed_event: Dictionary = SaveManager.state.duplicate(true)
+	SaveManager.save_write_blocked = true
+	if MissionManager.report_event("raider_defeated", 3) != 0:
+		_fail("evento foi aceito mesmo quando a persistência falhou")
+		return
+	if SaveManager.state != before_failed_event:
+		_fail("falha ao persistir evento não restaurou o estado anterior")
+		return
+	SaveManager.save_write_blocked = false
 	if MissionManager.report_event("raider_defeated", 3) != 3:
 		_fail("derrotar três saqueadores não avançou o objetivo")
 		return
 	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
 		_fail("objetivo concluído não liberou resgate")
 		return
+	var before_failed_claim: Dictionary = SaveManager.state.duplicate(true)
+	SaveManager.save_write_blocked = true
+	if MissionManager.claim_reward("first_contact"):
+		_fail("recompensa foi confirmada mesmo quando o salvamento falhou")
+		return
+	if SaveManager.state != before_failed_claim:
+		_fail("rollback da recompensa não restaurou créditos, XP, itens e missão")
+		return
+	SaveManager.save_write_blocked = false
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	var level_before := int(SaveManager.state.get("player", {}).get("level", 1))
 	var max_hp_before := int(SaveManager.state.get("player", {}).get("max_hp", 100))
