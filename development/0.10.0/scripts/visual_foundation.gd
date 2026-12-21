@@ -136,6 +136,7 @@ func _build_street() -> void:
 	for x in range(-15, 17, 5):
 		_box(self, Vector3(2.4, 0.025, 0.12), Vector3(float(x), -0.035, 0), lane)
 	_build_pedestrian_crossings(lane)
+	_build_crossing_signals()
 
 	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), 0.0, Vector3(10.5, 9.2, 6.4))
 	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.0, 8.5, 6.2))
@@ -168,6 +169,34 @@ func _build_pedestrian_crossings(stripe_material: Material) -> void:
 			)
 			stripe.name = "CrosswalkStripe_%02d" % (stripe_index + 1)
 			stripe.add_to_group("pedestrian_crossing_stripes")
+
+
+
+func _build_crossing_signals() -> void:
+	# Sinalização luminosa compacta nas duas travessias da avenida central.
+	var post_material := _mat(Color(0.035, 0.045, 0.065), 0.68, 0.38)
+	var housing_material := _mat(Color(0.06, 0.075, 0.1), 0.55, 0.42)
+	var walk_material := _mat(Color(0.08, 0.72, 0.48), 0.15, 0.28, Color(0.05, 0.9, 0.48))
+	var stop_material := _mat(Color(0.62, 0.12, 0.16), 0.12, 0.32, Color(0.95, 0.08, 0.12))
+	for crossing_index in range(2):
+		var crossing_x := -6.0 if crossing_index == 0 else 6.0
+		for side in [-1.0, 1.0]:
+			var signal := Node3D.new()
+			signal.name = "PedestrianSignal_%02d_%s" % [crossing_index + 1, "North" if side < 0.0 else "South"]
+			signal.position = Vector3(crossing_x + 3.2, 0.0, side * 10.8)
+			signal.add_to_group("pedestrian_crossing_signals")
+			add_child(signal)
+			_cylinder(signal, 0.065, 2.25, Vector3(0.0, 1.125, 0.0), post_material)
+			_box(signal, Vector3(0.48, 0.72, 0.22), Vector3(0.0, 2.48, -side * 0.12), housing_material)
+			_box(signal, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.62, -side * 0.245), stop_material)
+			_box(signal, Vector3(0.25, 0.25, 0.08), Vector3(0.0, 2.32, -side * 0.245), walk_material)
+			var label := Label3D.new()
+			label.text = "WALK"
+			label.font_size = 14
+			label.pixel_size = 0.008
+			label.position = Vector3(0.0, 1.98, -side * 0.25)
+			label.modulate = Color(0.35, 1.0, 0.72)
+			signal.add_child(label)
 
 
 func _build_continuous_world() -> void:
