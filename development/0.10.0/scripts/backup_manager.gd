@@ -152,7 +152,7 @@ func _checksum(payload: Dictionary) -> String:
 
 func _valid_save_payload(payload: Dictionary) -> bool:
 	var version: Variant = payload.get("save_version", -1)
-	if not _is_number(version) or int(version) < 1 or int(version) > int(SaveManager.SAVE_VERSION):
+	if not _is_integer_number(version) or int(version) < 1 or int(version) > int(SaveManager.SAVE_VERSION):
 		return false
 	for section in ["player", "world", "home", "premium_pass", "angel_game"]:
 		if not payload.get(section, null) is Dictionary:
@@ -170,7 +170,7 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 		if not _is_number(coordinate):
 			return false
 	for numeric_field in ["hp", "max_hp", "credits", "hypercoins", "angel_tokens", "level", "experience"]:
-		if not _is_number(player.get(numeric_field, null)):
+		if not _is_integer_number(player.get(numeric_field, null)):
 			return false
 	if int(player.get("max_hp", 0)) <= 0 or int(player.get("hp", -1)) < 0 or int(player.get("hp", 0)) > int(player.get("max_hp", 0)):
 		return false
@@ -180,11 +180,7 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 	if not player.get("inventory", null) is Array:
 		return false
 	for item in player["inventory"]:
-		if not item is Dictionary or not item.get("id", null) is String or str(item.get("id", "")).strip_edges().is_empty() or not _is_number(item.get("quantity", null)) or int(item.get("quantity", 0)) <= 0:
-			return false
-		# Inventory quantities are discrete item counts; fractional JSON values
-		# must not be silently truncated when a backup is restored.
-		if not is_equal_approx(float(item.get("quantity", 0)), floor(float(item.get("quantity", 0)))):
+		if not item is Dictionary or not item.get("id", null) is String or str(item.get("id", "")).strip_edges().is_empty() or not _is_integer_number(item.get("quantity", null)) or int(item.get("quantity", 0)) <= 0:
 			return false
 	var world: Dictionary = payload["world"]
 	if not world.get("completed_missions", null) is Array or not world.get("discovered_locations", null) is Array:
@@ -193,6 +189,9 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 
 func _is_number(value: Variant) -> bool:
 	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and is_finite(float(value))
+
+func _is_integer_number(value: Variant) -> bool:
+	return _is_number(value) and is_equal_approx(float(value), floor(float(value)))
 
 func _safe_filename(filename: String) -> bool:
 	return filename.begins_with(FILE_PREFIX) and filename.ends_with(".json") and not filename.contains("/") and not filename.contains("\\") and not filename.contains("..")
