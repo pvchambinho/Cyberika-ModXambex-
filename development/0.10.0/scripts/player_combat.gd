@@ -2,6 +2,7 @@ extends Node
 ## Ataque em tempo real com alcance e direção, desacoplado do controlador de movimento.
 
 @export var attack_range: float = 1.75
+@export var pistol_range: float = 14.0
 @export var attack_cooldown: float = 0.48
 var actor: CharacterBody3D
 var cooldown_left: float = 0.0
@@ -20,11 +21,13 @@ func _attack() -> void:
 	cooldown_left = attack_cooldown
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	var damage: int = int(player_data.get("weapon_damage", 28))
+	var weapon_id := str(player_data.get("equipped_weapon", "pistol_mk1"))
+	var effective_range := pistol_range if weapon_id.begins_with("pistol") else attack_range
 	var visual_root: Node3D = actor.get_node("VisualRoot") as Node3D
 	var yaw: float = visual_root.rotation.y
 	var facing: Vector3 = Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var best_target: Node3D = null
-	var best_distance: float = attack_range
+	var best_distance: float = effective_range
 	for candidate in get_tree().get_nodes_in_group("enemies"):
 		var enemy: Node3D = candidate as Node3D
 		if not is_instance_valid(enemy) or not enemy.has_method("take_damage"):
