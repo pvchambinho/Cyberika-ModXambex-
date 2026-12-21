@@ -126,6 +126,18 @@ func _run() -> void:
 	if Input.is_action_pressed("move_left") or Input.is_action_pressed("interact") or Input.is_action_pressed("attack") or int(joystick.get("touch_index")) != -1 or bool(joystick.get("active")):
 		_fail("Perda de foco não liberou todos os controles táteis e eixos de movimento.")
 		return
+	# Pausar o aplicativo também precisa cancelar os quatro eixos e os dois botões.
+	joystick.active = true
+	joystick._update_vector(joystick.size * 0.5 + Vector2(-40.0, 40.0))
+	interact_touch.button_down.emit()
+	attack_touch.button_down.emit()
+	if not Input.is_action_pressed("move_left") or not Input.is_action_pressed("move_down") or not Input.is_action_pressed("interact") or not Input.is_action_pressed("attack"):
+		_fail("Não foi possível preparar os controles ativos para o teste de pausa do aplicativo.")
+		return
+	mobile_controls.call("_notification", NOTIFICATION_APPLICATION_PAUSED)
+	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right") or Input.is_action_pressed("move_up") or Input.is_action_pressed("move_down") or Input.is_action_pressed("interact") or Input.is_action_pressed("attack") or int(joystick.get("touch_index")) != -1 or bool(joystick.get("active")) or not (joystick.get("vector") as Vector2).is_zero_approx():
+		_fail("Pausa do aplicativo não liberou todos os eixos, botões e o vetor do analógico.")
+		return
 	# Os botões táteis devem manter a Input Action pressionada somente durante o toque.
 	interact_touch.button_down.emit()
 	if not Input.is_action_pressed("interact"):
