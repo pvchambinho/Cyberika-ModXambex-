@@ -4,12 +4,12 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 
 ## O que já existe
 
-- Cena de rua 3D com módulos arquitetônicos, protagonista humanoide, saqueador, combate inicial e controles táteis.
+- Fundação 3D com mapa graybox contínuo de 150 x 150, Centro no núcleo e quatro zonas cardeais ligadas por avenidas sem teleporte; oito patrulhas de gangues com arquétipos de combate e identidade visual inicial, módulos arquitetônicos, protagonista humanoide, combate e controles táteis.
 - Residência explorável da Lagoa da Porta, transição rua/interior e armazenamento persistente.
 - HUD de vida, progressão, moedas e inventário; ModXambex Assist opcional.
 - Jogo do Anjo offline, com pontos, metas locais, recompensas, ranking simulado e ciclo semanal.
 - Migração inicial do save plano da 0.9.3, com backup legado e bloqueio de gravação em falhas de leitura.
-- Sistema de contratos orientado a dados, com objetivos por eventos, pré-requisitos, recompensas e prevenção de resgate duplicado.
+- Sistema de contratos orientado a dados, com campanha introdutória e quatro contratos de facção; objetivos específicos por gangue, pré-requisitos, recompensas e prevenção de resgate duplicado.
 - Serviços transacionais de mercado, fabricação e clínica, com validação de saldo/materiais e rollback em falha de gravação.
 - HUD com painéis acessíveis para Mercado, Oficina, Clínica e contratos.
 - Contatos graybox interativos de Maya (mercado), Dr. Ícaro (clínica) e Razor (quadro de contratos), recuperando os três contatos centrais da 0.9.3.
@@ -18,10 +18,10 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 
 ## Limites conhecidos
 
-- A cidade ainda é uma pequena fatia de teste, não o mundo contínuo completo.
+- O mapa contínuo atual é um graybox territorial de 150 x 150; ainda não representa a cidade final em escala, densidade, navegação detalhada ou conteúdo completo de cada zona.
 - A arte de fachadas, residência e contatos ainda requer acabamento; o layout residencial e os três NPCs estão em graybox.
-- O atlas territorial e o elenco de facções/gangues continuam drafts pendentes de validação cartográfica e aprovação criativa.
-- As interfaces de serviço atuais são protótipos funcionais de HUD; ainda faltam interações diegéticas com NPCs/estações, economia completa, contratos por zona, missões narrativas, todos os interiores e integração integral dos sistemas da 0.9.3.
+- As quatro zonas e oito gangues já têm representação visual inicial, mas os bairros reais continuam sem atribuição territorial até validação cartográfica; o elenco ainda é draft pendente de aprovação criativa.
+- As interfaces de serviço atuais são protótipos funcionais de HUD; ainda faltam interações diegéticas com NPCs/estações, economia completa, conteúdo e patrulhas por zona, missões narrativas, todos os interiores e integração integral dos sistemas da 0.9.3.
 - O Jogo do Anjo usa ranking e progresso compartilhado simulados localmente; não há multiplayer/servidor.
 - O APK atual é uma prévia visual debug, não o APK final de lançamento.
 
