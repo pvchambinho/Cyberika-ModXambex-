@@ -234,6 +234,35 @@ func _run() -> void:
 			_fail("Marco arquitetônico associado a zona inválida ou duplicada.")
 			return
 		landmark_zones[landmark_zone] = true
+	# Os oito edifícios de referência precisam exibir módulos de fachada habitada.
+	var facade_modules := get_tree().get_nodes_in_group("zone_facade_modules")
+	var facade_windows := get_tree().get_nodes_in_group("zone_facade_windows")
+	var facade_zones: Dictionary = {}
+	if facade_modules.size() != 8 or facade_windows.size() != 32:
+		_fail("Cada distrito precisa de dois módulos de fachada, com quatro janelas cada.")
+		return
+	for facade_module in facade_modules:
+		var facade_zone := str(facade_module.get_meta("zone_id", ""))
+		if not expected_zones.has(facade_zone):
+			_fail("Módulo de fachada associado a distrito inválido: " + facade_zone)
+			return
+		facade_zones[facade_zone] = int(facade_zones.get(facade_zone, 0)) + 1
+		if facade_module.get_child_count() != 10:
+			_fail("Módulo de fachada sem quatro janelas, quatro peitoris e duas unidades de cobertura: " + facade_zone)
+			return
+		for window_name in ["UpperWindow_1_1", "UpperWindow_1_2", "UpperWindow_2_1", "UpperWindow_2_2"]:
+			var facade_window := facade_module.get_node_or_null(window_name)
+			if facade_window == null or not facade_window is MeshInstance3D:
+				_fail("Janela visual ausente no módulo de fachada: " + facade_zone)
+				return
+		for unit_name in ["RoofClimateUnit_01", "RoofClimateUnit_02"]:
+			if facade_module.get_node_or_null(unit_name) == null:
+				_fail("Unidade técnica de cobertura ausente: " + facade_zone)
+				return
+	for facade_zone in expected_zones:
+		if int(facade_zones.get(facade_zone, 0)) != 2:
+			_fail("Distrito sem os dois módulos de fachada esperados: " + facade_zone)
+			return
 	var streetscapes := get_tree().get_nodes_in_group("zone_streetscape_details")
 	var streetscape_zones: Dictionary = {}
 	if streetscapes.size() != 4:
