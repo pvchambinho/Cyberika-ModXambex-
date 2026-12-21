@@ -194,7 +194,7 @@ func _run() -> void:
 		_fail("quantidade extrema não foi limitada ao progresso restante do objetivo")
 		return
 	var extreme_snapshot := MissionManager.get_mission_snapshot()
-	if extreme_snapshot[0].get("status", "") != "ready" or str(extreme_snapshot[0].get("objectives", [])[0]) != "Derrote saqueadores: 3/3":
+	if extreme_snapshot[0].get("status", "") != "ready" or str(extreme_snapshot[0].get("objectives", [])[0]) != "Saqueadores derrotados: 3/3":
 		_fail("quantidade extrema corrompeu o progresso ou não concluiu o objetivo")
 		return
 	# Simula um save 0.9.3 que já concluiu o contrato principal.
