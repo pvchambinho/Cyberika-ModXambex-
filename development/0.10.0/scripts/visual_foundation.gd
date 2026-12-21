@@ -416,6 +416,20 @@ func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, ti
 				_cylinder(building, 0.82, 1.45, Vector3(0.0, height + 0.95, -0.4), glass)
 				_cylinder(building, 0.9, 0.16, Vector3(0.0, height + 1.72, -0.4), trim)
 				_box(building, Vector3(width * 0.72, 0.14, 0.22), Vector3(0.0, height + 0.25, -1.5), trim)
+		# Faixas de identidade e sigla territorial tornam as fachadas legíveis à distância.
+		var facade_glow := _mat(tint, 0.18, 0.28, tint * 0.72)
+		_box(building, Vector3(width * 0.72, 0.09, 0.16), Vector3(0.0, 3.05, 2.24), facade_glow)
+		_box(building, Vector3(0.10, height * 0.42, 0.16), Vector3(-width * 0.46, height * 0.28, 2.22), facade_glow)
+		_box(building, Vector3(0.10, height * 0.42, 0.16), Vector3(width * 0.46, height * 0.28, 2.22), facade_glow)
+		var faction_mark := Label3D.new()
+		faction_mark.name = "FactionFacadeMark"
+		faction_mark.text = "VERTICE" if zone_id == "zone_a" else "FERRUGEM" if zone_id == "zone_b" else "NEBULA" if zone_id == "zone_c" else "MARE"
+		faction_mark.font_size = 13
+		faction_mark.pixel_size = 0.007
+		faction_mark.position = Vector3(0.0, 3.42, 2.25)
+		faction_mark.modulate = tint.lightened(0.18)
+		faction_mark.outline_size = 4
+		building.add_child(faction_mark)
 		if index == 0:
 			var sign := Label3D.new()
 			sign.name = "DistrictIdentitySign"
