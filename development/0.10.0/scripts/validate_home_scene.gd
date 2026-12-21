@@ -254,8 +254,14 @@ func _run() -> void:
 	if combat == null:
 		_fail("Componente de combate do protagonista não foi instanciado.")
 		return
+	# Usa o mesmo equipamento de 42 de dano já validado no mercado; new_game inicia com a pistola MK-I de 28.
+	var combat_loadout: Dictionary = SaveManager.state["player"].duplicate(true)
+	combat_loadout["equipped_weapon"] = "pistol_mk2"
+	combat_loadout["weapon_damage"] = 42
+	SaveManager.state["player"] = combat_loadout
 	# Usa um alvo com corpo físico real em um trecho livre, como os inimigos do jogo.
 	player.global_position = Vector3(35.0, 0.0, 35.0)
+	player.get_node("VisualRoot").rotation.y = 0.0
 	var target := CombatTarget.new()
 	target.add_to_group("enemies")
 	add_child(target)
