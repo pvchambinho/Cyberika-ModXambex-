@@ -182,6 +182,21 @@ func _run() -> void:
 		_fail("missões concluídas não sobreviveram ao recarregamento do save")
 		return
 	restored.queue_free()
+	# Quantidades extremas devem completar objetivos sem overflow nem progresso negativo.
+	SaveManager.new_game()
+	if not MissionManager.initialize_campaign():
+		_fail("não foi possível reinicializar campanha para teste de quantidade extrema")
+		return
+	if MissionManager.report_event("raider_defeated", 1) != 1:
+		_fail("evento inicial não avançou antes do teste de quantidade extrema")
+		return
+	if MissionManager.report_event("raider_defeated", 2147483647) != 2:
+		_fail("quantidade extrema não foi limitada ao progresso restante do objetivo")
+		return
+	var extreme_snapshot := MissionManager.get_mission_snapshot()
+	if extreme_snapshot[0].get("status", "") != "ready" or str(extreme_snapshot[0].get("objectives", [])[0]) != "Derrote saqueadores: 3/3":
+		_fail("quantidade extrema corrompeu o progresso ou não concluiu o objetivo")
+		return
 	# Simula um save 0.9.3 que já concluiu o contrato principal.
 	SaveManager.new_game()
 	var legacy_world: Dictionary = SaveManager.state.get("world", {})

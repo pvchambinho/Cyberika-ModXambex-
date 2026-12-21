@@ -123,7 +123,9 @@ func report_event(event_id: String, amount: int = 1, save_now: bool = true) -> i
 				continue
 			var target := maxi(1, int(objective.get("target", 1)))
 			var current := int(objectives.get(objective_id, 0))
-			var updated := mini(target, current + amount)
+			# Limita pelo saldo restante antes da soma: current + amount pode transbordar int.
+			var remaining := maxi(0, target - current)
+			var updated := current + mini(amount, remaining)
 			if updated != current:
 				objectives[objective_id] = updated
 				changed += updated - current
