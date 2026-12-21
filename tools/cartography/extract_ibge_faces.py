@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -57,6 +56,8 @@ def main() -> int:
     if not args.municipality.isdigit() or len(args.municipality) != 7:
         parser.error("--municipality deve conter o código IBGE de 7 dígitos")
 
+    if args.output.exists():
+        parser.error(f"arquivo de saída já existe; escolha outro caminho: {args.output}")
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="ibge_faces_") as temp:
         extracted = Path(temp)
