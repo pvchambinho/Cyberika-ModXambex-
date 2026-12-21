@@ -220,6 +220,15 @@ func _run() -> void:
 	if civic_plazas.size() != 1 or civic_plazas[0].get_node_or_null("CivicServiceKiosk/CivicServiceDisplay") == null or civic_plazas[0].get_node_or_null("CivicPlazaLight") == null or civic_plazas[0].find_children("CivicPlazaBench_*", "Node3D", true, false).size() != 2:
 		_fail("A praça cívica central precisa de quiosque, iluminação e dois bancos.")
 		return
+	var textile_stalls := get_tree().get_nodes_in_group("textile_craft_stalls")
+	var textile_colliders := get_tree().get_nodes_in_group("textile_stall_colliders")
+	if textile_stalls.size() != 1 or textile_colliders.size() != 1:
+		_fail("A feira têxtil do Centro precisa de uma banca e uma colisão física.")
+		return
+	var textile_stall := textile_stalls[0]
+	if textile_stall.get_node_or_null("TextileCraftSign") == null or textile_stall.get_node_or_null("TextileCraftLight") == null or textile_stall.find_children("*", "MeshInstance3D", true, false).size() < 24:
+		_fail("A banca têxtil precisa de letreiro, luz e exposição visual completa.")
+		return
 	var expected_zones := {
 		"zone_a": Vector3(0.0, 0.0, -50.0),
 		"zone_b": Vector3(50.0, 0.0, 0.0),

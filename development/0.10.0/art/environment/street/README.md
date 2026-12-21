@@ -11,6 +11,7 @@ All assets in this folder are original procedural models generated with Blender 
 - Four original in-scene sidewalk planters add low, heat-tolerant greenery, mineral-colored containers and metal trim at the outer sidewalk edges; each planter has its own collision volume.
 
 - `CivicPlaza_Centro` — praça cívica coberta no Centro, com pérgola aberta, lâminas de sombra, quiosque de serviços iluminado e dois bancos; circulação permanece desobstruída.
+- `TextileCraftStall_Centro` — banca de feira dedicada à renda e ao Richelieu, com cobertura listrada, amostras de tecido, peças dobradas, balcão, letreiro e luz quente; colisão própria mantém a banca sólida sem fechar o eixo da praça.
 
 ## Generation and validation
 Run `build_street_assets.py` with Blender in background mode. The `build-street-assets.yml` workflow validates GLB headers and file sizes before committing generated files. The Godot validation workflow imports every GLB, checks mesh bounds and material surfaces, then instantiates the street scene and verifies prop collision bodies.

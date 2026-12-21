@@ -191,6 +191,66 @@ func _build_sidewalk_tactile_pavings() -> void:
 					)
 					stud.name = "TactileStud_%02d_%02d" % [row + 1, column + 1]
 
+
+func _build_textile_craft_stall(parent: Node3D) -> void:
+	# Banca de artesanato têxtil: referência cotidiana à tradição de bordado local.
+	# Implantação lateral mantém o eixo da praça e o quiosque de serviços livres.
+	var stall := Node3D.new()
+	stall.name = "TextileCraftStall_Centro"
+	stall.position = Vector3(-5.35, 0.0, -1.35)
+	stall.add_to_group("textile_craft_stalls")
+	parent.add_child(stall)
+	var timber := _mat(Color(0.24, 0.14, 0.09), 0.08, 0.78)
+	var cream := _mat(Color(0.88, 0.78, 0.61), 0.0, 0.86)
+	var terracotta := _mat(Color(0.66, 0.25, 0.16), 0.0, 0.82)
+	var indigo := _mat(Color(0.12, 0.19, 0.34), 0.04, 0.76)
+	var glass := _mat(Color(0.12, 0.28, 0.32), 0.48, 0.28, Color(0.025, 0.11, 0.14))
+	var warm := _mat(Color(0.95, 0.62, 0.28), 0.08, 0.48, Color(0.5, 0.2, 0.045))
+	# Estrutura leve de madeira, com cobertura de lona em faixas.
+	for x in [-1.55, 1.55]:
+		for z in [-1.05, 1.05]:
+			_box(stall, Vector3(0.13, 2.55, 0.13), Vector3(x, 1.275, z), timber)
+	_box(stall, Vector3(3.45, 0.16, 2.45), Vector3(0.0, 2.55, 0.0), timber)
+	for stripe in range(7):
+		var awning := _box(stall, Vector3(0.48, 0.12, 2.3), Vector3(-1.44 + float(stripe) * 0.48, 2.68, 0.0), terracotta if stripe % 2 == 0 else cream)
+		awning.name = "TextileAwningStripe_%02d" % (stripe + 1)
+	# Painel de exposição com amostras de bordado em cores tradicionais.
+	_box(stall, Vector3(2.65, 1.18, 0.10), Vector3(0.0, 1.62, -1.08), timber)
+	for sample in range(3):
+		var fabric := _box(stall, Vector3(0.68, 0.78, 0.045), Vector3(-0.78 + float(sample) * 0.78, 1.66, -1.005), [cream, indigo, terracotta][sample])
+		fabric.name = "EmbroiderySample_%02d" % (sample + 1)
+		_box(stall, Vector3(0.48, 0.035, 0.055), Vector3(-0.78 + float(sample) * 0.78, 1.66, -0.965), warm)
+	# Balcão frontal e peças têxteis dobradas para leitura em câmera isométrica.
+	_box(stall, Vector3(3.05, 0.82, 0.62), Vector3(0.0, 0.62, 0.55), timber)
+	for stack in range(3):
+		_box(stall, Vector3(0.62, 0.12, 0.42), Vector3(-0.78 + float(stack) * 0.78, 1.09, 0.48), [cream, indigo, terracotta][stack])
+	var sign := Label3D.new()
+	sign.name = "TextileCraftSign"
+	sign.text = "RENDA & RICHELIEU\nFEIRA LOCAL"
+	sign.font_size = 18
+	sign.pixel_size = 0.009
+	sign.position = Vector3(0.0, 2.12, 1.19)
+	sign.modulate = Color(1.0, 0.84, 0.62)
+	stall.add_child(sign)
+	_box(stall, Vector3(2.75, 0.08, 0.08), Vector3(0.0, 2.34, 1.15), terracotta)
+	var display_light := OmniLight3D.new()
+	display_light.name = "TextileCraftLight"
+	display_light.position = Vector3(0.0, 2.25, 0.0)
+	display_light.light_color = Color(1.0, 0.62, 0.34)
+	display_light.light_energy = 0.48
+	display_light.omni_range = 4.5
+	stall.add_child(display_light)
+	var body := StaticBody3D.new()
+	body.name = "TextileCraftStallCollision"
+	body.position = Vector3(0.0, 1.05, -1.16)
+	body.add_to_group("textile_stall_colliders")
+	var shape := CollisionShape3D.new()
+	var bounds := BoxShape3D.new()
+	bounds.size = Vector3(3.35, 2.1, 0.24)
+	shape.shape = bounds
+	body.add_child(shape)
+	stall.add_child(body)
+
 func _build_pedestrian_crossings(stripe_material: Material) -> void:
 	# Duas faixas de pedestres conectam os passeios ao eixo comercial central.
 	# As listras são malhas visíveis e ficam ligeiramente acima do asfalto.
@@ -287,6 +347,7 @@ func _build_continuous_world() -> void:
 	_box(center, Vector3(28.0, 0.06, 28.0), Vector3(0.0, 0.02, 0.0), center_material)
 	_add_region_label(center, "CENTRO", "NÚCLEO COMERCIAL // HUB CENTRAL", Color(0.55, 0.88, 1.0))
 	_build_civic_plaza(center)
+	_build_textile_craft_stall(center)
 	# Zonas e facções ficam em posições cardeais e ligadas ao mesmo piso.
 	var zones := [
 		{"id":"zone_a","name":"ZONA NORTE","faction":"CONSÓRCIO VÉRTICE","gangs":"CÃES DE VIDRO  •  LINHA DE CHOQUE","position":Vector3(0,0,-50),"color":Color(0.28,0.72,0.95),"material":zone_materials[0]},
