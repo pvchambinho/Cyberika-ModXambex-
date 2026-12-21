@@ -535,6 +535,45 @@ func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, ti
 		faction_mark.modulate = tint.lightened(0.18)
 		faction_mark.outline_size = 4
 		building.add_child(faction_mark)
+		# Módulo de fachada habitada: janelas superiores, peitoris luminosos e
+		# unidades técnicas de cobertura variam a leitura dos edifícios sem colisões.
+		var facade_module := Node3D.new()
+		facade_module.name = "FacadeLife_" + zone_id + "_" + str(index + 1)
+		facade_module.add_to_group("zone_facade_modules")
+		facade_module.set_meta("zone_id", zone_id)
+		building.add_child(facade_module)
+		var window_glow := _mat(tint.lightened(0.22), 0.12, 0.24, tint * 0.48)
+		var window_dark := _mat(Color(0.012, 0.025, 0.045), 0.35, 0.2)
+		for row_index in range(2):
+			for side_index in range(2):
+				var side_x := -1.0 if side_index == 0 else 1.0
+				var window_y := height * (0.48 if row_index == 0 else 0.76)
+				var window := _box(
+					facade_module,
+					Vector3(0.72, 0.78, 0.075),
+					Vector3(side_x * width * 0.31, window_y, 2.25),
+					window_glow if (row_index + side_index + index) % 2 == 0 else window_dark
+				)
+				window.name = "UpperWindow_%d_%d" % [row_index + 1, side_index + 1]
+				window.add_to_group("zone_facade_windows")
+				var sill := _box(
+					facade_module,
+					Vector3(0.84, 0.055, 0.11),
+					Vector3(side_x * width * 0.31, window_y - 0.43, 2.28),
+					facade_glow
+				)
+				sill.name = "WindowSill_%d_%d" % [row_index + 1, side_index + 1]
+		# Caixas de climatização no telhado quebram a silhueta repetida.
+		for unit_index in range(2):
+			var unit_x := -width * 0.27 if unit_index == 0 else width * 0.27
+			var ac_unit := _box(
+				facade_module,
+				Vector3(1.05, 0.48, 0.82),
+				Vector3(unit_x, height + 0.34, -0.72),
+				dark
+			)
+			ac_unit.name = "RoofClimateUnit_%02d" % (unit_index + 1)
+			_box(facade_module, Vector3(0.72, 0.08, 0.08), Vector3(unit_x, height + 0.34, -0.27), facade_glow)
 		if index == 0:
 			var sign := Label3D.new()
 			sign.name = "DistrictIdentitySign"
