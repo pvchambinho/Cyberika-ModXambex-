@@ -140,8 +140,15 @@ func return_home_after_death() -> bool:
 	if not SaveManager.save_game():
 		SaveManager.state = previous_state
 		return false
+	# _exit_tree performs a final autosave; move the outgoing node to the
+	# destination identity first so it cannot overwrite the home spawn.
+	scene_id = "lagoa_da_porta_home"
+	global_position = home_spawn
+	velocity = Vector3.ZERO
 	var result := get_tree().change_scene_to_file(HOME_SCENE)
 	if result != OK:
+		scene_id = previous_scene_id
+		global_position = previous_position
 		SaveManager.state = previous_state
 		SaveManager.set_player_transform(previous_scene_id, previous_position, visual_root.rotation.y)
 		SaveManager.save_game()
