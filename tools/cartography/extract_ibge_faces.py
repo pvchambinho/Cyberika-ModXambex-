@@ -117,6 +117,8 @@ def main() -> int:
                 "usage": "Referência de faces/logradouros; não representa limites de bairros.",
             }, ensure_ascii=False, indent=2))
         except (zipfile.BadZipFile, OSError, RuntimeError, json.JSONDecodeError) as exc:
+            # Never leave a partial GeoJSON that could be mistaken for a complete layer.
+            args.output.unlink(missing_ok=True)
             print(f"ERRO: {exc}", file=sys.stderr)
             return 1
     return 0
