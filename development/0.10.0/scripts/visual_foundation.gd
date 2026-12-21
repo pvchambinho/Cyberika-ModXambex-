@@ -832,6 +832,49 @@ func _build_civic_streetscape(parent: Node3D) -> void:
 	water_collision.shape = water_shape
 	water_body.add_child(water_collision)
 	water_point.add_child(water_body)
+	# Estação seletiva compacta: coleta de papel e metal no eixo de serviços.
+	var recycling := Node3D.new()
+	recycling.name = "CivicRecyclingStation"
+	recycling.position = Vector3(11.5, 0.0, 0.5)
+	recycling.add_to_group("center_civic_recycling")
+	streetscape.add_child(recycling)
+	var bin_dark := _mat(Color(0.035, 0.075, 0.085), 0.42, 0.48)
+	var paper_blue := _mat(Color(0.08, 0.34, 0.62), 0.18, 0.42, Color(0.025, 0.12, 0.32))
+	var metal_green := _mat(Color(0.12, 0.46, 0.31), 0.18, 0.42, Color(0.025, 0.16, 0.075))
+	for bin_index in range(2):
+		var bin := Node3D.new()
+		bin.name = "RecyclingBin_Paper" if bin_index == 0 else "RecyclingBin_Metal"
+		bin.position = Vector3(0.0, 0.0, -0.48 + float(bin_index) * 0.96)
+		recycling.add_child(bin)
+		_box(bin, Vector3(0.72, 0.92, 0.72), Vector3(0.0, 0.46, 0.0), bin_dark)
+		_box(bin, Vector3(0.78, 0.12, 0.78), Vector3(0.0, 0.98, 0.0), paper_blue if bin_index == 0 else metal_green)
+		_box(bin, Vector3(0.34, 0.055, 0.12), Vector3(0.0, 0.89, 0.37), dark)
+		var bin_label := Label3D.new()
+		bin_label.name = "RecyclingBinLabel"
+		bin_label.text = "PAPEL" if bin_index == 0 else "METAL"
+		bin_label.font_size = 10
+		bin_label.pixel_size = 0.008
+		bin_label.position = Vector3(0.0, 0.58, 0.371)
+		bin_label.modulate = Color(0.72, 0.9, 1.0) if bin_index == 0 else Color(0.72, 1.0, 0.82)
+		bin.add_child(bin_label)
+	var recycling_sign := Label3D.new()
+	recycling_sign.name = "CivicRecyclingLabel"
+	recycling_sign.text = "COLETA SELETIVA"
+	recycling_sign.font_size = 12
+	recycling_sign.pixel_size = 0.008
+	recycling_sign.position = Vector3(0.0, 1.42, 0.0)
+	recycling_sign.modulate = Color(0.72, 0.96, 0.84)
+	recycling.add_child(recycling_sign)
+	var recycling_body := StaticBody3D.new()
+	recycling_body.name = "CivicRecyclingCollision"
+	recycling_body.position = Vector3(0.0, 0.52, 0.0)
+	recycling_body.add_to_group("center_civic_streetscape_colliders")
+	var recycling_shape := BoxShape3D.new()
+	recycling_shape.size = Vector3(0.86, 1.08, 1.82)
+	var recycling_collision := CollisionShape3D.new()
+	recycling_collision.shape = recycling_shape
+	recycling_body.add_child(recycling_collision)
+	recycling.add_child(recycling_body)
 
 
 func _build_civic_shade_trees(parent: Node3D) -> void:

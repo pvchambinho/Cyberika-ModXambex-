@@ -222,15 +222,15 @@ func _run() -> void:
 		return
 	var civic_streetscapes := get_tree().get_nodes_in_group("center_civic_streetscape")
 	var civic_streetscape_colliders := get_tree().get_nodes_in_group("center_civic_streetscape_colliders")
-	if civic_streetscapes.size() != 1 or civic_streetscape_colliders.size() != 3:
-		_fail("O Centro precisa de orientação urbana, paraciclo e ponto público de água com colisões.")
+	if civic_streetscapes.size() != 1 or civic_streetscape_colliders.size() != 4:
+		_fail("O Centro precisa de orientação, paraciclo, água e coleta seletiva com colisões.")
 		return
 	var civic_streetscape := civic_streetscapes[0]
-	for feature_name in ["CivicWayfindingTotem", "CivicBikeRack", "CivicWaterStation"]:
+	for feature_name in ["CivicWayfindingTotem", "CivicBikeRack", "CivicWaterStation", "CivicRecyclingStation"]:
 		if civic_streetscape.get_node_or_null(feature_name) == null:
 			_fail("Equipamento urbano do Centro ausente: " + feature_name)
 			return
-	if civic_streetscape.get_node_or_null("CivicWayfindingTotem/CivicWayfindingLabel") == null or civic_streetscape.get_node_or_null("CivicWaterStation/CivicWaterLabel") == null:
+	if civic_streetscape.get_node_or_null("CivicWayfindingTotem/CivicWayfindingLabel") == null or civic_streetscape.get_node_or_null("CivicWaterStation/CivicWaterLabel") == null or civic_streetscape.get_node_or_null("CivicRecyclingStation/CivicRecyclingLabel") == null:
 		_fail("Sinalização de orientação ou identificação do bebedouro está ausente.")
 		return
 	var shade_groves := get_tree().get_nodes_in_group("center_civic_shade_trees")
