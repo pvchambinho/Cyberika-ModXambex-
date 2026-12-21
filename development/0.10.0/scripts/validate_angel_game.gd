@@ -66,6 +66,9 @@ func _run() -> void:
 	if AngelGameManager.search_spot("centro_test_bin", "bin"):
 		_fail("mesmo ponto de busca foi premiado duas vezes")
 		return
+	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 20:
+		_fail("busca no Jogo do Anjo não concedeu XP ao Passe de Temporada")
+		return
 	var before_failed_purchase: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
 	if AngelGameManager.purchase_exclusive_reward("medkit"):
