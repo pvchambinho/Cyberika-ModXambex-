@@ -432,7 +432,6 @@ func _run() -> void:
 		if transit_shelter.get_node_or_null(detail_name) == null:
 			_fail("Detalhe estrutural ausente no abrigo de transporte: " + detail_name)
 			return
-		return
 	var shelter_collision_shapes := transit_shelter_colliders[0].find_children("*", "CollisionShape3D", true, false)
 	if shelter_collision_shapes.size() != 4:
 		_fail("Os quatro montantes do abrigo precisam de colisões individuais.")
