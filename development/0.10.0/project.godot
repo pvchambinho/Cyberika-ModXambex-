@@ -11,6 +11,7 @@ SaveManager="*res://scripts/save_manager.gd"
 EconomyManager="*res://scripts/economy_manager.gd"
 AngelGameManager="*res://scripts/angel_game_manager.gd"
 MissionManager="*res://scripts/mission_manager.gd"
+PremiumPassManager="*res://scripts/premium_pass_manager.gd"
 
 [display]
 window/size/viewport_width=1280
