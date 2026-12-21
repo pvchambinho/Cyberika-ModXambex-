@@ -3,6 +3,7 @@ extends SceneTree
 
 const ATLAS_PATH := "res://data/world/territorial_atlas.json"
 const EXPECTED_ZONES := ["zone_a", "zone_b", "zone_c", "zone_d"]
+const EXPECTED_ZONE_NAMES := ["Zona A", "Zona B", "Zona C", "Zona D"]
 const EXPECTED_FACTIONS := ["faction_a", "faction_b", "faction_c", "faction_d"]
 const EXPECTED_GANGS := ["gang_a1", "gang_a2", "gang_b1", "gang_b2", "gang_c1", "gang_c2", "gang_d1", "gang_d2"]
 const EXPECTED_NEIGHBORHOOD_DISTRIBUTION := [4, 4, 4, 3]
@@ -51,7 +52,7 @@ func _initialize() -> void:
 			_fail("ID de zona vazio ou duplicado: " + zone_id)
 			return
 		zone_ids[zone_id] = true
-		if zone_id != EXPECTED_ZONES[zone_index] or str(zone.get("name", "")) != "Zona " + char(65 + zone_index):
+		if zone_id != EXPECTED_ZONES[zone_index] or str(zone.get("name", "")) != EXPECTED_ZONE_NAMES[zone_index]:
 			_fail("As quatro zonas devem manter IDs e nomes canônicos em ordem: " + zone_id)
 			return
 		if not EXPECTED_FACTIONS.has(str(zone.get("faction_id", ""))):
