@@ -131,6 +131,60 @@ for i in range(7):
     leaf = cube("Plant leaf", loc, (0.14, 0.85, 0.2), green, 0.04)
     leaf.rotation_euler[2] = angle
 
+# LOCAL CHARACTER: lived-in details for a modest Lagoa da Porta home.
+# A woven floor runner and textile-inspired wall panel add warmth without
+# turning the residence into a generic neon apartment.
+rug_base = material("Woven cotton rug", (0.34, 0.19, 0.12))
+rug_light = material("Rug natural thread", (0.72, 0.52, 0.31))
+rug_dark = material("Rug indigo thread", (0.08, 0.18, 0.25))
+frame_mat = material("Dark timber picture frame", (0.12, 0.075, 0.045))
+art_clay = material("Textile art terracotta", (0.62, 0.22, 0.12))
+art_gold = material("Textile art ochre", (0.82, 0.57, 0.22))
+art_blue = material("Textile art indigo", (0.10, 0.24, 0.32))
+
+cube("Living woven rug", (-4.65, 0.045, -3.55), (3.35, 0.07, 2.25), rug_base, 0.025)
+for index in range(7):
+    x = -6.1 + index * 0.48
+    cube("Rug woven stripe", (x, 0.086, -3.55), (0.055, 0.012, 2.05), rug_light if index % 2 == 0 else rug_dark, 0.004)
+for z in (-4.48, -2.62):
+    cube("Rug border stitch", (-4.65, 0.087, z), (3.12, 0.012, 0.045), rug_light, 0.004)
+
+# Framed geometric textile composition on the living-room wall.
+cube("Living textile picture frame", (-5.35, 2.0, -6.82), (1.9, 1.25, 0.09), frame_mat, 0.025)
+cube("Living textile picture canvas", (-5.35, 2.0, -6.765), (1.72, 1.07, 0.025), ceramic, 0.005)
+cube("Textile art terracotta panel", (-5.78, 2.0, -6.742), (0.46, 0.82, 0.025), art_clay, 0.004)
+cube("Textile art ochre panel", (-5.28, 2.0, -6.742), (0.42, 0.82, 0.025), art_gold, 0.004)
+cube("Textile art indigo panel", (-4.82, 2.0, -6.742), (0.36, 0.82, 0.025), art_blue, 0.004)
+for z in (1.78, 2.0, 2.22):
+    cube("Textile art cross weave", (-5.35, z, -6.72), (1.55, 0.035, 0.018), rug_light, 0.003)
+
+# Everyday bedside objects: a warm lamp and a small stack of books.
+book_red = material("Book cover muted red", (0.42, 0.12, 0.09))
+book_green = material("Book cover muted green", (0.12, 0.25, 0.18))
+for x, mat in ((-7.5, book_red), (-7.5, book_green)):
+    cube("Bedside book", (x, 0.98, 1.95), (0.38, 0.07, 0.28), mat, 0.012)
+cyl("Bedside lamp base", (-3.6, 0.98, 1.95), 0.13, 0.08, metal)
+cyl("Bedside lamp stem", (-3.6, 1.16, 1.95), 0.025, 0.32, metal, 12)
+cyl("Bedside lamp shade", (-3.6, 1.38, 1.95), 0.16, 0.22, ceramic, 16)
+
+# Small kitchen storage jars and a fruit bowl on the dining surface.
+jar_glass = material("Kitchen jar glass", (0.38, 0.55, 0.58), 0.18, 0.22)
+jar_lid = material("Kitchen jar lids", (0.24, 0.27, 0.28), 0.65, 0.3)
+fruit = material("Fruit muted citrus", (0.76, 0.39, 0.08))
+for x in (6.0, 6.48, 6.96):
+    cyl("Kitchen pantry jar", (x, 1.25, -4.85), 0.12, 0.34, jar_glass, 16)
+    cyl("Kitchen pantry jar lid", (x, 1.44, -4.85), 0.13, 0.055, jar_lid, 16)
+cyl("Dining fruit bowl", (4.3, 0.98, -1.65), 0.34, 0.12, ceramic, 24)
+for x, z in ((4.16, -1.62), (4.38, -1.7), (4.3, -1.48)):
+    cyl("Dining fruit", (x, 1.09, z), 0.075, 0.13, fruit, 12)
+
+# Folded towel and a simple wall rail make the bathroom feel occupied.
+towel = material("Bathroom cotton towel", (0.72, 0.78, 0.76))
+cyl("Bathroom towel rail", (5.35, 1.75, 2.02), 0.035, 1.15, steel, 12)
+cube("Bathroom hanging towel", (5.35, 1.48, 2.02), (0.62, 0.52, 0.07), towel, 0.025)
+for y in (1.32, 1.4):
+    cube("Bathroom towel hem", (5.35, y, 1.98), (0.58, 0.025, 0.012), tile, 0.003)
+
 # Furniture dimensions above are authored in the game's Y-up convention.
 # Convert the whole scene to Blender Z-up before glTF's standard Y-up export conversion.
 axis_to_blender_z_up = Matrix.Rotation(math.radians(90.0), 4, "X")

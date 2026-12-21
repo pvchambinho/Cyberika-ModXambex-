@@ -110,6 +110,14 @@ func _run() -> void:
 	if furniture_bounds.size.x < 14.0 or furniture_bounds.size.z < 10.0:
 		_fail("Mobiliário não cobre os quatro cômodos nas dimensões esperadas.")
 		return
+	var required_decor := ["Living woven rug", "Living textile picture frame", "Bedside lamp shade", "Kitchen pantry jar", "Bathroom hanging towel"]
+	var furniture_names: Array[String] = []
+	for mesh_node in furniture_meshes:
+		furniture_names.append(str(mesh_node.name))
+	for required_name in required_decor:
+		if not furniture_names.has(required_name):
+			_fail("Detalhe cotidiano residencial ausente: " + required_name)
+			return
 	var furniture_colliders := get_tree().get_nodes_in_group("home_furniture_colliders")
 	if furniture_colliders.size() < 13:
 		_fail("Colisões dos móveis principais não foram integradas aos cômodos.")
