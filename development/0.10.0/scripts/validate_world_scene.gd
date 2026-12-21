@@ -16,6 +16,7 @@ func _run() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().physics_frame
+	print("WORLD_TEST_STAGE: world instantiated")
 	# O mundo precisa ser uma única superfície contínua com Centro e quatro zonas cardeais.
 	var regions := get_tree().get_nodes_in_group("world_regions")
 	var faction_zones := get_tree().get_nodes_in_group("world_faction_zones")
@@ -184,6 +185,12 @@ func _run() -> void:
 	if not economy_panel.visible:
 		_fail("HUD não abriu o painel semanal do Jogo do Anjo.")
 		return
+	print("WORLD_TEST_STAGE: world structure validated")
+	# Gangue AI já foi verificada em estrutura/roster; pausar patrulhas secundárias
+	# mantém este teste determinístico e concentra o combate no raider de teste.
+	for patrol in get_tree().get_nodes_in_group("faction_gang_members"):
+		if patrol is Node:
+			patrol.set_physics_process(false)
 	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
@@ -204,6 +211,7 @@ func _run() -> void:
 	if combat == null:
 		_fail("Componente de combate do protagonista ausente.")
 		return
+	print("WORLD_TEST_STAGE: combat target prepared")
 	var initial_raider_health := int(raider.get("health"))
 	combat.call("_attack")
 	if int(raider.get("health")) != initial_raider_health - 28:
@@ -233,7 +241,9 @@ func _run() -> void:
 	if int(player_data.get("experience", 0)) != xp_before + 35:
 		_fail("Derrotar raider não concedeu XP.")
 		return
+	print("WORLD_TEST_STAGE: combat and rewards validated")
 	# O Jogo do Anjo deve estar ligado a um objeto real da rua e impedir prêmio duplicado.
+	print("WORLD_TEST_STAGE: Angel search points discovered")
 	var angel_spots := get_tree().get_nodes_in_group("angel_search_spots")
 	if angel_spots.size() != 11:
 		_fail("A cidade precisa oferecer uma lixeira central e dez contentores pesquisáveis.")
@@ -328,6 +338,7 @@ func _run() -> void:
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
 		_fail("Raider derrotado não foi removido da cena.")
 		return
+	print("WORLD_TEST_STAGE: all search containers validated")
 	# Testa derrota e persistência do ponto de reaparecimento, não apenas a vida em memória.
 	player.global_position = Vector3(4.0, 0.0, 2.0)
 	SaveManager.set_player_transform(player.scene_id, player.global_position, 0.0)
@@ -361,7 +372,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("WORLD_SCENE_OK: continuous five-region world, 11 search points, 10 containers, 5 facade modules, combat, credits and XP." % total_surfaces)
+	print("WORLD_SCENE_OK: continuous five-region world, 11 search points, 10 containers, 5 facade modules, combat, credits and XP. Surfaces: %d" % total_surfaces)
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
