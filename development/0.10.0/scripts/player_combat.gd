@@ -18,6 +18,8 @@ func _physics_process(delta: float) -> void:
 func _attack() -> void:
 	if not is_instance_valid(actor):
 		return
+	if bool(actor.get("is_dead")):
+		return
 	cooldown_left = attack_cooldown
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	var damage: int = int(player_data.get("weapon_damage", 28))
