@@ -250,6 +250,17 @@ func _run() -> void:
 		if phase_label.text != "WAIT":
 			_fail("Sinalizador não retornou à fase WAIT: " + signal_node.name)
 			return
+	# Exercita o relógio real do mundo: seis segundos WAIT, quatro segundos WALK.
+	world.call("_process", 6.1)
+	for signal_node in crossing_signals:
+		if signal_node.get_node("PhaseLabel").text != "WALK":
+			_fail("Ciclo automático não entrou em WALK após seis segundos: " + signal_node.name)
+			return
+	world.call("_process", 4.1)
+	for signal_node in crossing_signals:
+		if signal_node.get_node("PhaseLabel").text != "WAIT":
+			_fail("Ciclo automático não retornou a WAIT após quatro segundos: " + signal_node.name)
+			return
 	for crossing_index in range(crossings.size()):
 		var crossing := crossings[crossing_index] as Node3D
 		var expected_x := -6.0 if crossing_index == 0 else 6.0
