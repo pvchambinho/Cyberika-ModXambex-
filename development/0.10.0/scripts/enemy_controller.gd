@@ -20,6 +20,8 @@ extends CharacterBody3D
 
 var health: int
 var attack_timer := 0.0
+var hit_stun_left := 0.0
+const HIT_STUN_DURATION := 0.24
 var patrol_origin: Vector3
 var patrol_destination: Vector3
 var patrol_pause_left := 0.0
@@ -72,6 +74,15 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 18.0 * delta
 	else:
 		velocity.y = 0.0
+	# Um impacto interrompe brevemente a ação atual, dando leitura visual ao dano
+	# e impedindo que o inimigo ataque enquanto reproduz a reação de acerto.
+	if hit_stun_left > 0.0:
+		hit_stun_left = maxf(0.0, hit_stun_left - delta)
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 8.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 8.0)
+		_play("hit")
+		move_and_slide()
+		return
 	if not is_instance_valid(target):
 		var candidates := get_tree().get_nodes_in_group("player")
 		if not candidates.is_empty():
@@ -175,6 +186,9 @@ func take_damage(amount: int) -> void:
 		return
 	health = maxi(0, health - amount)
 	_update_health_label()
+	if health > 0:
+		hit_stun_left = HIT_STUN_DURATION
+		_play("hit")
 	if health <= 0:
 		_defeat()
 
