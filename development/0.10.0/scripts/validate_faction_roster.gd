@@ -11,7 +11,10 @@ func _initialize() -> void:
 	if not parsed is Dictionary:
 		_fail("JSON de facções inválido.")
 		return
-	if str(parsed.get("status", "")) != "creative_draft_pending_user_review":
+	if str(parsed.get("schema_version", "")) != "1.0" or str(parsed.get("design_note", "")).is_empty():
+		_fail("O roster deve declarar versão de esquema e nota de escopo ficcional.")
+		return
+	if str(parsed.get("status", "") ) != "creative_draft_pending_user_review":
 		_fail("O roster deve permanecer identificado como rascunho aguardando revisão do usuário.")
 		return
 	var world_rules: Dictionary = parsed.get("world_rules", {})
@@ -39,6 +42,10 @@ func _initialize() -> void:
 		if faction_id != expected_faction_ids[faction_index] or str(faction.get("zone_id", "")) != expected_zone_ids[faction_index]:
 			_fail("IDs e zonas das quatro facções devem permanecer no pareamento canônico.")
 			return
+		for field in ["name", "identity", "visual_language", "combat_profile", "street_presence", "internal_tension"]:
+			if str(faction.get(field, "")).strip_edges().is_empty():
+				_fail("Campo criativo obrigatório ausente na facção %s: %s" % [faction_id, field])
+				return
 		faction_ids[faction_id] = 0
 		var expected_pair: Array = expected_gang_pairs[faction_index]
 		if faction.get("gang_ids", []) != expected_pair:
@@ -101,6 +108,10 @@ func _initialize() -> void:
 			_fail("Gangue duplicada ou facção de referência inexistente.")
 			return
 		gang_ids[gang_id] = true
+		for field in ["name", "role", "signature"]:
+			if str(gang.get(field, "")).strip_edges().is_empty():
+				_fail("Campo obrigatório ausente na gangue %s: %s" % [gang_id, field])
+				return
 		if str(faction_membership.get(gang_id, "")) != faction_id:
 			_fail("A lista de membros da facção diverge da gangue: " + gang_id)
 			return
@@ -141,7 +152,7 @@ func _initialize() -> void:
 			if str(candidate.get("id", "")) == str(faction.get("id", "")):
 				atlas_faction = candidate
 				break
-		if atlas_faction.is_empty() or str(atlas_faction.get("name", "")) != str(faction.get("name", "")) or str(atlas_faction.get("dominant_zone_id", "")) != str(faction.get("zone_id", "")):
+		if atlas_faction.is_empty() or str(atlas_faction.get("name", "")) != str(faction.get("name", "")) or str(atlas_faction.get("dominant_zone_id", "")) != str(faction.get("zone_id", "")) or atlas_faction.get("gang_ids", []) != faction.get("gang_ids", []):
 			_fail("Nome ou zona da facção diverge entre roster e atlas: " + str(faction.get("id", "")))
 			return
 	for gang in gangs:
@@ -150,7 +161,7 @@ func _initialize() -> void:
 			if str(candidate.get("id", "")) == str(gang.get("id", "")):
 				atlas_gang = candidate
 				break
-		if atlas_gang.is_empty() or str(atlas_gang.get("name", "")) != str(gang.get("name", "")) or str(atlas_gang.get("faction_id", "")) != str(gang.get("faction_id", "")):
+		if atlas_gang.is_empty() or str(atlas_gang.get("name", "")) != str(gang.get("name", "")) or str(atlas_gang.get("faction_id", "")) != str(gang.get("faction_id", "")) or str(atlas_gang.get("zone_id", "")) != str(gang.get("zone_id", "")):
 			_fail("Nome ou facção da gangue diverge entre roster e atlas: " + str(gang.get("id", "")))
 			return
 	print("FACTION_ROSTER_OK: 4 fictional factions, 8 gangs, 2 per faction; cartography untouched.")
