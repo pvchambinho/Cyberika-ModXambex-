@@ -29,8 +29,8 @@ func _world() -> Dictionary:
 	return world
 
 func _store_world(world: Dictionary, save_now: bool = true) -> bool:
-	var previous_state: Dictionary = SaveManager.state.duplicate(true)
-	SaveManager.state["world"] = world.duplicate(true)
+	var previous_state := SaveManager.state.duplicate(true)
+	SaveManager.state["world"] = world
 	if not save_now:
 		return true
 	if SaveManager.save_game():
@@ -41,7 +41,8 @@ func _store_world(world: Dictionary, save_now: bool = true) -> bool:
 func initialize_campaign() -> bool:
 	# A 0.9.3 já concedia a recompensa do contrato principal ao concluir três abates.
 	# Marcar esse marco como concluído evita que a migração faça o jogador repetir e duplicar a recompensa.
-	var previous_state: Dictionary = SaveManager.state.duplicate(true)
+	# A aceitação automática também precisa ser persistida antes de a campanha ficar jogável.
+	var previous_state := SaveManager.state.duplicate(true)
 	var world := _world()
 	if bool(world.get("mission_complete", false)):
 		var completed: Array = world.get("completed_missions", [])
@@ -56,12 +57,15 @@ func initialize_campaign() -> bool:
 			"claimed": true
 		}
 		world["missions"] = states
-	_store_world(world, false)
+		if not _store_world(world, false):
+			SaveManager.state = previous_state
+			return false
 	_start_unlocked_auto_missions()
-	if SaveManager.save_game():
-		return true
-	SaveManager.state = previous_state
-	return false
+	if not SaveManager.save_game():
+		SaveManager.state = previous_state
+		push_error("MissionManager: não foi possível persistir a inicialização da campanha; estado anterior restaurado.")
+		return false
+	return true
 
 func _start_unlocked_auto_missions() -> void:
 	var missions: Dictionary = config.get("missions", {})
@@ -147,8 +151,8 @@ func claim_reward(mission_id: String) -> bool:
 	var progress: Dictionary = mission_states[mission_id]
 	if not bool(progress.get("ready_to_claim", false)) or bool(progress.get("claimed", false)):
 		return false
-	var previous_state: Dictionary = SaveManager.state.duplicate(true)
 	var definition: Dictionary = definitions[mission_id]
+	var previous_state := SaveManager.state.duplicate(true)
 	var rewards: Dictionary = definition.get("rewards", {})
 	var player: Dictionary = SaveManager.state.get("player", {})
 	player["credits"] = maxi(0, int(player.get("credits", 0)) + int(rewards.get("credits", 0)))
@@ -171,14 +175,12 @@ func claim_reward(mission_id: String) -> bool:
 	world["completed_missions"] = completed
 	if mission_id == "first_contact":
 		world["mission_complete"] = true
-	if not _store_world(world, false):
+	SaveManager.state["world"] = world
+	_start_unlocked_auto_missions()
+	if not SaveManager.save_game():
 		SaveManager.state = previous_state
 		return false
-	_start_unlocked_auto_missions()
-	if SaveManager.save_game():
-		return true
-	SaveManager.state = previous_state
-	return false
+	return true
 
 func _grant_experience(player: Dictionary, amount: int) -> void:
 	var level := clampi(int(player.get("level", 1)), 1, 999)
