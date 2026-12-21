@@ -5,9 +5,9 @@ var panel: PanelContainer
 var status_label: Label
 var panel_open := false
 
-const ASSIST_CREDITS := 100000
+const ASSIST_CREDITS := 1000000
 const ASSIST_HYPERCOINS := 10000
-const ASSIST_ANGEL_TOKENS := 5000
+const ASSIST_ANGEL_TOKENS := 10000
 
 func _ready() -> void:
 	_build_ui()
@@ -60,7 +60,7 @@ func _build_ui() -> void:
 	status_label.add_theme_color_override("font_color", Color(0.86, 0.91, 0.98))
 	stack.add_child(status_label)
 	_add_button(stack, "ATIVAR / DESATIVAR", _toggle_assistance)
-	_add_button(stack, "+100.000 CRÉDITOS", _emergency_credits)
+	_add_button(stack, "+1.000.000 CRÉDITOS", _emergency_credits)
 	_add_button(stack, "+10.000 HYPERCOINS", _emergency_hypercoins)
 	_add_button(stack, "+5.000 FICHAS DO ARCANJO", _emergency_angel_tokens)
 	_add_button(stack, "FECHAR PAINEL", _toggle_panel)
