@@ -10,6 +10,9 @@ func _run() -> void:
 	if int(initial.get("level", -1)) != 0 or int(initial.get("xp", -1)) != 0 or bool(initial.get("premium_unlocked", true)):
 		_fail("estado inicial do Passe Premium inválido")
 		return
+	if int(initial.get("premium_unlock_cost", -1)) != PremiumPassManager.PREMIUM_UNLOCK_COST:
+		_fail("custo de desbloqueio exibido pelo Passe diverge do valor efetivo do sistema")
+		return
 	if not PremiumPassManager.add_progress(99, "test"):
 		_fail("progresso deveria ficar abaixo do nível 1 sem atingir o limite")
 		return
