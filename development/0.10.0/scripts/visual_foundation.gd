@@ -135,6 +135,7 @@ func _build_street() -> void:
 	_box(self, Vector3(34.0, 0.12, 0.16), Vector3(0, 0.01, 8.85), dark_concrete)
 	for x in range(-15, 17, 5):
 		_box(self, Vector3(2.4, 0.025, 0.12), Vector3(float(x), -0.035, 0), lane)
+	_build_pedestrian_crossings(lane)
 
 	_build_building_asset("res://art/environment/street/workshop_07.glb", Vector3(-10.0, 0.0, -14.0), Vector3(0.95, 1.0, 0.95), 0.0, Vector3(10.5, 9.2, 6.4))
 	_build_building_asset("res://art/environment/street/lagus_market.glb", Vector3(2.0, 0.0, -14.0), Vector3(1.0, 1.0, 1.0), 0.0, Vector3(10.0, 8.5, 6.2))
@@ -146,6 +147,27 @@ func _build_street() -> void:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 	_build_street_props()
 	_build_search_containers()
+
+
+
+func _build_pedestrian_crossings(stripe_material: Material) -> void:
+	# Duas faixas de pedestres conectam os passeios ao eixo comercial central.
+	# As listras são malhas visíveis e ficam ligeiramente acima do asfalto.
+	for crossing_index in range(2):
+		var crossing := Node3D.new()
+		crossing.name = "PedestrianCrossing_%02d" % (crossing_index + 1)
+		crossing.add_to_group("pedestrian_crossings")
+		crossing.position = Vector3(-6.0 if crossing_index == 0 else 6.0, 0.0, 0.0)
+		add_child(crossing)
+		for stripe_index in range(7):
+			var stripe := _box(
+				crossing,
+				Vector3(0.34, 0.035, 16.2),
+				Vector3(float(stripe_index - 3) * 0.82, 0.025, 0.0),
+				stripe_material
+			)
+			stripe.name = "CrosswalkStripe_%02d" % (stripe_index + 1)
+			stripe.add_to_group("pedestrian_crossing_stripes")
 
 
 func _build_continuous_world() -> void:
