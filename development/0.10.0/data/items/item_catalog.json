@@ -39,7 +39,8 @@
       "description": "Arma melhorada. Dano: 42.",
       "category": "weapon",
       "weapon_damage": 42,
-      "equipment_slot": "weapon"
+      "equipment_slot": "weapon",
+      "weapon_range": 14
     },
     "smg_harpoon": {
       "name": "Submetralhadora Arpão",
