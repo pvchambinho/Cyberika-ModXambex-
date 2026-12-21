@@ -106,7 +106,7 @@ func apply_damage(amount: int) -> void:
 		is_dead = previous_is_dead
 		death_position = previous_death_position
 		velocity = previous_velocity
-		push_error("PlayerController: dano revertido porque não foi possível persistir o estado.")
+		push_warning("PlayerController: dano revertido porque não foi possível persistir o estado.")
 		return
 	if hp <= 0:
 		_present_pending_death()
