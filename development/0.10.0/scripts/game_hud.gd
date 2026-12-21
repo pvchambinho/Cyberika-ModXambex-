@@ -20,6 +20,8 @@ var mission_claim_button: Button
 var mission_accept_button: Button
 var mission_action_id := ""
 var mission_action_status := ""
+var backup_confirmation: ConfirmationDialog
+var selected_backup_filename := ""
 
 func _ready() -> void:
 	add_to_group("game_hud")
@@ -132,6 +134,7 @@ func _build_service_access() -> void:
 	_add_service_access_button(row, "CLÍNICA", "clinic")
 	_add_service_access_button(row, "ANJO", "angel")
 	_add_service_access_button(row, "PASSE", "pass")
+	_add_service_access_button(row, "BACKUP", "backups")
 	economy_panel = PanelContainer.new()
 	economy_panel.name = "EconomyServicesPanel"
 	economy_panel.position = Vector2(370, 286)
@@ -227,6 +230,25 @@ func _open_economy_panel(mode: String) -> void:
 				_add_service_text("Ganhe XP concluindo missões e atividades do Jogo do Anjo. O progresso e os resgates ficam salvos offline.")
 			else:
 				_add_service_text("NÍVEL MÁXIMO ALCANÇADO. Todas as 50 etapas foram concluídas.")
+		"backups":
+			heading.text = "BACKUPS LOCAIS // OFFLINE"
+			_add_service_text("Cópias locais verificadas. Até 5 backups recentes são mantidos; a rotina automática tenta criar uma cópia a cada 15 minutos durante a sessão.")
+			_add_service_action("CRIAR BACKUP AGORA", _create_manual_backup)
+			var backup_entries: Array[Dictionary] = BackupManager.list_backups()
+			if backup_entries.is_empty():
+				_add_service_text("Nenhum backup permanente encontrado ainda.")
+			for entry in backup_entries:
+				var filename := str(entry.get("filename", ""))
+				var stamp := Time.get_datetime_string_from_unix_time(int(entry.get("created_at_unix", 0)), true)
+				var size_kb := float(entry.get("size_bytes", 0)) / 1024.0
+				_add_service_text("%s | %s | %.1f KB" % [stamp, str(entry.get("reason", "backup")), size_kb])
+				_add_service_action("RESTAURAR CÓPIA " + stamp, _request_backup_restore.bind(filename))
+			if backup_confirmation == null:
+				backup_confirmation = ConfirmationDialog.new()
+				backup_confirmation.title = "Restaurar backup"
+				backup_confirmation.dialog_text = "O progresso atual será preservado em um novo backup antes da restauração. Deseja continuar?"
+				backup_confirmation.confirmed.connect(_confirm_backup_restore)
+				add_child(backup_confirmation)
 		"angel_shop":
 			heading.text = "RECOMPENSAS EXCLUSIVAS // ANJO"
 			var tokens := int(SaveManager.state.get("player", {}).get("angel_tokens", 0))
@@ -529,3 +551,20 @@ func _equip_inventory_item(item_id: String) -> void:
 		return
 	_refresh_inventory()
 	_refresh_stats()
+
+func _create_manual_backup() -> void:
+	var success := BackupManager.create_backup("manual")
+	_open_economy_panel("backups")
+	_add_service_text("Backup criado e verificado." if success else "Falha ao criar backup: " + BackupManager.last_error)
+
+func _request_backup_restore(filename: String) -> void:
+	selected_backup_filename = filename
+	if backup_confirmation != null:
+		backup_confirmation.popup_centered()
+
+func _confirm_backup_restore() -> void:
+	var success := BackupManager.restore_backup(selected_backup_filename)
+	selected_backup_filename = ""
+	_refresh_stats()
+	_open_economy_panel("backups")
+	_add_service_text("Backup restaurado com sucesso." if success else "Restauração cancelada: " + BackupManager.last_error)
