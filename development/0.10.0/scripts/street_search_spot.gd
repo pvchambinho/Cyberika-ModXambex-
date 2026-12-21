@@ -43,9 +43,9 @@ func _already_searched() -> bool:
 	var searched: Array = angel.get("searched_spots", [])
 	return searched.has(spot_id)
 
-func try_search() -> bool:
+func try_search(save_now: bool = true) -> bool:
 	if not player_nearby or spot_id.strip_edges().is_empty():
 		return false
-	var success := AngelGameManager.search_spot(spot_id, spot_kind)
+	var success := AngelGameManager.search_spot(spot_id, spot_kind, save_now)
 	prompt.text = "BUSCA CONCLUÍDA" if success else "PONTO ESGOTADO"
 	return success
