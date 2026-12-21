@@ -217,6 +217,9 @@ func _run() -> void:
 	if SaveManager.get_player_position().distance_to(Vector3(2.0, 0.0, -1.0)) > 0.01:
 		_fail("local exato da derrota não foi persistido para recuperação após reinício.")
 		return
+	if float(game_hud.get("death_panel").custom_minimum_size.x) > 360.0:
+		_fail("painel de derrota excede a largura segura para celulares.")
+		return
 	if not bool(game_hud.get("death_panel").get_parent().get_parent().visible):
 		_fail("HUD não apresentou as opções de retorno após a derrota.")
 		return
@@ -236,6 +239,9 @@ func _run() -> void:
 	death_test_player["hypercoins"] = 1
 	SaveManager.state["player"] = death_test_player
 	player.call("apply_damage", 20)
+	if not bool(game_hud.get("death_revive_button").disabled):
+		_fail("botão de revive não foi bloqueado quando o saldo é insuficiente.")
+		return
 	if bool(player.call("revive_at_death")):
 		_fail("revive foi permitido sem as 2 Hypercoins necessárias.")
 		return
@@ -256,6 +262,12 @@ func _run() -> void:
 	target.add_to_group("enemies")
 	add_child(target)
 	target.global_position = player.global_position + Vector3(0, 0, -1.2)
+	player.set("is_dead", true)
+	combat.call("_attack")
+	if target.health != 100:
+		_fail("protagonista derrotado ainda consegue atacar.")
+		return
+	player.set("is_dead", false)
 	combat.call("_attack")
 	if target.health != 58:
 		_fail("ataque do protagonista não aplicou o dano da arma equipada.")
