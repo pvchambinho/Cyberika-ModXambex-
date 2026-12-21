@@ -3,14 +3,17 @@
   "items": {
     "medkit": {
       "name": "Injetor médico",
-      "price": 65,
+      "price": 25,
+      "item_level": 1,
+      "item_level": 1,
       "description": "Recupera 45 pontos de vida.",
       "category": "consumable",
       "heal_amount": 45
     },
     "scrap": {
       "name": "Sucata eletrônica",
-      "price": 25,
+      "price": 15,
+      "item_level": 1,
       "description": "Peças para fabricação.",
       "category": "material"
     },
@@ -22,7 +25,8 @@
     },
     "armor_patch": {
       "name": "Placa balística",
-      "price": 180,
+      "price": 2200,
+      "item_level": 2,
       "description": "Instala proteção corporal nível 5.",
       "category": "equipment",
       "armor_level": 5,
@@ -30,7 +34,8 @@
     },
     "pistol_mk2": {
       "name": "Pistola Víbora MK-II",
-      "price": 520,
+      "price": 4200,
+      "item_level": 2,
       "description": "Arma melhorada. Dano: 42.",
       "category": "weapon",
       "weapon_damage": 42,
