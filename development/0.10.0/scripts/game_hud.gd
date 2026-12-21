@@ -194,8 +194,8 @@ func _open_economy_panel(mode: String) -> void:
 				_add_service_action("FABRICAR " + str(recipe.get("name", recipe_id)).to_upper(), _service_craft_item.bind(str(recipe_id)))
 		"clinic":
 			heading.text = "CLÍNICA // DR. ÍCARO"
-			_add_service_text("Tratamento completo por 30 créditos. Restaura toda a integridade.")
-			_add_service_action("RESTAURAR VIDA — 30 CRÉDITOS", _service_clinic_treatment)
+			_add_service_text("Tratamento completo por 20 créditos. Restaura toda a integridade.")
+			_add_service_action("RESTAURAR VIDA — 20 CRÉDITOS", _service_clinic_treatment)
 		"angel":
 			heading.text = "JOGO DO ANJO // CICLO SEMANAL"
 			var angel_snapshot: Dictionary = AngelGameManager.get_snapshot()
@@ -331,7 +331,7 @@ func _unlock_premium_pass() -> void:
 	_refresh_stats()
 	_open_economy_panel("pass")
 	if not success:
-		_add_service_text("Desbloqueio indisponível: são necessários 15.000 créditos e o Premium só pode ser ativado uma vez.")
+		_add_service_text("Desbloqueio indisponível: são necessários 8.000 créditos e o Premium só pode ser ativado uma vez.")
 
 func _claim_pass_reward(track: String, reward_level: int) -> void:
 	var success := PremiumPassManager.claim_reward(track, reward_level)
