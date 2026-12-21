@@ -8,20 +8,182 @@
       "auto_accept": true,
       "prerequisites": [],
       "objectives": [
-        {"id": "raiders", "event": "raider_defeated", "description": "Saqueadores derrotados", "target": 3}
+        {
+          "id": "raiders",
+          "event": "raider_defeated",
+          "description": "Saqueadores derrotados",
+          "target": 3
+        }
       ],
-      "rewards": {"credits": 300, "xp": 100, "items": [{"id": "scrap", "quantity": 2}]}
+      "rewards": {
+        "credits": 300,
+        "xp": 100,
+        "items": [
+          {
+            "id": "scrap",
+            "quantity": 2
+          }
+        ]
+      }
     },
     "street_cleanup": {
       "title": "Varredura de rua",
       "description": "Investigue pontos de busca e recupere materiais úteis.",
       "category": "street_contract",
       "auto_accept": true,
-      "prerequisites": ["first_contact"],
-      "objectives": [
-        {"id": "searches", "event": "street_search_completed", "description": "Pontos investigados", "target": 2}
+      "prerequisites": [
+        "first_contact"
       ],
-      "rewards": {"credits": 180, "xp": 60, "items": [{"id": "ammo_cell", "quantity": 2}]}
+      "objectives": [
+        {
+          "id": "searches",
+          "event": "street_search_completed",
+          "description": "Pontos investigados",
+          "target": 2
+        }
+      ],
+      "rewards": {
+        "credits": 180,
+        "xp": 60,
+        "items": [
+          {
+            "id": "ammo_cell",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "north_gate_clearance": {
+      "title": "Ponto Cego",
+      "description": "Quebre a vigilância do Consórcio Vértice e atravesse o bloqueio norte.",
+      "category": "faction_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "street_cleanup"
+      ],
+      "objectives": [
+        {
+          "id": "glass_dogs",
+          "event": "gang_defeated_gang_a1",
+          "description": "Derrote os Cães de Vidro",
+          "target": 1
+        },
+        {
+          "id": "shock_line",
+          "event": "gang_defeated_gang_a2",
+          "description": "Derrote a Linha de Choque",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 450,
+        "xp": 120,
+        "items": [
+          {
+            "id": "scrap",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "east_scrap_route": {
+      "title": "Ferro e Fumaça",
+      "description": "Enfrente as equipes da Liga da Ferrugem e libere o corredor industrial.",
+      "category": "faction_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "street_cleanup"
+      ],
+      "objectives": [
+        {
+          "id": "low_forge",
+          "event": "gang_defeated_gang_b1",
+          "description": "Derrote a Forja Baixa",
+          "target": 1
+        },
+        {
+          "id": "gray_hammer",
+          "event": "gang_defeated_gang_b2",
+          "description": "Derrote o Martelo Cinza",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 500,
+        "xp": 140,
+        "items": [
+          {
+            "id": "ammo_cell",
+            "quantity": 3
+          }
+        ]
+      }
+    },
+    "south_signal_break": {
+      "title": "Sinais na Névoa",
+      "description": "Desative a rede de emboscadas do Coletivo Nébula na zona sul.",
+      "category": "faction_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "street_cleanup"
+      ],
+      "objectives": [
+        {
+          "id": "ghost_signal",
+          "event": "gang_defeated_gang_c1",
+          "description": "Derrote o Sinal Fantasma",
+          "target": 1
+        },
+        {
+          "id": "data_masks",
+          "event": "gang_defeated_gang_c2",
+          "description": "Derrote as Máscaras de Dados",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 480,
+        "xp": 130,
+        "items": [
+          {
+            "id": "medkit",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "west_tide_route": {
+      "title": "Rota Interrompida",
+      "description": "Retome a passagem oeste dominada pelo Clã da Maré.",
+      "category": "faction_contract",
+      "auto_accept": true,
+      "prerequisites": [
+        "street_cleanup"
+      ],
+      "objectives": [
+        {
+          "id": "dry_dock",
+          "event": "gang_defeated_gang_d1",
+          "description": "Derrote o Cais Seco",
+          "target": 1
+        },
+        {
+          "id": "river_teeth",
+          "event": "gang_defeated_gang_d2",
+          "description": "Derrote os Dentes do Rio",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 520,
+        "xp": 150,
+        "items": [
+          {
+            "id": "armor_patch",
+            "quantity": 1
+          }
+        ]
+      }
     }
   }
 }
