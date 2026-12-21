@@ -376,6 +376,7 @@ func _build_continuous_world() -> void:
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
 		_build_zone_identity_totem(region, str(zone["id"]), str(zone["faction"]), zone["color"])
+		_build_zone_signature_installation(region, str(zone["id"]), zone["color"])
 		_build_zone_entry_markings(region, str(zone["id"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
@@ -1071,6 +1072,79 @@ func _build_zone_faction_banners(parent: Node3D, zone_id: String, faction_name: 
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		banner.add_child(label)
 
+
+
+func _build_zone_signature_installation(parent: Node3D, zone_id: String, tint: Color) -> void:
+	# Uma instalação central exclusiva por território cria um marco legível sem
+	# ocupar as fachadas laterais, as entradas ou os pontos de busca.
+	var installation := Node3D.new()
+	installation.name = "SignatureInstallation_" + zone_id
+	installation.add_to_group("zone_signature_installations")
+	installation.set_meta("zone_id", zone_id)
+	installation.position = Vector3(0.0, 0.0, -2.4)
+	parent.add_child(installation)
+	var dark := _mat(Color(0.018, 0.028, 0.045), 0.72, 0.38)
+	var trim := _mat(tint.lightened(0.12), 0.3, 0.3, tint * 0.78)
+	var accent := _mat(tint.darkened(0.2), 0.46, 0.34, tint * 0.34)
+	_box(installation, Vector3(3.2, 0.18, 1.55), Vector3(0.0, 0.12, 0.0), dark)
+	_box(installation, Vector3(2.85, 0.07, 1.28), Vector3(0.0, 0.245, 0.0), accent)
+	match zone_id:
+		"zone_a":
+			installation.name = "NorthDataRelay"
+			for x in [-1.05, 1.05]:
+				_cylinder(installation, 0.075, 2.7, Vector3(x, 1.62, 0.0), dark)
+				_cylinder(installation, 0.13, 0.12, Vector3(x, 2.99, 0.0), trim)
+			_box(installation, Vector3(2.55, 0.12, 0.16), Vector3(0.0, 2.72, 0.0), trim)
+			_box(installation, Vector3(1.45, 0.52, 0.12), Vector3(0.0, 1.85, 0.0), dark)
+			_box(installation, Vector3(1.18, 0.08, 0.08), Vector3(0.0, 2.12, 0.075), trim)
+		"zone_b":
+			installation.name = "EastFoundryStack"
+			for x in [-0.82, 0.82]:
+				var stack := _cylinder(installation, 0.32, 2.25, Vector3(x, 1.35, 0.0), dark)
+				stack.name = "FoundryExhaustStack"
+				var rim := _cylinder(installation, 0.39, 0.13, Vector3(x, 2.48, 0.0), trim)
+				rim.name = "FoundryStackRim"
+			var pipe := _cylinder(installation, 0.12, 2.1, Vector3(0.0, 1.65, 0.0), accent)
+			pipe.rotation_degrees.z = 90.0
+			_box(installation, Vector3(2.55, 0.1, 0.12), Vector3(0.0, 2.62, 0.0), trim)
+		"zone_c":
+			installation.name = "SouthNebulaPrism"
+			_cylinder(installation, 0.13, 2.35, Vector3(0.0, 1.35, 0.0), dark)
+			var core := MeshInstance3D.new()
+			core.name = "NebulaHologramCore"
+			var sphere := SphereMesh.new()
+			sphere.radius = 0.72
+			sphere.height = 1.44
+			core.mesh = sphere
+			core.position = Vector3(0.0, 2.72, 0.0)
+			core.material_override = trim
+			installation.add_child(core)
+			for ring_index in range(3):
+				var ring := _cylinder(installation, 0.82 - float(ring_index) * 0.13, 0.045, Vector3(0.0, 2.12 + float(ring_index) * 0.58, 0.0), accent if ring_index % 2 == 0 else trim)
+				ring.name = "NebulaSignalRing_%02d" % (ring_index + 1)
+		"zone_d":
+			installation.name = "WestTideBeacon"
+			_cylinder(installation, 0.52, 0.32, Vector3(0.0, 0.42, 0.0), dark)
+			_cylinder(installation, 0.25, 2.35, Vector3(0.0, 1.72, 0.0), dark)
+			for level in range(3):
+				var wave := _box(installation, Vector3(1.7 - float(level) * 0.28, 0.1, 0.12), Vector3(0.0, 1.0 + float(level) * 0.62, 0.0), trim if level == 1 else accent)
+				wave.name = "TideBeaconWave_%02d" % (level + 1)
+			_cylinder(installation, 0.38, 0.18, Vector3(0.0, 2.98, 0.0), trim)
+	var label := Label3D.new()
+	label.name = "DistrictSignatureLabel"
+	label.text = {
+		"zone_a": "REDE VÉRTICE",
+		"zone_b": "FORJA BAIXA",
+		"zone_c": "SINAL NÉBULA",
+		"zone_d": "FAROL DA MARÉ"
+	}.get(zone_id, "ZONA")
+	label.font_size = 13
+	label.pixel_size = 0.007
+	label.position = Vector3(0.0, 3.35, 0.18)
+	label.modulate = tint.lightened(0.24)
+	label.outline_size = 5
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	installation.add_child(label)
 
 func _build_zone_streetscape(parent: Node3D, zone_id: String, tint: Color) -> void:
 	# Mobiliário de borda reforça a leitura territorial sem ocupar rotas,

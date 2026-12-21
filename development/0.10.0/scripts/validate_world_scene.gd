@@ -387,6 +387,31 @@ func _run() -> void:
 		if int(banner_counts.get(banner_zone, 0)) != 2:
 			_fail("Distrito sem duas bandeiras de identidade: " + banner_zone)
 			return
+
+	# Cada facção também recebe uma instalação de silhueta exclusiva no miolo do distrito.
+	var signatures := get_tree().get_nodes_in_group("zone_signature_installations")
+	var signature_names := {
+		"zone_a": "NorthDataRelay",
+		"zone_b": "EastFoundryStack",
+		"zone_c": "SouthNebulaPrism",
+		"zone_d": "WestTideBeacon"
+	}
+	var signature_zones: Dictionary = {}
+	if signatures.size() != 4:
+		_fail("Cada distrito precisa de uma instalação visual exclusiva.")
+		return
+	for signature in signatures:
+		var signature_zone := str(signature.get_meta("zone_id", ""))
+		if not expected_zones.has(signature_zone) or signature_zones.has(signature_zone):
+			_fail("Instalação de identidade associada a distrito inválido ou duplicado.")
+			return
+		if signature.name != str(signature_names[signature_zone]):
+			_fail("Silhueta exclusiva incorreta para o distrito: " + signature_zone)
+			return
+		if signature.get_node_or_null("DistrictSignatureLabel") == null or signature.get_child_count() < 7:
+			_fail("Instalação territorial sem letreiro ou componentes visuais suficientes: " + signature_zone)
+			return
+		signature_zones[signature_zone] = true
 	var wayfinding_signs := get_tree().get_nodes_in_group("zone_wayfinding_details")
 	var wayfinding_zones: Dictionary = {}
 	if wayfinding_signs.size() != 4:
