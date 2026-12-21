@@ -28,6 +28,32 @@ func _initialize() -> void:
 			return
 	var gang_ids: Dictionary = {}
 	var allowed_archetypes := ["scout", "armored_guard", "technician", "bruiser", "disruptor", "infiltrator", "roadblocker", "raider"]
+	var enemy_script: Script = load("res://scripts/enemy_controller.gd")
+	if enemy_script == null:
+		_fail("EnemyController não pôde ser carregado para validar os arquétipos.")
+		return
+	var expected_profile_keys := ["speed", "detection", "range", "damage", "interval"]
+	var profile_signatures: Dictionary = {}
+	for archetype in allowed_archetypes:
+		var probe: CharacterBody3D = enemy_script.new()
+		probe.set("combat_archetype", archetype)
+		var profile: Dictionary = probe.call("_archetype_profile")
+		probe.free()
+		if profile.size() != expected_profile_keys.size():
+			_fail("Perfil tático incompleto para o arquétipo: " + archetype)
+			return
+		var signature_parts: Array[String] = []
+		for profile_key in expected_profile_keys:
+			var multiplier := float(profile.get(profile_key, 0.0))
+			if not profile.has(profile_key) or not is_finite(multiplier) or multiplier <= 0.0:
+				_fail("Multiplicador tático inválido em %s: %s" % [archetype, profile_key])
+				return
+			signature_parts.append(str(multiplier))
+		var signature := "|".join(signature_parts)
+		if profile_signatures.has(signature):
+			_fail("Dois arquétipos compartilham o mesmo perfil tático: " + archetype)
+			return
+		profile_signatures[signature] = archetype
 	var faction_membership: Dictionary = {}
 	for faction in factions:
 		var faction_id := str(faction.get("id", ""))
