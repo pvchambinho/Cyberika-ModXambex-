@@ -26,6 +26,7 @@ func _ready() -> void:
 	_build_camera()
 	_build_hud()
 	var touch_controls: CanvasLayer = load("res://scripts/mobile_controls.gd").new()
+	touch_controls.name = "MobileControls"
 	add_child(touch_controls)
 	var mod_menu: CanvasLayer = load("res://scripts/modxambex_menu.gd").new()
 	mod_menu.name = "ModXambexMenu"

@@ -11,6 +11,7 @@ func _ready() -> void:
 
 func _build_ui() -> void:
 	var toggle := Button.new()
+	toggle.name = "ModXambexToggle"
 	toggle.text = "MX"
 	toggle.custom_minimum_size = Vector2(64, 54)
 	toggle.anchor_left = 1.0
@@ -26,6 +27,7 @@ func _build_ui() -> void:
 	add_child(toggle)
 
 	panel = PanelContainer.new()
+	panel.name = "ModXambexPanel"
 	panel.anchor_left = 1.0
 	panel.anchor_right = 1.0
 	panel.anchor_top = 0.0

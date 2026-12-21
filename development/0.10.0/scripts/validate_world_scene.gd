@@ -17,6 +17,39 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	print("WORLD_TEST_STAGE: world instantiated")
+	# A cena Android precisa expor controles táteis reais ligados às Input Actions.
+	var mobile_controls := world.get_node_or_null("MobileControls")
+	var modxambex_menu := world.get_node_or_null("ModXambexMenu")
+	if mobile_controls == null or modxambex_menu == null:
+		_fail("Controles móveis ou menu ModXambex não foram instanciados.")
+		return
+	for control_name in ["MoveLeft", "MoveRight", "MoveUp", "MoveDown", "InteractButton", "AttackButton"]:
+		if mobile_controls.find_child(control_name, true, false) == null:
+			_fail("Controle tátil ausente: " + control_name)
+			return
+	var left_touch := mobile_controls.find_child("MoveLeft", true, false) as Button
+	left_touch.button_down.emit()
+	if not Input.is_action_pressed("move_left"):
+		_fail("Botão tátil esquerdo não ativa a ação de movimento.")
+		return
+	left_touch.button_up.emit()
+	if Input.is_action_pressed("move_left"):
+		_fail("Botão tátil esquerdo não libera a ação de movimento.")
+		return
+	var mod_toggle := modxambex_menu.find_child("ModXambexToggle", true, false) as Button
+	var mod_panel := modxambex_menu.find_child("ModXambexPanel", true, false) as PanelContainer
+	if mod_toggle == null or mod_panel == null or mod_panel.visible:
+		_fail("Menu flutuante ModXambex não iniciou fechado e acessível.")
+		return
+	mod_toggle.pressed.emit()
+	if not mod_panel.visible:
+		_fail("Botão flutuante ModXambex não abre o painel.")
+		return
+	mod_toggle.pressed.emit()
+	if mod_panel.visible:
+		_fail("Botão flutuante ModXambex não fecha o painel.")
+		return
+	print("WORLD_TEST_STAGE: Android touch controls and ModXambex menu validated")
 	# O mundo precisa ser uma única superfície contínua com Centro e quatro zonas cardeais.
 	var regions := get_tree().get_nodes_in_group("world_regions")
 	var faction_zones := get_tree().get_nodes_in_group("world_faction_zones")
