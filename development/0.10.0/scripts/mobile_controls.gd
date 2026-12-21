@@ -1,51 +1,91 @@
 extends CanvasLayer
-## Controles táteis provisórios para validar movimentação no Android.
-## Os botões alimentam as mesmas Input Actions usadas pelo teclado.
+## Controles táteis: analógico virtual 360 graus e botões de ação.
 
-const BUTTON_SIZE := Vector2(66.0, 66.0)
+const BUTTON_SIZE := Vector2(76.0, 76.0)
 const BUTTON_COLOR := Color(0.08, 0.13, 0.2, 0.82)
 const ACTIVE_COLOR := Color(0.12, 0.55, 0.72, 0.96)
 
+class VirtualJoystick extends Control:
+	signal vector_changed(value: Vector2)
+	var active := false
+	var vector := Vector2.ZERO
+	var knob_position := Vector2.ZERO
+	var radius := 62.0
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(154, 154)
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		knob_position = size * 0.5
+		queue_redraw()
+
+	func _draw() -> void:
+		var center := size * 0.5
+		radius = minf(size.x, size.y) * 0.5 - 10.0
+		draw_circle(center, radius + 7.0, Color(0.01, 0.025, 0.045, 0.72))
+		draw_arc(center, radius, 0.0, TAU, 64, Color(0.22, 0.72, 0.9, 0.85), 3.0, true)
+		draw_circle(center, radius - 3.0, Color(0.05, 0.12, 0.19, 0.45))
+		draw_circle(knob_position, 27.0, Color(0.08, 0.42, 0.58, 0.96) if active else Color(0.12, 0.25, 0.34, 0.96))
+		draw_arc(knob_position, 27.0, 0.0, TAU, 48, Color(0.48, 0.88, 1.0, 0.95), 2.0, true)
+
+	func _gui_input(event: InputEvent) -> void:
+		if event is InputEventScreenTouch:
+			active = event.pressed
+			_update_vector(event.position if active else size * 0.5)
+			accept_event()
+		elif event is InputEventScreenDrag and active:
+			_update_vector(event.position)
+			accept_event()
+		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+			active = event.pressed
+			_update_vector(event.position if active else size * 0.5)
+			accept_event()
+		elif event is InputEventMouseMotion and active:
+			_update_vector(event.position)
+			accept_event()
+
+	func _update_vector(pointer: Vector2) -> void:
+		var center := size * 0.5
+		var offset := pointer - center
+		if offset.length() > radius:
+			offset = offset.normalized() * radius
+		vector = offset / radius if active else Vector2.ZERO
+		if vector.length() < 0.12:
+			vector = Vector2.ZERO
+		knob_position = center + (vector * radius if active else Vector2.ZERO)
+		vector_changed.emit(vector)
+		queue_redraw()
+
 func _ready() -> void:
-	_build_direction_button("move_left", "‹", Vector2(24, -140))
-	_build_direction_button("move_right", "›", Vector2(164, -140))
-	_build_direction_button("move_up", "⌃", Vector2(94, -210))
-	_build_direction_button("move_down", "⌄", Vector2(94, -70))
+	var joystick := VirtualJoystick.new()
+	joystick.name = "MovementJoystick"
+	joystick.anchor_left = 0.0
+	joystick.anchor_top = 1.0
+	joystick.anchor_right = 0.0
+	joystick.anchor_bottom = 1.0
+	joystick.position = Vector2(24, -184)
+	joystick.vector_changed.connect(_set_move_vector)
+	add_child(joystick)
 	_build_action_button("interact", "E", Vector2(-104, -142))
 	_build_action_button("attack", "⚔", Vector2(-104, -230))
 
-func _build_direction_button(action: String, caption: String, offset: Vector2) -> void:
-	var button := Button.new()
-	var button_names := {
-		"move_left": "MoveLeft",
-		"move_right": "MoveRight",
-		"move_up": "MoveUp",
-		"move_down": "MoveDown"
-	}
-	button.name = str(button_names.get(action, action))
-	button.text = caption
-	button.custom_minimum_size = BUTTON_SIZE
-	button.size = BUTTON_SIZE
-	button.anchor_left = 0.0
-	button.anchor_top = 1.0
-	button.anchor_right = 0.0
-	button.anchor_bottom = 1.0
-	button.position = offset
-	button.add_theme_font_size_override("font_size", 30)
-	button.add_theme_color_override("font_color", Color(0.9, 0.96, 1.0))
-	button.add_theme_stylebox_override("normal", _style(BUTTON_COLOR))
-	button.add_theme_stylebox_override("hover", _style(BUTTON_COLOR.lightened(0.12)))
-	button.add_theme_stylebox_override("pressed", _style(ACTIVE_COLOR))
-	button.button_down.connect(func() -> void: Input.action_press(action))
-	button.button_up.connect(func() -> void: Input.action_release(action))
-	add_child(button)
+func _set_move_vector(value: Vector2) -> void:
+	for action in ["move_left", "move_right", "move_up", "move_down"]:
+		Input.action_release(action)
+	if value.x < 0.0:
+		Input.action_press("move_left", absf(value.x))
+	elif value.x > 0.0:
+		Input.action_press("move_right", absf(value.x))
+	if value.y < 0.0:
+		Input.action_press("move_up", absf(value.y))
+	elif value.y > 0.0:
+		Input.action_press("move_down", absf(value.y))
 
 func _build_action_button(action: String, caption: String, offset: Vector2) -> void:
 	var button := Button.new()
 	button.name = action.capitalize() + "Button"
 	button.text = caption
-	button.custom_minimum_size = Vector2(76, 76)
-	button.size = Vector2(76, 76)
+	button.custom_minimum_size = BUTTON_SIZE
+	button.size = BUTTON_SIZE
 	button.anchor_left = 1.0
 	button.anchor_top = 1.0
 	button.anchor_right = 1.0
