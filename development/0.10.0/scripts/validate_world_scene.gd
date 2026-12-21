@@ -23,6 +23,12 @@ func _run() -> void:
 	if regions.size() != 5 or faction_zones.size() != 4 or roads.size() != 2:
 		_fail("O mapa contínuo precisa ter Centro, quatro zonas e duas avenidas conectadas.")
 		return
+	var expected_zones := {
+		"zone_a": Vector3(0.0, 0.0, -50.0),
+		"zone_b": Vector3(50.0, 0.0, 0.0),
+		"zone_c": Vector3(0.0, 0.0, 50.0),
+		"zone_d": Vector3(-50.0, 0.0, 0.0)
+	}
 	var landmarks := get_tree().get_nodes_in_group("zone_landmarks")
 	var landmark_buildings := get_tree().get_nodes_in_group("zone_landmark_buildings")
 	if landmarks.size() != 4 or landmark_buildings.size() != 8:
@@ -41,12 +47,6 @@ func _run() -> void:
 	if world.get_node_or_null("Region_Centro") == null:
 		_fail("O núcleo central comercial está ausente.")
 		return
-	var expected_zones := {
-		"zone_a": Vector3(0.0, 0.0, -50.0),
-		"zone_b": Vector3(50.0, 0.0, 0.0),
-		"zone_c": Vector3(0.0, 0.0, 50.0),
-		"zone_d": Vector3(-50.0, 0.0, 0.0)
-	}
 	for zone_node in faction_zones:
 		var zone_id := str(zone_node.get_meta("zone_id", ""))
 		if not expected_zones.has(zone_id) or not (zone_node as Node3D).position.is_equal_approx(expected_zones.get(zone_id, Vector3.ZERO)):
