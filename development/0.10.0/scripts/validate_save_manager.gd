@@ -240,16 +240,36 @@ func _run() -> void:
 	if int(save_singleton.get("state").get("player", {}).get("credits", -1)) != 777:
 		_fail("tentativa de restaurar backup adulterado alterou o progresso atual")
 		return
-	# Rotation must retain no more than MAX_BACKUPS valid copies.
+	# A protected save must refuse both new backups and restore attempts.
+	var valid_entries: Array = backup_manager.call("list_backups")
+	if valid_entries.is_empty():
+		_fail("nenhum backup íntegro permaneceu após o teste de adulteração")
+		return
+	var valid_filename := str(valid_entries[0].get("filename", ""))
+	save_singleton.set("save_write_blocked", true)
+	if bool(backup_manager.call("create_backup", "save_protegido")) or bool(backup_manager.call("restore_backup", valid_filename)):
+		_fail("BackupManager ignorou a proteção contra gravação do SaveManager")
+		return
+	save_singleton.set("save_write_blocked", false)
+	# Rotation must retain no more than MAX_BACKUPS files, including corrupt files.
 	for index in range(7):
 		if not bool(backup_manager.call("create_backup", "rotacao_%d" % index)):
 			_fail("falha ao criar backup durante teste de rotação")
 			return
 	var retained_backups: Array = backup_manager.call("list_backups")
 	if retained_backups.size() > 5:
-		_fail("rotação excedeu o limite configurado de backups")
+		_fail("rotação excedeu o limite configurado de backups válidos")
 		return
 	var backup_directory := DirAccess.open("user://backups")
+	if backup_directory != null:
+		var json_backup_count := 0
+		for filename in backup_directory.get_files():
+			if str(filename).begins_with("tobias_city_") and str(filename).ends_with(".json"):
+				json_backup_count += 1
+		if json_backup_count > 5:
+			_fail("rotação deixou arquivos inválidos além do limite de cinco cópias")
+			return
+	backup_directory = DirAccess.open("user://backups")
 	if backup_directory != null:
 		for backup_filename in backup_directory.get_files():
 			if str(backup_filename).ends_with(".json") or str(backup_filename).ends_with(".tmp"):
