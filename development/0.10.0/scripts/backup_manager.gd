@@ -151,14 +151,39 @@ func _checksum(payload: Dictionary) -> String:
 	return context.finish().hex_encode()
 
 func _valid_save_payload(payload: Dictionary) -> bool:
-	if int(payload.get("save_version", -1)) < 1 or int(payload.get("save_version", -1)) > int(SaveManager.SAVE_VERSION):
+	var version: Variant = payload.get("save_version", -1)
+	if not _is_number(version) or int(version) < 1 or int(version) > int(SaveManager.SAVE_VERSION):
 		return false
-	if not payload.get("player", null) is Dictionary or not payload.get("world", null) is Dictionary:
-		return false
+	for section in ["player", "world", "home", "premium_pass", "angel_game"]:
+		if not payload.get(section, null) is Dictionary:
+			return false
 	var player: Dictionary = payload["player"]
-	if not player.get("position", null) is Array or player["position"].size() != 3:
+	var position: Variant = player.get("position", null)
+	if not position is Array or position.size() != 3:
+		return false
+	for coordinate in position:
+		if not _is_number(coordinate):
+			return false
+	for numeric_field in ["hp", "max_hp", "credits", "hypercoins", "angel_tokens", "level", "experience"]:
+		if not _is_number(player.get(numeric_field, null)):
+			return false
+	if int(player.get("max_hp", 0)) <= 0 or int(player.get("hp", -1)) < 0 or int(player.get("hp", 0)) > int(player.get("max_hp", 0)):
+		return false
+	for currency_field in ["credits", "hypercoins", "angel_tokens", "experience"]:
+		if int(player.get(currency_field, -1)) < 0:
+			return false
+	if not player.get("inventory", null) is Array:
+		return false
+	for item in player["inventory"]:
+		if not item is Dictionary or not item.get("id", null) is String or str(item.get("id", "")).is_empty() or not _is_number(item.get("quantity", null)) or int(item.get("quantity", 0)) <= 0:
+			return false
+	var world: Dictionary = payload["world"]
+	if not world.get("completed_missions", null) is Array or not world.get("discovered_locations", null) is Array:
 		return false
 	return true
+
+func _is_number(value: Variant) -> bool:
+	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
 
 func _safe_filename(filename: String) -> bool:
 	return filename.begins_with(FILE_PREFIX) and filename.ends_with(".json") and not filename.contains("/") and not filename.contains("\\") and not filename.contains("..")
