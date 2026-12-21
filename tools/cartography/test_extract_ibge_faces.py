@@ -38,6 +38,28 @@ class SafeExtractTests(unittest.TestCase):
                 safe_extract(archive, destination)
             self.assertFalse((root / "escaped.txt").exists())
 
+    def test_rejects_windows_separator_traversal(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "windows_traversal.zip"
+            destination = root / "out"
+            destination.mkdir()
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr(r"..\\escaped.txt", "must not be written")
+            with self.assertRaisesRegex(RuntimeError, "Caminho inseguro"):
+                safe_extract(archive, destination)
+
+    def test_rejects_windows_drive_path(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "windows_drive.zip"
+            destination = root / "out"
+            destination.mkdir()
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("C:/outside/escaped.txt", "must not be written")
+            with self.assertRaisesRegex(RuntimeError, "Caminho inseguro"):
+                safe_extract(archive, destination)
+
     def test_rejects_absolute_path(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
