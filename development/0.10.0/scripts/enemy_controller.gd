@@ -210,4 +210,4 @@ func _has_line_of_sight_to_target() -> bool:
 	query.collide_with_areas = false
 	query.collide_with_bodies = true
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	return not hit.is_empty() and hit.get("collider") == target
+	return hit.is_empty() or hit.get("collider") == target
