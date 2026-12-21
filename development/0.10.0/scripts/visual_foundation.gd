@@ -350,6 +350,7 @@ func _build_continuous_world() -> void:
 	_build_textile_craft_stall(center)
 	_build_clinic_front(center)
 	_build_civic_streetscape(center)
+	_build_civic_shade_trees(center)
 	# Zonas e facções ficam em posições cardeais e ligadas ao mesmo piso.
 	var zones := [
 		{"id":"zone_a","name":"ZONA NORTE","faction":"CONSÓRCIO VÉRTICE","gangs":"CÃES DE VIDRO  •  LINHA DE CHOQUE","position":Vector3(0,0,-50),"color":Color(0.28,0.72,0.95),"material":zone_materials[0]},
@@ -831,6 +832,60 @@ func _build_civic_streetscape(parent: Node3D) -> void:
 	water_collision.shape = water_shape
 	water_body.add_child(water_collision)
 	water_point.add_child(water_body)
+
+
+func _build_civic_shade_trees(parent: Node3D) -> void:
+	# Árvores de copa ampla em canteiros periféricos: sombra e vegetação
+	# tropicalizada sem estreitar a circulação da praça ou dos serviços.
+	var grove := Node3D.new()
+	grove.name = "CivicShadeTrees_Centro"
+	grove.add_to_group("center_civic_shade_trees")
+	parent.add_child(grove)
+	var planter_mat := _mat(Color(0.28, 0.17, 0.12), 0.08, 0.9)
+	var rim_mat := _mat(Color(0.12, 0.18, 0.2), 0.62, 0.42)
+	var soil_mat := _mat(Color(0.10, 0.075, 0.05), 0.0, 1.0)
+	var bark_mat := _mat(Color(0.32, 0.19, 0.11), 0.0, 0.94)
+	var leaf_a := _mat(Color(0.16, 0.36, 0.22), 0.0, 0.96)
+	var leaf_b := _mat(Color(0.25, 0.46, 0.27), 0.0, 0.94)
+	for index in range(2):
+		var tree := Node3D.new()
+		tree.name = "CivicShadeTree_%02d" % (index + 1)
+		tree.position = Vector3(-7.4 if index == 0 else 7.4, 0.0, 7.2)
+		tree.add_to_group("center_shade_tree_instances")
+		grove.add_child(tree)
+		_box(tree, Vector3(1.85, 0.68, 1.85), Vector3(0.0, 0.36, 0.0), planter_mat)
+		_box(tree, Vector3(1.92, 0.09, 1.92), Vector3(0.0, 0.72, 0.0), rim_mat)
+		_box(tree, Vector3(1.68, 0.035, 1.68), Vector3(0.0, 0.78, 0.0), soil_mat)
+		_cylinder(tree, 0.19, 2.55, Vector3(0.0, 2.02, 0.0), bark_mat)
+		var crown := MeshInstance3D.new()
+		crown.name = "ShadeCanopy_Main"
+		var crown_mesh := SphereMesh.new()
+		crown_mesh.radius = 1.22
+		crown_mesh.height = 2.35
+		crown.mesh = crown_mesh
+		crown.position = Vector3(0.0, 3.45, 0.0)
+		crown.material_override = leaf_a if index == 0 else leaf_b
+		tree.add_child(crown)
+		for lobe in range(3):
+			var cluster := MeshInstance3D.new()
+			cluster.name = "ShadeCanopyCluster_%02d" % (lobe + 1)
+			var cluster_mesh := SphereMesh.new()
+			cluster_mesh.radius = 0.68
+			cluster_mesh.height = 1.3
+			cluster.mesh = cluster_mesh
+			cluster.position = Vector3([-0.72, 0.72, 0.0][lobe], 3.35 + (0.18 if lobe == 1 else 0.0), [0.18, 0.18, -0.72][lobe])
+			cluster.material_override = leaf_b if lobe % 2 == 0 else leaf_a
+			tree.add_child(cluster)
+		var body := StaticBody3D.new()
+		body.name = tree.name + "_Collision"
+		body.add_to_group("center_shade_tree_colliders")
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(1.9, 0.82, 1.9)
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		collision.position = Vector3(0.0, 0.4, 0.0)
+		body.add_child(collision)
+		tree.add_child(body)
 
 
 func _build_zone_gate(parent: Node3D, faction_name: String, tint: Color) -> void:

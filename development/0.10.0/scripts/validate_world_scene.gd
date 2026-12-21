@@ -233,6 +233,16 @@ func _run() -> void:
 	if civic_streetscape.get_node_or_null("CivicWayfindingTotem/CivicWayfindingLabel") == null or civic_streetscape.get_node_or_null("CivicWaterStation/CivicWaterLabel") == null:
 		_fail("Sinalização de orientação ou identificação do bebedouro está ausente.")
 		return
+	var shade_groves := get_tree().get_nodes_in_group("center_civic_shade_trees")
+	var shade_trees := get_tree().get_nodes_in_group("center_shade_tree_instances")
+	var shade_colliders := get_tree().get_nodes_in_group("center_shade_tree_colliders")
+	if shade_groves.size() != 1 or shade_trees.size() != 2 or shade_colliders.size() != 2:
+		_fail("A praça central precisa de duas árvores de sombra com canteiros e colisões.")
+		return
+	for tree in shade_trees:
+		if tree.get_node_or_null("ShadeCanopy_Main") == null or tree.get_node_or_null(tree.name + "_Collision") == null:
+			_fail("Árvore cívica sem copa visual ou colisão do canteiro: " + tree.name)
+			return
 	var textile_stalls := get_tree().get_nodes_in_group("textile_craft_stalls")
 	var textile_colliders := get_tree().get_nodes_in_group("textile_stall_colliders")
 	if textile_stalls.size() != 1 or textile_colliders.size() != 1:
