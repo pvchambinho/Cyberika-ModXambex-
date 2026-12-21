@@ -9,9 +9,20 @@ extends CharacterBody3D
 @export var attack_interval: float = 1.45
 @export var xp_reward: int = 35
 @export var credit_reward: int = 45
+@export var gang_id: String = ""
+@export var gang_name: String = ""
+@export var faction_name: String = ""
+@export var gang_color: Color = Color(1.0, 0.35, 0.28)
+@export var combat_archetype: String = "raider"
+@export var patrol_radius: float = 3.0
+@export var patrol_pause_min: float = 0.8
+@export var patrol_pause_max: float = 2.0
 
 var health: int
 var attack_timer := 0.0
+var patrol_origin: Vector3
+var patrol_destination: Vector3
+var patrol_pause_left := 0.0
 var target: CharacterBody3D
 var animator: AnimationPlayer
 var current_animation := ""
@@ -21,12 +32,14 @@ var health_label: Label3D
 
 func _ready() -> void:
 	health = max_health
+	patrol_origin = global_position
+	_choose_patrol_destination()
 	add_to_group("enemies")
 	health_label = Label3D.new()
 	health_label.position = Vector3(0, 2.25, 0)
 	health_label.font_size = 24
 	health_label.pixel_size = 0.006
-	health_label.modulate = Color(1.0, 0.35, 0.28)
+	health_label.modulate = gang_color
 	add_child(health_label)
 	_update_health_label()
 	var candidates := get_tree().get_nodes_in_group("player")
@@ -56,14 +69,16 @@ func _physics_process(delta: float) -> void:
 		return
 	var offset := target.global_position - global_position
 	var distance := Vector2(offset.x, offset.z).length()
-	if distance > detection_range:
-		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
-		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 3.0)
-		_play("idle")
-	elif distance > attack_range:
+	var profile := _archetype_profile()
+	var effective_detection := detection_range * float(profile.get("detection", 1.0))
+	var effective_speed := move_speed * float(profile.get("speed", 1.0))
+	var effective_attack_range := attack_range * float(profile.get("range", 1.0))
+	if distance > effective_detection:
+		_patrol(delta)
+	elif distance > effective_attack_range:
 		var direction := Vector3(offset.x, 0.0, offset.z).normalized()
-		velocity.x = direction.x * move_speed
-		velocity.z = direction.z * move_speed
+		velocity.x = direction.x * effective_speed
+		velocity.z = direction.z * effective_speed
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 8.0, 1.0))
 		_play("walk")
 	else:
@@ -71,11 +86,60 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-offset.x, -offset.z), minf(delta * 8.0, 1.0))
 		if attack_timer <= 0.0:
-			attack_timer = attack_interval
+			attack_timer = attack_interval * float(profile.get("interval", 1.0))
 			_play("attack")
 			if target.has_method("apply_damage"):
-				target.call("apply_damage", attack_damage)
+				var effective_damage := maxi(1, roundi(float(attack_damage) * float(profile.get("damage", 1.0))))
+				target.call("apply_damage", effective_damage)
 	move_and_slide()
+
+func _archetype_profile() -> Dictionary:
+	# Cada gangue preserva seus atributos-base do roster e recebe uma assinatura
+	# tática legível, sem depender de recursos externos ou conectividade.
+	match combat_archetype:
+		"scout":
+			return {"speed": 1.18, "detection": 1.35, "range": 0.9, "damage": 0.85, "interval": 0.9}
+		"armored_guard":
+			return {"speed": 0.72, "detection": 1.05, "range": 1.12, "damage": 1.2, "interval": 1.18}
+		"technician":
+			return {"speed": 0.9, "detection": 1.12, "range": 1.0, "damage": 0.95, "interval": 0.92}
+		"bruiser":
+			return {"speed": 0.72, "detection": 0.92, "range": 0.92, "damage": 1.45, "interval": 1.28}
+		"disruptor":
+			return {"speed": 1.0, "detection": 1.22, "range": 1.15, "damage": 0.88, "interval": 0.86}
+		"infiltrator":
+			return {"speed": 1.28, "detection": 1.08, "range": 0.88, "damage": 1.12, "interval": 0.82}
+		"roadblocker":
+			return {"speed": 0.78, "detection": 0.95, "range": 1.18, "damage": 1.18, "interval": 1.15}
+		_:
+			return {"speed": 1.0, "detection": 1.0, "range": 1.0, "damage": 1.0, "interval": 1.0}
+
+func _patrol(delta: float) -> void:
+	var offset := patrol_destination - global_position
+	offset.y = 0.0
+	if offset.length() <= 0.65:
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 3.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 3.0)
+		_play("idle")
+		if patrol_pause_left <= 0.0:
+			patrol_pause_left = randf_range(patrol_pause_min, patrol_pause_max)
+		else:
+			patrol_pause_left = maxf(0.0, patrol_pause_left - delta)
+			if patrol_pause_left <= 0.0:
+				_choose_patrol_destination()
+		return
+	patrol_pause_left = 0.0
+	var direction := offset.normalized()
+	var patrol_speed := move_speed * float(_archetype_profile().get("speed", 1.0))
+	velocity.x = direction.x * patrol_speed
+	velocity.z = direction.z * patrol_speed
+	visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-direction.x, -direction.z), minf(delta * 6.0, 1.0))
+	_play("walk")
+
+func _choose_patrol_destination() -> void:
+	var angle := randf() * TAU
+	var radius := randf_range(maxf(0.5, patrol_radius * 0.35), maxf(0.6, patrol_radius))
+	patrol_destination = patrol_origin + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 
 func _play(clip: String) -> void:
 	if not is_instance_valid(animator) or current_animation == clip or not animator.has_animation(clip):
@@ -100,7 +164,8 @@ func take_damage(amount: int) -> void:
 
 func _update_health_label() -> void:
 	if is_instance_valid(health_label):
-		health_label.text = "%d / %d" % [health, max_health]
+		var display_name := gang_name if not gang_name.is_empty() else "RAIDER"
+		health_label.text = "%s  %d / %d" % [display_name, health, max_health]
 
 func _defeat() -> void:
 	var player: Dictionary = SaveManager.state.get("player", {})
@@ -118,6 +183,8 @@ func _defeat() -> void:
 	player["level"] = level
 	SaveManager.state["player"] = player
 	MissionManager.report_event("raider_defeated", 1)
+	if not gang_id.is_empty():
+		MissionManager.report_event("gang_defeated_" + gang_id, 1)
 	AngelGameManager.add_points(25, "enemy elimination")
 	if randf() < 0.55:
 		SaveManager.add_inventory_item("scrap", 1)
