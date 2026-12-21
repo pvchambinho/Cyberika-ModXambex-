@@ -5,6 +5,7 @@ on:
     branches: [ main, development/0.10.1-full-gameplay-integration ]
     paths:
       - 'development/0.10.0/project.godot'
+      - 'development/0.10.0/README.md'
       - 'development/0.10.0/**/*.gd'
       - 'development/0.10.0/**/*.tscn'
       - 'development/0.10.0/**/*.tres'
