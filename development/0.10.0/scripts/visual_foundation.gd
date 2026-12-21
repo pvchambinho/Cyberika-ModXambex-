@@ -278,6 +278,7 @@ func _build_continuous_world() -> void:
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
 		_build_zone_identity_totem(region, str(zone["id"]), str(zone["faction"]), zone["color"])
+		_build_zone_entry_markings(region, str(zone["id"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
 		if ground is MeshInstance3D:
@@ -434,6 +435,32 @@ func _build_zone_identity_totem(parent: Node3D, zone_id: String, faction_name: S
 	faction_tag.outline_size = 3
 	faction_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	totem.add_child(faction_tag)
+
+
+func _build_zone_entry_markings(parent: Node3D, zone_id: String, tint: Color) -> void:
+	# Faixas luminosas no piso indicam a entrada do território sem criar colisões.
+	var markings := Node3D.new()
+	markings.name = "ZoneEntryMarkings_" + zone_id
+	markings.add_to_group("zone_entry_markings")
+	markings.set_meta("zone_id", zone_id)
+	parent.add_child(markings)
+	var base := _mat(Color(0.018, 0.026, 0.042), 0.58, 0.48)
+	var glow := _mat(tint.lightened(0.12), 0.18, 0.3, tint * 0.78)
+	var floor_panel := _box(markings, Vector3(4.8, 0.035, 2.5), Vector3(0.0, 0.075, -8.8), base)
+	floor_panel.name = "EntryMarkingBase"
+	var stripe_widths := [3.8, 3.1, 2.4, 1.7]
+	for index in range(stripe_widths.size()):
+		var stripe := _box(
+			markings,
+			Vector3(float(stripe_widths[index]), 0.045, 0.075),
+			Vector3(0.0, 0.105, -9.55 + float(index) * 0.48),
+			glow
+		)
+		stripe.name = "EntryGuidanceStripe_%02d" % (index + 1)
+	var left_edge := _box(markings, Vector3(0.07, 0.045, 1.9), Vector3(-2.15, 0.105, -8.8), glow)
+	left_edge.name = "EntryGuidanceEdgeLeft"
+	var right_edge := _box(markings, Vector3(0.07, 0.045, 1.9), Vector3(2.15, 0.105, -8.8), glow)
+	right_edge.name = "EntryGuidanceEdgeRight"
 
 
 func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, tint: Color) -> void:

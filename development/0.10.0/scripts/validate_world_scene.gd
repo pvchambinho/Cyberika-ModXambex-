@@ -45,6 +45,31 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	print("WORLD_TEST_STAGE: world instantiated")
+	# Cada território deve apresentar marcações de entrada no piso, sem colisores.
+	var entry_markings := get_tree().get_nodes_in_group("zone_entry_markings")
+	var entry_marking_zones: Dictionary = {}
+	if entry_markings.size() != 4:
+		_fail("Cada zona precisa de um conjunto de marcações luminosas de entrada.")
+		return
+	for markings in entry_markings:
+		var zone_id := str(markings.get_meta("zone_id", ""))
+		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(zone_id) or entry_marking_zones.has(zone_id):
+			_fail("Marcações de entrada associadas a zona inválida ou duplicada: " + zone_id)
+			return
+		if markings.get_child_count() != 7 or markings.get_node_or_null("EntryMarkingBase") == null or markings.get_node_or_null("EntryGuidanceEdgeLeft") == null or markings.get_node_or_null("EntryGuidanceEdgeRight") == null:
+			_fail("Conjunto de marcações de entrada incompleto: " + zone_id)
+			return
+		if not markings.get_node_or_null("EntryMarkingBase") is MeshInstance3D:
+			_fail("Base das marcações de entrada não é uma malha visual: " + zone_id)
+			return
+		for stripe_index in range(4):
+			if markings.get_node_or_null("EntryGuidanceStripe_%02d" % (stripe_index + 1)) == null:
+				_fail("Faixa direcional ausente nas marcações de entrada: " + zone_id)
+				return
+		entry_marking_zones[zone_id] = true
+	if get_tree().get_nodes_in_group("zone_entry_markings").size() != get_tree().get_nodes_in_group("zone_entry_markings").filter(func(node): return node.get_child_count() == 7).size():
+		_fail("As marcações de entrada possuem estruturas inesperadas.")
+		return
 	# A cena Android precisa expor controles táteis reais ligados às Input Actions.
 	var mobile_controls := world.get_node_or_null("MobileControls")
 	var modxambex_menu := world.get_node_or_null("ModXambexMenu")
