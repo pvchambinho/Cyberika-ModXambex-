@@ -5,7 +5,7 @@
       "name": "Injetor médico",
       "description": "Recupera 45 pontos de vida.",
       "ingredients": [{"id": "scrap", "quantity": 2}],
-      "credits": 35,
+      "credits": 20,
       "result_item": "medkit",
       "result_quantity": 1
     },
@@ -13,7 +13,7 @@
       "name": "Placa balística",
       "description": "Proteção corporal básica.",
       "ingredients": [{"id": "scrap", "quantity": 4}],
-      "credits": 80,
+      "credits": 60,
       "result_item": "armor_patch",
       "result_quantity": 1
     },
@@ -21,7 +21,7 @@
       "name": "Célula de energia",
       "description": "Componente tecnológico.",
       "ingredients": [{"id": "scrap", "quantity": 1}],
-      "credits": 15,
+      "credits": 10,
       "result_item": "ammo_cell",
       "result_quantity": 1
     }
