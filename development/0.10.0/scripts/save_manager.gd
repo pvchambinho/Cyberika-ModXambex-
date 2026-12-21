@@ -219,7 +219,7 @@ func _migrate_legacy_inventory(raw_inventory: Variant) -> Array:
 
 func save_game() -> bool:
 	if save_write_blocked:
-		push_error("SaveManager: gravação bloqueada para proteger um salvamento existente que não pôde ser lido.")
+		push_warning("SaveManager: gravação bloqueada para proteger um salvamento existente que não pôde ser lido.")
 		return false
 	if state.is_empty():
 		new_game()
