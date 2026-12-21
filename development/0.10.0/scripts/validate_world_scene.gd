@@ -26,7 +26,7 @@ func _run() -> void:
 	var joystick := mobile_controls.find_child("MovementJoystick", true, false)
 	var interact_touch := mobile_controls.find_child("InteractButton", true, false) as Button
 	var attack_touch := mobile_controls.find_child("AttackButton", true, false) as Button
-	if joystick == null or interact_touch == null or attack_touch == null:
+	if joystick == null or joystick.size.x < 150.0 or joystick.size.y < 150.0 or interact_touch == null or attack_touch == null:
 		_fail("Analógico virtual 360 graus ou botões de ação ausentes.")
 		return
 	# Exercita o analógico em diagonal e confirma que os dois eixos recebem intensidade.
