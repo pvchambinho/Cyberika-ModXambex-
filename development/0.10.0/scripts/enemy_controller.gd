@@ -238,6 +238,11 @@ func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
 	health = maxi(0, health - amount)
 	_update_health_label()
 	if health > 0:
+		# Sofrer um golpe cancela o disparo anunciado: o jogador ganha uma
+		# interrupção real, em vez de apenas atrasar um ataque já enfileirado.
+		ranged_windup_left = 0.0
+		ranged_windup_damage = 0
+		ranged_windup_range = 0.0
 		hit_stun_left = HIT_STUN_DURATION
 		# O impacto empurra o raider para longe da origem do golpe durante o hit-stun.
 		var knockback_direction := global_position - source_position
