@@ -14,7 +14,7 @@ var death_position := Vector3.ZERO
 const AUTOSAVE_INTERVAL := 15.0
 const REVIVE_HYPERCOIN_COST := 2
 const DEATH_CREDIT_PENALTY := 50
-const HOME_SCENE := "res://scenes/home_interior.tscn"
+var home_scene_path := "res://scenes/home_interior.tscn"
 
 func _ready() -> void:
 	var saved_player: Dictionary = SaveManager.state.get("player", {})
@@ -148,6 +148,7 @@ func return_home_after_death(transition_scene: bool = true) -> bool:
 	var previous_state: Dictionary = SaveManager.state.duplicate(true)
 	var previous_scene_id := scene_id
 	var previous_position := global_position
+	var previous_velocity := velocity
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	player_data["hp"] = maxi(1, int(player_data.get("max_hp", 100)))
 	player_data["death_pending"] = false
@@ -167,10 +168,11 @@ func return_home_after_death(transition_scene: bool = true) -> bool:
 	if not transition_scene:
 		is_dead = false
 		return true
-	var result := get_tree().change_scene_to_file(HOME_SCENE)
+	var result := get_tree().change_scene_to_file(home_scene_path)
 	if result != OK:
 		scene_id = previous_scene_id
 		global_position = previous_position
+		velocity = previous_velocity
 		SaveManager.state = previous_state
 		SaveManager.set_player_transform(previous_scene_id, previous_position, visual_root.rotation.y)
 		SaveManager.save_game()
