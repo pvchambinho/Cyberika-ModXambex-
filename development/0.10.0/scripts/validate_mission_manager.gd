@@ -55,6 +55,9 @@ func _run() -> void:
 	if SaveManager.get_inventory_quantity("scrap") != 5:
 		_fail("itens da recompensa não foram adicionados ao inventário")
 		return
+	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 100:
+		_fail("resgate da missão introdutória não concedeu XP ao Passe")
+		return
 	snapshot = MissionManager.get_mission_snapshot()
 	if snapshot[0].get("status", "") != "completed" or snapshot[1].get("status", "") != "active":
 		_fail("missão seguinte não foi desbloqueada após resgate")
@@ -67,6 +70,9 @@ func _run() -> void:
 		return
 	if SaveManager.get_inventory_quantity("ammo_cell") != 2:
 		_fail("recompensa de células de energia não foi adicionada")
+		return
+	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 160:
+		_fail("resgate do contrato de rua não concedeu XP ao Passe")
 		return
 	# Quatro contratos territoriais são desbloqueados após a limpeza de rua.
 	var faction_contracts := {
@@ -113,6 +119,9 @@ func _run() -> void:
 		return
 	if not MissionManager.claim_reward("angel_search_challenge"):
 		_fail("recompensa da primeira noite não foi resgatada")
+		return
+	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 1020:
+		_fail("recompensas da campanha e do encontro com Tio Lulu não acumularam XP correto no Passe")
 		return
 	var manager_script: Script = load("res://scripts/save_manager.gd")
 	var restored: Node = manager_script.new()
