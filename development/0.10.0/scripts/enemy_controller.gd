@@ -23,6 +23,8 @@ var attack_timer := 0.0
 var ranged_windup_left := 0.0
 var ranged_windup_damage := 0
 var ranged_windup_range := 0.0
+var ranged_telegraph: Label3D
+var ranged_telegraph_elapsed := 0.0
 var hit_stun_left := 0.0
 const HIT_STUN_DURATION := 0.24
 const HIT_KNOCKBACK_SPEED := 3.4
@@ -98,6 +100,9 @@ func _physics_process(delta: float) -> void:
 	# Especialistas anunciam o disparo antes de causar dano. O jogador pode
 	# quebrar linha de visão ou sair do alcance durante essa janela de reação.
 	if ranged_windup_left > 0.0:
+		ranged_telegraph_elapsed += delta
+		if is_instance_valid(ranged_telegraph):
+			ranged_telegraph.modulate.a = 0.65 + 0.35 * absf(sin(ranged_telegraph_elapsed * 12.0))
 		ranged_windup_left = maxf(0.0, ranged_windup_left - delta)
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 8.0)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 8.0)
@@ -105,6 +110,7 @@ func _physics_process(delta: float) -> void:
 		var windup_distance := Vector2(windup_offset.x, windup_offset.z).length()
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-windup_offset.x, -windup_offset.z), minf(delta * 8.0, 1.0))
 		if ranged_windup_left <= 0.0:
+			_set_ranged_telegraph(false)
 			if windup_distance <= ranged_windup_range and _has_line_of_sight_to_target() and target.has_method("apply_damage"):
 				_show_ranged_attack()
 				target.call("apply_damage", ranged_windup_damage)
@@ -139,6 +145,7 @@ func _physics_process(delta: float) -> void:
 					ranged_windup_left = 0.32 if combat_archetype == "technician" else 0.42
 					ranged_windup_damage = effective_damage
 					ranged_windup_range = effective_attack_range
+					_set_ranged_telegraph(true)
 				else:
 					target.call("apply_damage", effective_damage)
 	move_and_slide()
@@ -169,6 +176,27 @@ func _archetype_profile() -> Dictionary:
 
 func _is_ranged_archetype() -> bool:
 	return combat_archetype in ["technician", "disruptor"]
+
+func _set_ranged_telegraph(active: bool) -> void:
+	# O marcador pulsante torna a janela de esquiva/interrupção legível no combate.
+	if not active:
+		if is_instance_valid(ranged_telegraph):
+			ranged_telegraph.queue_free()
+		ranged_telegraph = null
+		ranged_telegraph_elapsed = 0.0
+		return
+	if is_instance_valid(ranged_telegraph):
+		return
+	ranged_telegraph = Label3D.new()
+	ranged_telegraph.name = "RangedWindupTelegraph"
+	ranged_telegraph.text = "!"
+	ranged_telegraph.position = Vector3(0.0, 2.65, 0.0)
+	ranged_telegraph.font_size = 72
+	ranged_telegraph.pixel_size = 0.008
+	ranged_telegraph.outline_size = 10
+	ranged_telegraph.outline_modulate = Color(0.04, 0.06, 0.12, 1.0)
+	ranged_telegraph.modulate = Color(0.25, 0.85, 1.0, 1.0) if combat_archetype == "technician" else Color(0.7, 0.4, 1.0, 1.0)
+	add_child(ranged_telegraph)
 
 func _show_ranged_attack() -> void:
 	# Um pulso luminoso curto comunica o disparo dos especialistas sem criar
@@ -243,6 +271,7 @@ func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
 		ranged_windup_left = 0.0
 		ranged_windup_damage = 0
 		ranged_windup_range = 0.0
+		_set_ranged_telegraph(false)
 		hit_stun_left = HIT_STUN_DURATION
 		# O impacto empurra o raider para longe da origem do golpe durante o hit-stun.
 		var knockback_direction := global_position - source_position
