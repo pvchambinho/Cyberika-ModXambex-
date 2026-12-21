@@ -80,6 +80,12 @@ func _notification(what: int) -> void:
 func apply_damage(amount: int) -> void:
 	if amount <= 0 or is_dead:
 		return
+	# Dano, derrota e posição de morte formam uma única transação persistente.
+	# Se a gravação falhar, o jogador não pode ficar ferido/morto apenas em memória.
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
+	var previous_is_dead := is_dead
+	var previous_death_position := death_position
+	var previous_velocity := velocity
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	var protection := int(player_data.get("armor_level", 0))
 	var hp := int(player_data.get("hp", 100))
@@ -96,7 +102,12 @@ func apply_damage(amount: int) -> void:
 		SaveManager.set_player_transform(scene_id, death_position, visual_root.rotation.y)
 	SaveManager.state["player"] = player_data
 	if not SaveManager.save_game():
-		push_error("PlayerController: não foi possível persistir o estado após dano.")
+		SaveManager.state = previous_state
+		is_dead = previous_is_dead
+		death_position = previous_death_position
+		velocity = previous_velocity
+		push_error("PlayerController: dano revertido porque não foi possível persistir o estado.")
+		return
 	if hp <= 0:
 		_present_pending_death()
 
