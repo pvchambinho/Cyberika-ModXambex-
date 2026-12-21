@@ -25,7 +25,7 @@ func _run() -> void:
 		return
 	# Simula a suspensão do Android e garante que posição/cena sejam persistidas imediatamente.
 	player.global_position = Vector3(-2.5, 0.0, 4.25)
-	player.call("_notification", NOTIFICATION_APPLICATION_PAUSED)
+	player.notification(NOTIFICATION_APPLICATION_PAUSED)
 	if str(SaveManager.state.get("player", {}).get("scene_id", "")) != "lagoa_da_porta_home" or SaveManager.get_player_position().distance_to(Vector3(-2.5, 0.0, 4.25)) > 0.01:
 		_fail("suspensão do aplicativo não persistiu a posição atual da residência.")
 		return
