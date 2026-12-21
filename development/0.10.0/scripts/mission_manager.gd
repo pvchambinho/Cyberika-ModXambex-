@@ -28,14 +28,20 @@ func _world() -> Dictionary:
 		world["completed_missions"] = []
 	return world
 
-func _store_world(world: Dictionary, save_now: bool = true) -> void:
-	SaveManager.state["world"] = world
-	if save_now:
-		SaveManager.save_game()
+func _store_world(world: Dictionary, save_now: bool = true) -> bool:
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
+	SaveManager.state["world"] = world.duplicate(true)
+	if not save_now:
+		return true
+	if SaveManager.save_game():
+		return true
+	SaveManager.state = previous_state
+	return false
 
-func initialize_campaign() -> void:
+func initialize_campaign() -> bool:
 	# A 0.9.3 já concedia a recompensa do contrato principal ao concluir três abates.
 	# Marcar esse marco como concluído evita que a migração faça o jogador repetir e duplicar a recompensa.
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
 	var world := _world()
 	if bool(world.get("mission_complete", false)):
 		var completed: Array = world.get("completed_missions", [])
@@ -50,8 +56,12 @@ func initialize_campaign() -> void:
 			"claimed": true
 		}
 		world["missions"] = states
-		_store_world(world, false)
+	_store_world(world, false)
 	_start_unlocked_auto_missions()
+	if SaveManager.save_game():
+		return true
+	SaveManager.state = previous_state
+	return false
 
 func _start_unlocked_auto_missions() -> void:
 	var missions: Dictionary = config.get("missions", {})
@@ -86,8 +96,7 @@ func accept_mission(mission_id: String, save_now: bool = true) -> bool:
 		"claimed": false
 	}
 	world["missions"] = mission_states
-	_store_world(world, save_now)
-	return true
+	return _store_world(world, save_now)
 
 func report_event(event_id: String, amount: int = 1) -> int:
 	if event_id.strip_edges().is_empty() or amount <= 0:
@@ -123,7 +132,8 @@ func report_event(event_id: String, amount: int = 1) -> int:
 		mission_states[mission_id] = progress
 	if changed > 0:
 		world["missions"] = mission_states
-		_store_world(world)
+		if not _store_world(world):
+			return 0
 	return changed
 
 func claim_reward(mission_id: String) -> bool:
@@ -137,6 +147,7 @@ func claim_reward(mission_id: String) -> bool:
 	var progress: Dictionary = mission_states[mission_id]
 	if not bool(progress.get("ready_to_claim", false)) or bool(progress.get("claimed", false)):
 		return false
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
 	var definition: Dictionary = definitions[mission_id]
 	var rewards: Dictionary = definition.get("rewards", {})
 	var player: Dictionary = SaveManager.state.get("player", {})
@@ -147,7 +158,9 @@ func claim_reward(mission_id: String) -> bool:
 	SaveManager.state["player"] = player
 	for item in rewards.get("items", []):
 		if item is Dictionary:
-			SaveManager.add_inventory_item(str(item.get("id", "")), int(item.get("quantity", 0)))
+			if not SaveManager.add_inventory_item(str(item.get("id", "")), int(item.get("quantity", 0))):
+				SaveManager.state = previous_state
+				return false
 	progress["claimed"] = true
 	progress["ready_to_claim"] = false
 	mission_states[mission_id] = progress
@@ -158,9 +171,14 @@ func claim_reward(mission_id: String) -> bool:
 	world["completed_missions"] = completed
 	if mission_id == "first_contact":
 		world["mission_complete"] = true
-	_store_world(world)
+	if not _store_world(world, false):
+		SaveManager.state = previous_state
+		return false
 	_start_unlocked_auto_missions()
-	return true
+	if SaveManager.save_game():
+		return true
+	SaveManager.state = previous_state
+	return false
 
 func _grant_experience(player: Dictionary, amount: int) -> void:
 	var level := clampi(int(player.get("level", 1)), 1, 999)
