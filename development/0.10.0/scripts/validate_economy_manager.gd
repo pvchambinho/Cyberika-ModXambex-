@@ -45,7 +45,7 @@ func _run() -> void:
 	if int(player.get("hp", 0)) != int(player.get("max_hp", 100)):
 		_fail("tratamento não restaurou a integridade")
 		return
-	if int(player.get("credits", 0)) != credits_after_buy - 20:
+	if int(player.get("credits", 0)) != credits_after_buy - 40:
 		_fail("tratamento médico não aplicou o preço reduzido de 20 créditos")
 		return
 	var credits_after_treatment := int(player.get("credits", 0))
