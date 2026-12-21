@@ -149,8 +149,8 @@ func _run() -> void:
 	if SaveManager.get_inventory_quantity("pistol_mk2") != 0 or SaveManager.get_inventory_quantity("armor_patch") != 0:
 		_fail("instalação de equipamento não consumiu os itens do inventário.")
 		return
-	game_hud.call("_equip_mk2")
-	game_hud.call("_equip_armor")
+	game_hud.call("_equip_inventory_item", "pistol_mk2")
+	game_hud.call("_equip_inventory_item", "armor_patch")
 	if SaveManager.get_inventory_quantity("pistol_mk2") != 0 or SaveManager.get_inventory_quantity("armor_patch") != 0:
 		_fail("equipamento já instalado foi duplicado sem item no inventário.")
 		return

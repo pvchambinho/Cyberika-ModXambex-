@@ -148,7 +148,6 @@ func _deposit(item_id: String, quantity: int) -> void:
 	if not SaveManager.deposit_inventory_item(item_id, quantity):
 		status_label.text = "Não foi possível guardar este item."
 		return
-	SaveManager.save_game()
 	_refresh_panel()
 
 func _withdraw(item_id: String, quantity: int) -> void:

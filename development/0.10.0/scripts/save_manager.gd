@@ -376,13 +376,29 @@ func get_inventory_quantity(item_id: String) -> int:
 	return 0
 
 func deposit_inventory_item(item_id: String, quantity: int = 1) -> bool:
-	if get_inventory_quantity(item_id) < quantity:
+	if quantity <= 0 or get_inventory_quantity(item_id) < quantity:
 		return false
+	var previous_state: Dictionary = state.duplicate(true)
 	if not store_home_item(item_id, quantity):
 		return false
-	return remove_inventory_item(item_id, quantity)
+	if not remove_inventory_item(item_id, quantity):
+		state = previous_state
+		return false
+	if save_game():
+		return true
+	state = previous_state
+	return false
 
 func withdraw_home_item(item_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0:
+		return false
+	var previous_state: Dictionary = state.duplicate(true)
 	if not take_home_item(item_id, quantity):
 		return false
-	return add_inventory_item(item_id, quantity)
+	if not add_inventory_item(item_id, quantity):
+		state = previous_state
+		return false
+	if save_game():
+		return true
+	state = previous_state
+	return false
