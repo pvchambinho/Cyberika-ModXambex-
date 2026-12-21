@@ -7,6 +7,17 @@ const EXPECTED_FACTIONS := ["faction_a", "faction_b", "faction_c", "faction_d"]
 const EXPECTED_GANGS := ["gang_a1", "gang_a2", "gang_b1", "gang_b2", "gang_c1", "gang_c2", "gang_d1", "gang_d2"]
 const EXPECTED_NEIGHBORHOOD_DISTRIBUTION := [4, 4, 4, 3]
 
+const EXPECTED_NEIGHBORHOOD_IDS := [
+	"palame", "santa_rita", "pinheiro", "avenida", "bom_jardim",
+	"vicentino", "bela_vista", "cruz", "campos", "castelo_branco",
+	"santos_dumont", "suti", "centenario", "zona_de_expansao", "sao_jose"
+]
+const EXPECTED_NEIGHBORHOOD_NAMES := [
+	"Palame", "Santa Rita", "Pinheiro", "Avenida", "Bom Jardim",
+	"Vicentino", "Bela Vista", "Cruz", "Campos", "Castelo Branco",
+	"Santos Dumont", "Suti", "Centenário", "Zona de Expansão", "São José"
+]
+
 func _initialize() -> void:
 	var file := FileAccess.open(ATLAS_PATH, FileAccess.READ)
 	if file == null:
@@ -108,6 +119,9 @@ func _initialize() -> void:
 			return
 
 	var neighborhood_ids: Dictionary = {}
+	var neighborhood_names: Dictionary = {}
+	var ordered_neighborhood_ids: Array[String] = []
+	var ordered_neighborhood_names: Array[String] = []
 	for neighborhood in neighborhoods:
 		var neighborhood_id := str(neighborhood.get("id", ""))
 		if neighborhood_id.is_empty() or neighborhood_ids.has(neighborhood_id):
@@ -119,7 +133,24 @@ func _initialize() -> void:
 		if neighborhood.get("mapping_status", "") != "pending_verified_cartography":
 			_fail("Bairro sem status explícito de validação pendente: " + neighborhood_id)
 			return
+		var neighborhood_name := str(neighborhood.get("name", ""))
+		if neighborhood_name.is_empty() or neighborhood_names.has(neighborhood_name):
+			_fail("Nome de bairro vazio ou duplicado: " + neighborhood_name)
+			return
 		neighborhood_ids[neighborhood_id] = true
+		neighborhood_names[neighborhood_name] = true
+		ordered_neighborhood_ids.append(neighborhood_id)
+		ordered_neighborhood_names.append(neighborhood_name)
+
+	if ordered_neighborhood_ids != EXPECTED_NEIGHBORHOOD_IDS:
+		_fail("A lista e a ordem dos 15 bairros devem corresponder ao inventário cartográfico documentado.")
+		return
+	if ordered_neighborhood_names != EXPECTED_NEIGHBORHOOD_NAMES:
+		_fail("Os nomes dos 15 bairros devem corresponder ao inventário cartográfico documentado.")
+		return
+	if neighborhood_ids.has(str(core.get("id", ""))):
+		_fail("O Centro é o núcleo central e não pode ser duplicado como bairro periférico.")
+		return
 
 	var mapping_policy: Dictionary = parsed.get("mapping_policy", {})
 	if mapping_policy.get("do_not_invent_road_geometry", false) != true:
