@@ -897,6 +897,7 @@ func _build_home_entry_portal() -> void:
 	entry.position = Vector3(0.0, 0.0, 7.65)
 	entry.add_to_group("home_entry_facade")
 	add_child(entry)
+	_build_home_path_lighting(entry)
 	var frame := _mat(Color(0.035, 0.055, 0.085), 0.72, 0.3)
 	var door := _mat(Color(0.035, 0.16, 0.2), 0.45, 0.28, Color(0.02, 0.32, 0.42))
 	var neon := _mat(Color(0.04, 0.72, 0.92), 0.25, 0.25, Color(0.04, 0.72, 0.92))
@@ -929,6 +930,41 @@ func _build_home_entry_portal() -> void:
 	collision.shape = shape
 	portal.add_child(collision)
 	add_child(portal)
+
+
+func _build_home_path_lighting(parent: Node3D) -> void:
+	# Balizadores de baixa altura destacam o acesso da residência sem bloquear
+	# a passagem nem introduzir colisões no portal da Lagoa da Porta.
+	var path_lights := Node3D.new()
+	path_lights.name = "HomePathLighting"
+	path_lights.add_to_group("home_path_lighting")
+	parent.add_child(path_lights)
+	var housing := _mat(Color(0.025, 0.045, 0.07), 0.72, 0.34)
+	var cyan_glow := _mat(Color(0.12, 0.72, 0.86), 0.18, 0.28, Color(0.08, 0.58, 0.82))
+	var anchors := [
+		Vector3(-2.15, 0.0, -0.85),
+		Vector3(2.15, 0.0, -0.85),
+		Vector3(-2.15, 0.0, 1.55),
+		Vector3(2.15, 0.0, 1.55)
+	]
+	for index in range(anchors.size()):
+		var fixture := Node3D.new()
+		fixture.name = "HomePathLight_%02d" % (index + 1)
+		fixture.add_to_group("home_path_light_fixtures")
+		fixture.position = anchors[index]
+		path_lights.add_child(fixture)
+		_cylinder(fixture, 0.19, 0.16, Vector3(0.0, 0.08, 0.0), housing)
+		_cylinder(fixture, 0.105, 0.72, Vector3(0.0, 0.48, 0.0), housing)
+		var cap := _cylinder(fixture, 0.13, 0.08, Vector3(0.0, 0.86, 0.0), cyan_glow)
+		cap.name = "EmissiveCap"
+		var light := OmniLight3D.new()
+		light.name = "PathOmniLight"
+		light.position = Vector3(0.0, 0.82, 0.0)
+		light.light_color = Color(0.12, 0.68, 0.9)
+		light.light_energy = 0.32
+		light.omni_range = 2.8
+		light.shadow_enabled = false
+		fixture.add_child(light)
 
 
 func _build_angel_club_entry() -> void:

@@ -70,6 +70,20 @@ func _run() -> void:
 	if get_tree().get_nodes_in_group("zone_entry_markings").size() != get_tree().get_nodes_in_group("zone_entry_markings").filter(func(node): return node.get_child_count() == 7).size():
 		_fail("As marcações de entrada possuem estruturas inesperadas.")
 		return
+	# O acesso da residência da Lagoa da Porta recebe quatro balizadores
+	# luminosos baixos, sem colisores, para guiar a chegada à entrada.
+	var home_path_lighting := get_tree().get_nodes_in_group("home_path_lighting")
+	var home_path_fixtures := get_tree().get_nodes_in_group("home_path_light_fixtures")
+	if home_path_lighting.size() != 1 or home_path_fixtures.size() != 4:
+		_fail("A entrada da Lagoa da Porta precisa de quatro balizadores luminosos.")
+		return
+	for fixture in home_path_fixtures:
+		if fixture.get_node_or_null("EmissiveCap") == null or not fixture.get_node_or_null("PathOmniLight") is OmniLight3D:
+			_fail("Balizador residencial sem acabamento emissivo ou luz de proximidade.")
+			return
+		if fixture.get_child_count() != 3:
+			_fail("Balizador residencial possui componentes inesperados.")
+			return
 	# A cena Android precisa expor controles táteis reais ligados às Input Actions.
 	var mobile_controls := world.get_node_or_null("MobileControls")
 	var modxambex_menu := world.get_node_or_null("ModXambexMenu")
