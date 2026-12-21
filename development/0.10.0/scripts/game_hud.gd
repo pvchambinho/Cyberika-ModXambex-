@@ -131,6 +131,7 @@ func _build_service_access() -> void:
 	_add_service_access_button(row, "OFICINA", "crafting")
 	_add_service_access_button(row, "CLÍNICA", "clinic")
 	_add_service_access_button(row, "ANJO", "angel")
+	_add_service_access_button(row, "PASSE", "pass")
 	economy_panel = PanelContainer.new()
 	economy_panel.name = "EconomyServicesPanel"
 	economy_panel.position = Vector2(370, 286)
@@ -204,6 +205,28 @@ func _open_economy_panel(mode: String) -> void:
 			for entry in history:
 				if entry is Dictionary:
 					_add_service_text("Semana %s — %d pontos | posição %d" % [str(entry.get("week", "")), int(entry.get("points", 0)), int(entry.get("rank", 0))])
+		"pass":
+			heading.text = "PASSE DE TEMPORADA // 50 NÍVEIS"
+			var pass_snapshot: Dictionary = PremiumPassManager.get_snapshot()
+			var current_level := int(pass_snapshot.get("level", 0))
+			var pass_xp := int(pass_snapshot.get("xp", 0))
+			var premium_open := bool(pass_snapshot.get("premium_unlocked", false))
+			_add_service_text("Temporada %s | Nível %d/50\\nXP: %d/5000 | Próximo nível: %d XP\\nTrilha gratuita resgatada: %d | Premium: %d" % [str(pass_snapshot.get("season_id", "TOBIAS-01")), current_level, pass_xp, int(pass_snapshot.get("xp_to_next", 0)), int(pass_snapshot.get("claimed_free", 0)), int(pass_snapshot.get("claimed_premium", 0))])
+			if not premium_open:
+				_add_service_text("Desbloqueio Premium único: %d créditos. Sem anúncios, compras externas ou conexão." % int(pass_snapshot.get("premium_unlock_cost", 15000)))
+				_add_service_action("DESBLOQUEAR PREMIUM", _unlock_premium_pass)
+			else:
+				_add_service_text("TRILHA PREMIUM ATIVA — recompensas extras disponíveis.")
+			var free_rewards: Array = pass_snapshot.get("available_free", [])
+			for reward_level in free_rewards.slice(0, 3):
+				_add_service_action("RESGATAR GRATUITA — NÍVEL %d" % int(reward_level), _claim_pass_reward.bind("free", int(reward_level)))
+			var premium_rewards: Array = pass_snapshot.get("available_premium", [])
+			for reward_level in premium_rewards.slice(0, 3):
+				_add_service_action("RESGATAR PREMIUM — NÍVEL %d" % int(reward_level), _claim_pass_reward.bind("premium", int(reward_level)))
+			if current_level < 50:
+				_add_service_text("Ganhe XP concluindo missões e atividades do Jogo do Anjo. O progresso e os resgates ficam salvos offline.")
+			else:
+				_add_service_text("NÍVEL MÁXIMO ALCANÇADO. Todas as 50 etapas foram concluídas.")
 		"angel_shop":
 			heading.text = "RECOMPENSAS EXCLUSIVAS // ANJO"
 			var tokens := int(SaveManager.state.get("player", {}).get("angel_tokens", 0))
@@ -275,6 +298,20 @@ func _claim_angel_reward(goal: String) -> void:
 	_open_economy_panel("angel")
 	if not success:
 		_add_service_text("Meta ainda não concluída ou recompensa já resgatada.")
+
+func _unlock_premium_pass() -> void:
+	var success := PremiumPassManager.unlock_premium()
+	_refresh_stats()
+	_open_economy_panel("pass")
+	if not success:
+		_add_service_text("Desbloqueio indisponível: são necessários 15.000 créditos e o Premium só pode ser ativado uma vez.")
+
+func _claim_pass_reward(track: String, reward_level: int) -> void:
+	var success := PremiumPassManager.claim_reward(track, reward_level)
+	_refresh_stats()
+	_open_economy_panel("pass")
+	if not success:
+		_add_service_text("Recompensa indisponível ou já resgatada.")
 
 func _open_angel_shop() -> void:
 	_open_economy_panel("angel_shop")
