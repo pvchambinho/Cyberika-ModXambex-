@@ -243,6 +243,87 @@
           }
         ]
       }
+    },
+    "market_introduction": {
+      "title": "O preço da sobrevivência",
+      "description": "Maya conhece cada rota de suprimentos do Centro. Apresente-se e descubra como manter o equipamento em funcionamento.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "angel_search_challenge"
+      ],
+      "objectives": [
+        {
+          "id": "meet_maya",
+          "event": "contact_maya",
+          "description": "Converse com Maya no mercado",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 220,
+        "xp": 80,
+        "items": [
+          {
+            "id": "scrap",
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "clinic_introduction": {
+      "title": "Curativos e cicatrizes",
+      "description": "Dr. Ícaro mantém uma clínica improvisada para quem sobrevive às ruas. Conheça o serviço antes que precise dele.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "market_introduction"
+      ],
+      "objectives": [
+        {
+          "id": "meet_doctor",
+          "event": "contact_dr_icaro",
+          "description": "Converse com Dr. Ícaro na clínica",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 150,
+        "xp": 80,
+        "items": [
+          {
+            "id": "medkit",
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "razor_contract_board": {
+      "title": "Uma cidade em dívida",
+      "description": "Razor oferece contratos para quem já provou que consegue sobreviver. Descubra o próximo passo da campanha.",
+      "category": "downtown_story",
+      "auto_accept": true,
+      "prerequisites": [
+        "clinic_introduction"
+      ],
+      "objectives": [
+        {
+          "id": "meet_razor",
+          "event": "contact_razor",
+          "description": "Converse com Razor no quadro de contratos",
+          "target": 1
+        }
+      ],
+      "rewards": {
+        "credits": 300,
+        "xp": 100,
+        "items": [
+          {
+            "id": "ammo_cell",
+            "quantity": 2
+          }
+        ]
+      }
     }
   }
 }

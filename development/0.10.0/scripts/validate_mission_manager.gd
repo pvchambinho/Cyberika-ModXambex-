@@ -9,7 +9,7 @@ func _run() -> void:
 	MissionManager.initialize_campaign()
 	await get_tree().process_frame
 	var snapshot := MissionManager.get_mission_snapshot()
-	if snapshot.size() != 8 or snapshot[0].get("status", "") != "active":
+	if snapshot.size() != 11 or snapshot[0].get("status", "") != "active":
 		_fail("a missão introdutória não foi aceita automaticamente")
 		return
 	if MissionManager.report_event("unrelated_event", 1) != 0:
@@ -123,12 +123,43 @@ func _run() -> void:
 	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 1020:
 		_fail("recompensas da campanha e do encontro com Tio Lulu não acumularam XP correto no Passe")
 		return
+	# A campanha segue com três encontros de serviço, acionados pela interação real dos contatos.
+	var post_angel_status: Dictionary = {}
+	for entry in MissionManager.get_mission_snapshot():
+		post_angel_status[str(entry.get("id", ""))] = str(entry.get("status", ""))
+	if str(post_angel_status.get("market_introduction", "")) != "active":
+		_fail("concluir a primeira noite não desbloqueou a apresentação de Maya")
+		return
+	if MissionManager.report_event("contact_maya", 1) != 1 or not MissionManager.claim_reward("market_introduction"):
+		_fail("interação com Maya não concluiu a missão do mercado")
+		return
+	post_angel_status.clear()
+	for entry in MissionManager.get_mission_snapshot():
+		post_angel_status[str(entry.get("id", ""))] = str(entry.get("status", ""))
+	if str(post_angel_status.get("clinic_introduction", "")) != "active":
+		_fail("conversar com Maya não desbloqueou a apresentação de Dr. Ícaro")
+		return
+	if MissionManager.report_event("contact_dr_icaro", 1) != 1 or not MissionManager.claim_reward("clinic_introduction"):
+		_fail("interação com Dr. Ícaro não concluiu a missão da clínica")
+		return
+	post_angel_status.clear()
+	for entry in MissionManager.get_mission_snapshot():
+		post_angel_status[str(entry.get("id", ""))] = str(entry.get("status", ""))
+	if str(post_angel_status.get("razor_contract_board", "")) != "active":
+		_fail("conversar com Dr. Ícaro não desbloqueou a apresentação de Razor")
+		return
+	if MissionManager.report_event("contact_razor", 1) != 1 or not MissionManager.claim_reward("razor_contract_board"):
+		_fail("interação com Razor não concluiu a missão do quadro de contratos")
+		return
+	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 1260:
+		_fail("as três missões de contato não concederam o XP esperado ao Passe")
+		return
 	var manager_script: Script = load("res://scripts/save_manager.gd")
 	var restored: Node = manager_script.new()
 	get_tree().root.add_child(restored)
 	await get_tree().process_frame
 	var completed: Array = restored.state.get("world", {}).get("completed_missions", [])
-	if not completed.has("first_contact") or not completed.has("street_cleanup") or completed.size() != 8:
+	if not completed.has("first_contact") or not completed.has("street_cleanup") or completed.size() != 11:
 		_fail("missões concluídas não sobreviveram ao recarregamento do save")
 		return
 	restored.queue_free()
@@ -149,7 +180,7 @@ func _run() -> void:
 		return
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("MISSION_MANAGER_OK: campaign, four faction contracts, gang-specific events, rewards, anti-duplication and persistence.")
+	print("MISSION_MANAGER_OK: campaign, faction contracts, Downtown story, contact events, rewards, anti-duplication and persistence.")
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
