@@ -221,7 +221,7 @@ func _open_economy_panel(mode: String) -> void:
 			var premium_open := bool(pass_snapshot.get("premium_unlocked", false))
 			_add_service_text("Temporada %s | Nível %d/50\\nXP: %d/5000 | Próximo nível: %d XP\\nTrilha gratuita resgatada: %d | Premium: %d" % [str(pass_snapshot.get("season_id", "TOBIAS-01")), current_level, pass_xp, int(pass_snapshot.get("xp_to_next", 0)), int(pass_snapshot.get("claimed_free", 0)), int(pass_snapshot.get("claimed_premium", 0))])
 			if not premium_open:
-				_add_service_text("Desbloqueio Premium único: %d créditos. Sem anúncios, compras externas ou conexão." % int(pass_snapshot.get("premium_unlock_cost", 15000)))
+				_add_service_text("Desbloqueio Premium único: %d créditos. Sem anúncios, compras externas ou conexão." % int(pass_snapshot.get("premium_unlock_cost", 8000)))
 				_add_service_action("DESBLOQUEAR PREMIUM", _unlock_premium_pass)
 			else:
 				_add_service_text("TRILHA PREMIUM ATIVA — recompensas extras disponíveis.")
