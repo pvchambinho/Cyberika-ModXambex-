@@ -118,7 +118,7 @@ func _build_exit() -> void:
 	portal.set_script(PORTAL_SCRIPT)
 	portal.destination_scene = "res://scenes/visual_foundation.tscn"
 	portal.destination_scene_id = "lagoa_da_porta_outside"
-	portal.destination_spawn = Vector3(18.0, 0.0, -5.5)
+	portal.destination_spawn = Vector3(18.0, 0.0, 16.5)
 	portal.position = Vector3(0.0, 0.0, 9.0)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(3.2, 2.5, 1.8)
