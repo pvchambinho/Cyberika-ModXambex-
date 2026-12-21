@@ -206,6 +206,20 @@ func _run() -> void:
 			_fail("Mobiliário territorial ausente, duplicado ou incompleto: " + streetscape_zone)
 			return
 		streetscape_zones[streetscape_zone] = true
+	var wayfinding_signs := get_tree().get_nodes_in_group("zone_wayfinding_details")
+	var wayfinding_zones: Dictionary = {}
+	if wayfinding_signs.size() != 4:
+		_fail("Cada zona precisa de um marco de orientação visual.")
+		return
+	for wayfinding in wayfinding_signs:
+		var wayfinding_zone := str(wayfinding.get_meta("zone_id", ""))
+		if not expected_zones.has(wayfinding_zone) or wayfinding_zones.has(wayfinding_zone):
+			_fail("Marco de orientação associado a zona inválida ou duplicada.")
+			return
+		if wayfinding.get_node_or_null("DistrictWayfindingLabel") == null or wayfinding.get_node_or_null("FactionWayfindingLabel") == null:
+			_fail("Marco de orientação sem identificação de distrito e facção: " + wayfinding_zone)
+			return
+		wayfinding_zones[wayfinding_zone] = true
 	if get_tree().get_nodes_in_group("continuous_world_ground").size() != 1 or get_tree().get_nodes_in_group("continuous_world_ground_collision").size() != 1:
 		_fail("A cidade expandida precisa de piso contínuo e colisão física de 150 x 150.")
 		return

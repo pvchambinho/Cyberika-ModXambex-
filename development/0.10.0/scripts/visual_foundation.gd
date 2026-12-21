@@ -276,6 +276,7 @@ func _build_continuous_world() -> void:
 		_build_zone_gate(region, str(zone["faction"]), zone["color"])
 		_build_zone_landmark(region, str(zone["id"]), str(zone["name"]), zone["color"])
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
+		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
 		if ground is MeshInstance3D:
@@ -357,6 +358,43 @@ func _spawn_zone_gangs() -> void:
 		patrol.set_meta("zone_id", zone_id)
 		patrol.set_meta("faction_id", faction_id)
 		add_child(patrol)
+
+
+func _build_zone_wayfinding(parent: Node3D, zone_id: String, zone_name: String, faction_name: String, tint: Color) -> void:
+	# Sinalização de orientação no acesso territorial, sem interferir nas rotas.
+	var wayfinding := Node3D.new()
+	wayfinding.name = "Wayfinding_" + zone_id
+	wayfinding.add_to_group("zone_wayfinding_details")
+	wayfinding.set_meta("zone_id", zone_id)
+	wayfinding.set_meta("faction_name", faction_name)
+	parent.add_child(wayfinding)
+	var frame := _mat(Color(0.025, 0.035, 0.055), 0.72, 0.34)
+	var panel := _mat(Color(0.045, 0.065, 0.09), 0.48, 0.42)
+	var glow := _mat(tint.lightened(0.12), 0.22, 0.28, tint * 0.82)
+	_box(wayfinding, Vector3(3.8, 0.16, 0.24), Vector3(0.0, 0.14, 13.0), frame)
+	_box(wayfinding, Vector3(3.35, 0.075, 0.12), Vector3(0.0, 0.245, 13.0), glow)
+	_box(wayfinding, Vector3(2.9, 0.92, 0.16), Vector3(0.0, 1.0, 13.0), panel)
+	_box(wayfinding, Vector3(2.55, 0.055, 0.055), Vector3(0.0, 1.42, 12.89), glow)
+	var district_label := Label3D.new()
+	district_label.name = "DistrictWayfindingLabel"
+	district_label.text = zone_name
+	district_label.font_size = 19
+	district_label.pixel_size = 0.008
+	district_label.position = Vector3(0.0, 1.08, 12.88)
+	district_label.modulate = tint.lightened(0.2)
+	district_label.outline_size = 5
+	district_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	wayfinding.add_child(district_label)
+	var faction_label := Label3D.new()
+	faction_label.name = "FactionWayfindingLabel"
+	faction_label.text = faction_name
+	faction_label.font_size = 10
+	faction_label.pixel_size = 0.006
+	faction_label.position = Vector3(0.0, 0.67, 12.88)
+	faction_label.modulate = Color(0.72, 0.82, 0.92)
+	faction_label.outline_size = 3
+	faction_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	wayfinding.add_child(faction_label)
 
 
 func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, tint: Color) -> void:
