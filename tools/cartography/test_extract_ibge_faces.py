@@ -60,6 +60,23 @@ class SafeExtractTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Caminho inseguro"):
                 safe_extract(archive, destination)
 
+
+    def test_rejects_windows_rooted_and_unc_paths(self):
+        unsafe_names = [
+            r"\\Windows\\System32\\escaped.txt",
+            r"\\\\server\\share\\escaped.txt",
+        ]
+        for index, name in enumerate(unsafe_names):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                archive = root / f"windows_rooted_{index}.zip"
+                destination = root / "out"
+                destination.mkdir()
+                with zipfile.ZipFile(archive, "w") as package:
+                    package.writestr(name, "must not be written")
+                with self.assertRaisesRegex(RuntimeError, "Caminho inseguro"):
+                    safe_extract(archive, destination)
+
     def test_rejects_absolute_path(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
