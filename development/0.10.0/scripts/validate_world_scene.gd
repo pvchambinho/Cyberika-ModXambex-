@@ -310,7 +310,6 @@ func _run() -> void:
 		if int(zone_search_counts.get(zone_id, 0)) != 2:
 			_fail("Cada zona precisa oferecer dois contentores de busca: " + zone_id)
 			return
-		return
 	var bin_search: Area3D = bin_spot
 	bin_search.set("player_nearby", true)
 	var angel_points_before := int(AngelGameManager.get_snapshot().get("points", 0))
