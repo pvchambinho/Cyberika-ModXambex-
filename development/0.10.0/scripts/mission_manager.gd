@@ -98,7 +98,7 @@ func accept_mission(mission_id: String, save_now: bool = true) -> bool:
 	world["missions"] = mission_states
 	return _store_world(world, save_now)
 
-func report_event(event_id: String, amount: int = 1) -> int:
+func report_event(event_id: String, amount: int = 1, save_now: bool = true) -> int:
 	if event_id.strip_edges().is_empty() or amount <= 0:
 		return 0
 	var definitions: Dictionary = config.get("missions", {})
@@ -132,7 +132,7 @@ func report_event(event_id: String, amount: int = 1) -> int:
 		mission_states[mission_id] = progress
 	if changed > 0:
 		world["missions"] = mission_states
-		if not _store_world(world):
+		if not _store_world(world, save_now):
 			return 0
 	return changed
 
