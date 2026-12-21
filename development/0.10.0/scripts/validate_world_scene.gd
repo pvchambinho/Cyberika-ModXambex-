@@ -230,8 +230,25 @@ func _run() -> void:
 		_fail("As duas travessias precisam de quatro sinalizadores de pedestres.")
 		return
 	for signal_node in crossing_signals:
-		if signal_node.find_children("*", "MeshInstance3D", true, false).size() < 4 or signal_node.find_child("Label3D", true, false) == null:
-			_fail("Sinalizador de pedestres sem poste, luzes ou indicação WALK: " + signal_node.name)
+		var stop_lamp := signal_node.get_node_or_null("StopLamp") as MeshInstance3D
+		var walk_lamp := signal_node.get_node_or_null("WalkLamp") as MeshInstance3D
+		var phase_label := signal_node.get_node_or_null("PhaseLabel") as Label3D
+		if signal_node.find_children("*", "MeshInstance3D", true, false).size() < 4 or stop_lamp == null or walk_lamp == null or phase_label == null:
+			_fail("Sinalizador de pedestres sem poste, luzes ou indicação de fase: " + signal_node.name)
+			return
+		if phase_label.text != "WAIT" or bool(signal_node.get_meta("walk_active", true)):
+			_fail("Sinalização deve iniciar em WAIT com prioridade para veículos: " + signal_node.name)
+			return
+		if stop_lamp.material_override != signal_node.get_meta("stop_active_material") or walk_lamp.material_override != signal_node.get_meta("walk_inactive_material"):
+			_fail("Fase WAIT não acende somente a luz vermelha: " + signal_node.name)
+			return
+		world.call("_set_crossing_signal_phase", signal_node, true)
+		if phase_label.text != "WALK" or stop_lamp.material_override != signal_node.get_meta("stop_inactive_material") or walk_lamp.material_override != signal_node.get_meta("walk_active_material"):
+			_fail("Fase WALK não alternou corretamente as luzes: " + signal_node.name)
+			return
+		world.call("_set_crossing_signal_phase", signal_node, false)
+		if phase_label.text != "WAIT":
+			_fail("Sinalizador não retornou à fase WAIT: " + signal_node.name)
 			return
 	for crossing_index in range(crossings.size()):
 		var crossing := crossings[crossing_index] as Node3D
