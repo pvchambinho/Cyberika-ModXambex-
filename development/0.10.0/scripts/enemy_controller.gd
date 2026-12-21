@@ -25,6 +25,11 @@ var ranged_windup_damage := 0
 var ranged_windup_range := 0.0
 var ranged_telegraph: Label3D
 var ranged_telegraph_elapsed := 0.0
+var melee_windup_left := 0.0
+var melee_windup_damage := 0
+var melee_windup_range := 0.0
+var melee_telegraph: Label3D
+var melee_telegraph_elapsed := 0.0
 var hit_stun_left := 0.0
 const HIT_STUN_DURATION := 0.24
 const HIT_KNOCKBACK_SPEED := 3.4
@@ -89,6 +94,24 @@ func _physics_process(delta: float) -> void:
 		_play("hit")
 		move_and_slide()
 		return
+	if melee_windup_left > 0.0:
+		melee_telegraph_elapsed += delta
+		if is_instance_valid(melee_telegraph):
+			melee_telegraph.modulate.a = 0.65 + 0.35 * absf(sin(melee_telegraph_elapsed * 12.0))
+		melee_windup_left = maxf(0.0, melee_windup_left - delta)
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 8.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 8.0)
+		var melee_offset := target.global_position - global_position
+		var melee_distance := Vector2(melee_offset.x, melee_offset.z).length()
+		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-melee_offset.x, -melee_offset.z), minf(delta * 8.0, 1.0))
+		if melee_windup_left <= 0.0:
+			_set_melee_telegraph(false)
+			if melee_distance <= melee_windup_range and _has_line_of_sight_to_target() and target.has_method("apply_damage"):
+				target.call("apply_damage", melee_windup_damage)
+		melee_windup_damage = 0
+		melee_windup_range = 0.0
+		move_and_slide()
+		return
 	if not is_instance_valid(target):
 		var candidates := get_tree().get_nodes_in_group("player")
 		if not candidates.is_empty():
@@ -147,7 +170,10 @@ func _physics_process(delta: float) -> void:
 					ranged_windup_range = effective_attack_range
 					_set_ranged_telegraph(true)
 				else:
-					target.call("apply_damage", effective_damage)
+					melee_windup_left = 0.28
+					melee_windup_damage = effective_damage
+					melee_windup_range = effective_attack_range
+					_set_melee_telegraph(true)
 	move_and_slide()
 
 func _archetype_profile() -> Dictionary:
@@ -220,6 +246,27 @@ func _show_ranged_attack() -> void:
 	add_child(beam)
 	get_tree().create_timer(0.14).timeout.connect(beam.queue_free)
 
+func _set_melee_telegraph(active: bool) -> void:
+	# Ataques corpo a corpo também anunciam o impacto, permitindo recuo antes do golpe.
+	if not active:
+		if is_instance_valid(melee_telegraph):
+			melee_telegraph.queue_free()
+		melee_telegraph = null
+		melee_telegraph_elapsed = 0.0
+		return
+	if is_instance_valid(melee_telegraph):
+		return
+	melee_telegraph = Label3D.new()
+	melee_telegraph.name = "MeleeWindupTelegraph"
+	melee_telegraph.text = "!"
+	melee_telegraph.position = Vector3(0.0, 2.65, 0.0)
+	melee_telegraph.font_size = 72
+	melee_telegraph.pixel_size = 0.008
+	melee_telegraph.outline_size = 10
+	melee_telegraph.outline_modulate = Color(0.04, 0.06, 0.12, 1.0)
+	melee_telegraph.modulate = Color(1.0, 0.28, 0.18, 1.0)
+	add_child(melee_telegraph)
+
 func _patrol(delta: float) -> void:
 	var offset := patrol_destination - global_position
 	offset.y = 0.0
@@ -273,6 +320,10 @@ func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
 		ranged_windup_damage = 0
 		ranged_windup_range = 0.0
 		_set_ranged_telegraph(false)
+		melee_windup_left = 0.0
+		melee_windup_damage = 0
+		melee_windup_range = 0.0
+		_set_melee_telegraph(false)
 		hit_stun_left = HIT_STUN_DURATION
 		# O impacto empurra o raider para longe da origem do golpe durante o hit-stun.
 		var knockback_direction := global_position - source_position
