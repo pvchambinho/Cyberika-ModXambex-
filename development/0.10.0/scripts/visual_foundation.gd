@@ -349,6 +349,7 @@ func _build_continuous_world() -> void:
 	_build_civic_plaza(center)
 	_build_textile_craft_stall(center)
 	_build_clinic_front(center)
+	_build_civic_streetscape(center)
 	# Zonas e facções ficam em posições cardeais e ligadas ao mesmo piso.
 	var zones := [
 		{"id":"zone_a","name":"ZONA NORTE","faction":"CONSÓRCIO VÉRTICE","gangs":"CÃES DE VIDRO  •  LINHA DE CHOQUE","position":Vector3(0,0,-50),"color":Color(0.28,0.72,0.95),"material":zone_materials[0]},
@@ -749,6 +750,88 @@ func _build_civic_plaza(parent: Node3D) -> void:
 	plaza_light.light_energy = 0.65
 	plaza_light.omni_range = 8.0
 	plaza.add_child(plaza_light)
+
+func _build_civic_streetscape(parent: Node3D) -> void:
+	# Serviços de bairro no lado leste da praça, fora do eixo central de circulação.
+	var streetscape := Node3D.new()
+	streetscape.name = "CivicStreetscape_Centro"
+	streetscape.add_to_group("center_civic_streetscape")
+	parent.add_child(streetscape)
+	var dark := _mat(Color(0.025, 0.04, 0.06), 0.72, 0.36)
+	var metal := _mat(Color(0.18, 0.23, 0.27), 0.78, 0.34)
+	var cyan := _mat(Color(0.12, 0.72, 0.82), 0.2, 0.28, Color(0.035, 0.42, 0.62))
+	var warm := _mat(Color(0.82, 0.48, 0.22), 0.12, 0.62, Color(0.28, 0.1, 0.025))
+	var map_totem := Node3D.new()
+	map_totem.name = "CivicWayfindingTotem"
+	map_totem.position = Vector3(8.5, 0.0, -2.0)
+	streetscape.add_child(map_totem)
+	_box(map_totem, Vector3(0.78, 2.05, 0.38), Vector3(0.0, 1.025, 0.0), dark)
+	_box(map_totem, Vector3(0.58, 1.12, 0.07), Vector3(0.0, 1.35, 0.225), cyan)
+	var map_label := Label3D.new()
+	map_label.name = "CivicWayfindingLabel"
+	map_label.text = "CENTRO\nMERCADO  •  CLÍNICA\nPRAÇA  •  LAGUS"
+	map_label.font_size = 12
+	map_label.pixel_size = 0.007
+	map_label.position = Vector3(0.0, 1.28, 0.275)
+	map_label.modulate = Color(0.78, 0.96, 1.0)
+	map_label.outline_size = 4
+	map_totem.add_child(map_label)
+	var map_body := StaticBody3D.new()
+	map_body.name = "CivicWayfindingCollision"
+	map_body.position = Vector3(0.0, 1.0, 0.0)
+	map_body.add_to_group("center_civic_streetscape_colliders")
+	var map_shape := BoxShape3D.new()
+	map_shape.size = Vector3(0.82, 2.0, 0.42)
+	var map_collision := CollisionShape3D.new()
+	map_collision.shape = map_shape
+	map_body.add_child(map_collision)
+	map_totem.add_child(map_body)
+	var bike_rack := Node3D.new()
+	bike_rack.name = "CivicBikeRack"
+	bike_rack.position = Vector3(8.5, 0.0, -6.0)
+	streetscape.add_child(bike_rack)
+	for rack_index in range(3):
+		var hoop := _cylinder(bike_rack, 0.045, 0.95, Vector3(-0.72 + float(rack_index) * 0.72, 0.58, 0.0), metal)
+		hoop.rotation_degrees.z = 90.0
+		_box(bike_rack, Vector3(0.12, 0.12, 0.48), Vector3(-0.72 + float(rack_index) * 0.72, 0.08, 0.0), dark)
+	_box(bike_rack, Vector3(2.25, 0.08, 0.12), Vector3(0.0, 0.12, 0.0), cyan)
+	var rack_body := StaticBody3D.new()
+	rack_body.name = "CivicBikeRackCollision"
+	rack_body.position = Vector3(0.0, 0.48, 0.0)
+	rack_body.add_to_group("center_civic_streetscape_colliders")
+	var rack_shape := BoxShape3D.new()
+	rack_shape.size = Vector3(2.35, 0.96, 0.58)
+	var rack_collision := CollisionShape3D.new()
+	rack_collision.shape = rack_shape
+	rack_body.add_child(rack_collision)
+	bike_rack.add_child(rack_body)
+	var water_point := Node3D.new()
+	water_point.name = "CivicWaterStation"
+	water_point.position = Vector3(8.5, 0.0, 3.0)
+	streetscape.add_child(water_point)
+	_box(water_point, Vector3(0.72, 0.16, 0.68), Vector3(0.0, 0.88, 0.0), metal)
+	_box(water_point, Vector3(0.48, 0.9, 0.44), Vector3(0.0, 0.43, 0.0), dark)
+	_box(water_point, Vector3(0.34, 0.045, 0.32), Vector3(0.0, 0.99, 0.0), cyan)
+	_box(water_point, Vector3(0.16, 0.08, 0.12), Vector3(0.0, 1.12, -0.17), warm)
+	var water_label := Label3D.new()
+	water_label.name = "CivicWaterLabel"
+	water_label.text = "ÁGUA"
+	water_label.font_size = 12
+	water_label.pixel_size = 0.008
+	water_label.position = Vector3(0.0, 1.28, 0.24)
+	water_label.modulate = Color(0.55, 0.9, 1.0)
+	water_point.add_child(water_label)
+	var water_body := StaticBody3D.new()
+	water_body.name = "CivicWaterStationCollision"
+	water_body.position = Vector3(0.0, 0.55, 0.0)
+	water_body.add_to_group("center_civic_streetscape_colliders")
+	var water_shape := BoxShape3D.new()
+	water_shape.size = Vector3(0.82, 1.1, 0.78)
+	var water_collision := CollisionShape3D.new()
+	water_collision.shape = water_shape
+	water_body.add_child(water_collision)
+	water_point.add_child(water_body)
+
 
 func _build_zone_gate(parent: Node3D, faction_name: String, tint: Color) -> void:
 	var material := _mat(tint, 0.42, 0.32, tint * 0.28)

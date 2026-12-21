@@ -220,6 +220,19 @@ func _run() -> void:
 	if civic_plazas.size() != 1 or civic_plazas[0].get_node_or_null("CivicServiceKiosk/CivicServiceDisplay") == null or civic_plazas[0].get_node_or_null("CivicPlazaLight") == null or civic_plazas[0].find_children("CivicPlazaBench_*", "Node3D", true, false).size() != 2:
 		_fail("A praça cívica central precisa de quiosque, iluminação e dois bancos.")
 		return
+	var civic_streetscapes := get_tree().get_nodes_in_group("center_civic_streetscape")
+	var civic_streetscape_colliders := get_tree().get_nodes_in_group("center_civic_streetscape_colliders")
+	if civic_streetscapes.size() != 1 or civic_streetscape_colliders.size() != 3:
+		_fail("O Centro precisa de orientação urbana, paraciclo e ponto público de água com colisões.")
+		return
+	var civic_streetscape := civic_streetscapes[0]
+	for feature_name in ["CivicWayfindingTotem", "CivicBikeRack", "CivicWaterStation"]:
+		if civic_streetscape.get_node_or_null(feature_name) == null:
+			_fail("Equipamento urbano do Centro ausente: " + feature_name)
+			return
+	if civic_streetscape.get_node_or_null("CivicWayfindingTotem/CivicWayfindingLabel") == null or civic_streetscape.get_node_or_null("CivicWaterStation/CivicWaterLabel") == null:
+		_fail("Sinalização de orientação ou identificação do bebedouro está ausente.")
+		return
 	var textile_stalls := get_tree().get_nodes_in_group("textile_craft_stalls")
 	var textile_colliders := get_tree().get_nodes_in_group("textile_stall_colliders")
 	if textile_stalls.size() != 1 or textile_colliders.size() != 1:
