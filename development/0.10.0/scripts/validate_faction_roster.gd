@@ -27,6 +27,20 @@ func _initialize() -> void:
 			_fail("Cada facção deve dominar uma zona e conter duas gangues.")
 			return
 	var gang_ids: Dictionary = {}
+	var allowed_archetypes := ["scout", "armored_guard", "technician", "bruiser", "disruptor", "infiltrator", "roadblocker", "raider"]
+	var faction_membership: Dictionary = {}
+	for faction in factions:
+		var faction_id := str(faction.get("id", ""))
+		var listed_gangs: Array = faction.get("gang_ids", [])
+		if listed_gangs.size() != 2 or listed_gangs[0] == listed_gangs[1]:
+			_fail("A lista de gangues da facção está vazia, duplicada ou incompleta: " + faction_id)
+			return
+		for listed_id in listed_gangs:
+			var gang_key := str(listed_id)
+			if faction_membership.has(gang_key):
+				_fail("Uma gangue foi atribuída a mais de uma facção: " + gang_key)
+				return
+			faction_membership[gang_key] = faction_id
 	for gang in gangs:
 		var gang_id := str(gang.get("id", ""))
 		var faction_id := str(gang.get("faction_id", ""))
@@ -34,7 +48,19 @@ func _initialize() -> void:
 			_fail("Gangue duplicada ou facção de referência inexistente.")
 			return
 		gang_ids[gang_id] = true
+		if str(faction_membership.get(gang_id, "")) != faction_id:
+			_fail("A lista de membros da facção diverge da gangue: " + gang_id)
+			return
+		if str(gang.get("zone_id", "")) != str(_faction_zone(factions, faction_id)):
+			_fail("Gangue atribuída a uma zona diferente da sua facção: " + gang_id)
+			return
+		if not allowed_archetypes.has(str(gang.get("combat_archetype", ""))):
+			_fail("Arquétipo de combate não implementado no EnemyController: " + gang_id)
+			return
 		faction_ids[faction_id] = int(faction_ids[faction_id]) + 1
+	if faction_membership.size() != gangs.size():
+		_fail("A lista de membros das facções não corresponde ao total de gangues.")
+		return
 	for faction_id in faction_ids:
 		if int(faction_ids[faction_id]) != 2:
 			_fail("Uma facção não possui exatamente duas gangues.")
@@ -70,6 +96,12 @@ func _initialize() -> void:
 			return
 	print("FACTION_ROSTER_OK: 4 fictional factions, 8 gangs, 2 per faction; cartography untouched.")
 	quit(0)
+
+func _faction_zone(factions: Array, faction_id: String) -> String:
+	for faction in factions:
+		if str(faction.get("id", "")) == faction_id:
+			return str(faction.get("zone_id", ""))
+	return ""
 
 func _fail(message: String) -> void:
 	push_error("FACTION_ROSTER_VALIDATION_FAILED: " + message)
