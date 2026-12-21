@@ -23,6 +23,16 @@ func _run() -> void:
 	if exit_portal == null or not exit_portal is Area3D:
 		_fail("portal de saída da boate não foi criado")
 		return
+	if str(exit_portal.get("destination_scene")) != "res://scenes/visual_foundation.tscn":
+		_fail("portal da boate não retorna à rua de Tobias City")
+		return
+	if str(exit_portal.get("destination_scene_id")) != "lagoa_da_porta_outside":
+		_fail("portal da boate não grava o identificador correto da rua")
+		return
+	var exit_collision := exit_portal.get_node_or_null("CollisionShape3D")
+	if exit_collision == null or exit_collision.shape == null:
+		_fail("portal de saída não possui colisão física")
+		return
 	if angel_contact == null or not angel_contact.is_in_group("street_contacts"):
 		_fail("proprietário do Anjo não foi instanciado como contato interativo")
 		return
@@ -30,10 +40,19 @@ func _run() -> void:
 	if hud == null or not hud.has_method("open_contact"):
 		_fail("HUD de campanha não foi conectado à boate")
 		return
-	hud.call("open_contact", "angel_owner")
+	angel_contact.call("interact_with_contact")
 	var panel := hud.get_node_or_null("EconomyServicesPanel")
 	if panel == null or not panel.visible:
 		_fail("interação com o Anjo não abriu o painel do Jogo do Anjo")
+		return
+	var dialogue_visible := false
+	var economy_list: VBoxContainer = hud.get("economy_list")
+	for dialogue_node in economy_list.get_children():
+		if dialogue_node is Label and str((dialogue_node as Label).text).contains(str(angel_contact.get("dialogue_line"))):
+			dialogue_visible = true
+			break
+	if not dialogue_visible:
+		_fail("interação com o Anjo não exibiu o diálogo configurado para o proprietário")
 		return
 	var router_script: Script = load("res://scripts/scene_router.gd")
 	var router: RefCounted = router_script.new()
