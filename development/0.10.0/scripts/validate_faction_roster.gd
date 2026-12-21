@@ -34,11 +34,16 @@ func _initialize() -> void:
 		return
 	var expected_profile_keys := ["speed", "detection", "range", "damage", "interval"]
 	var profile_signatures: Dictionary = {}
+	var ranged_archetypes := ["technician", "disruptor"]
 	for archetype in allowed_archetypes:
 		var probe: CharacterBody3D = enemy_script.new()
 		probe.set("combat_archetype", archetype)
 		var profile: Dictionary = probe.call("_archetype_profile")
+		var is_ranged := bool(probe.call("_is_ranged_archetype"))
 		probe.free()
+		if is_ranged != ranged_archetypes.has(archetype):
+			_fail("Classificação de ataque à distância incorreta: " + archetype)
+			return
 		if profile.size() != expected_profile_keys.size():
 			_fail("Perfil tático incompleto para o arquétipo: " + archetype)
 			return
@@ -58,6 +63,7 @@ func _initialize() -> void:
 			_fail("Especialista de longo alcance sem distância tática suficiente: " + archetype)
 			return
 	var faction_membership: Dictionary = {}
+	var archetype_counts: Dictionary = {}
 	for faction in factions:
 		var faction_id := str(faction.get("id", ""))
 		var listed_gangs: Array = faction.get("gang_ids", [])
@@ -83,10 +89,16 @@ func _initialize() -> void:
 		if str(gang.get("zone_id", "")) != str(_faction_zone(factions, faction_id)):
 			_fail("Gangue atribuída a uma zona diferente da sua facção: " + gang_id)
 			return
-		if not allowed_archetypes.has(str(gang.get("combat_archetype", ""))):
+		var archetype := str(gang.get("combat_archetype", ""))
+		if not allowed_archetypes.has(archetype):
 			_fail("Arquétipo de combate não implementado no EnemyController: " + gang_id)
 			return
+		archetype_counts[archetype] = int(archetype_counts.get(archetype, 0)) + 1
 		faction_ids[faction_id] = int(faction_ids[faction_id]) + 1
+	for archetype in allowed_archetypes:
+		if int(archetype_counts.get(archetype, 0)) != 1:
+			_fail("Cada arquétipo deve pertencer a exatamente uma gangue; ocorrência inválida: " + archetype)
+			return
 	if faction_membership.size() != gangs.size():
 		_fail("A lista de membros das facções não corresponde ao total de gangues.")
 		return
