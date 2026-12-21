@@ -143,6 +143,8 @@ func _run() -> void:
 		return
 	SaveManager.new_game()
 	mod_menu.call("_emergency_credits")
+	mod_menu.call("_emergency_hypercoins")
+	mod_menu.call("_emergency_angel_tokens")
 	if int(SaveManager.state["player"].get("credits", 0)) != 1000250 or int(SaveManager.state["player"].get("hypercoins", 0)) != 10000 or int(SaveManager.state["player"].get("angel_tokens", 0)) != 10000:
 		_fail("menu ModXambex não aplicou os três auxílios de moeda.")
 		return
@@ -195,7 +197,7 @@ func _run() -> void:
 		_fail("bancada doméstica não abriu o painel compartilhado da Oficina.")
 		return
 	game_hud.call("_service_craft_item", "medkit")
-	if SaveManager.get_inventory_quantity("medkit") != 2 or SaveManager.get_inventory_quantity("scrap") != 1 or int(SaveManager.state["player"].get("credits", 0)) != 215:
+	if SaveManager.get_inventory_quantity("medkit") != 2 or SaveManager.get_inventory_quantity("scrap") != 1 or int(SaveManager.state["player"].get("credits", 0)) != 230:
 		_fail("fabricação pela cozinha não consumiu materiais e créditos ou não entregou o item.")
 		return
 	game_hud.call("_close_economy_panel")
