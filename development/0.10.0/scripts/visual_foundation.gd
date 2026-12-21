@@ -275,6 +275,7 @@ func _build_continuous_world() -> void:
 		_add_region_label(region, str(zone["name"]), str(zone["faction"]) + "\n" + str(zone["gangs"]), zone["color"])
 		_build_zone_gate(region, str(zone["faction"]), zone["color"])
 		_build_zone_landmark(region, str(zone["id"]), str(zone["name"]), zone["color"])
+		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
 		if ground is MeshInstance3D:
@@ -469,6 +470,52 @@ func _build_zone_gate(parent: Node3D, faction_name: String, tint: Color) -> void
 	sign.outline_size = 8
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	parent.add_child(sign)
+
+
+func _build_zone_streetscape(parent: Node3D, zone_id: String, tint: Color) -> void:
+	# Mobiliário de borda reforça a leitura territorial sem ocupar rotas,
+	# pontos de busca, áreas de combate ou volumes de colisão existentes.
+	var streetscape := Node3D.new()
+	streetscape.name = "Streetscape_" + zone_id
+	streetscape.add_to_group("zone_streetscape_details")
+	streetscape.set_meta("zone_id", zone_id)
+	parent.add_child(streetscape)
+	var dark := _mat(Color(0.025, 0.035, 0.055), 0.72, 0.38)
+	var glow := _mat(tint.lightened(0.08), 0.3, 0.28, tint * 0.72)
+	var accent := _mat(tint.darkened(0.22), 0.42, 0.34, tint * 0.3)
+	var anchors := [
+		Vector3(-14.0, 0.0, -6.5),
+		Vector3(14.0, 0.0, -6.5),
+		Vector3(-14.0, 0.0, 8.5),
+		Vector3(14.0, 0.0, 8.5)
+	]
+	for index in range(anchors.size()):
+		var post := Node3D.new()
+		post.name = "TerritorialFixture_%02d" % (index + 1)
+		post.position = anchors[index]
+		streetscape.add_child(post)
+		_cylinder(post, 0.22, 0.24, Vector3(0.0, 0.12, 0.0), dark)
+		_cylinder(post, 0.075, 2.35, Vector3(0.0, 1.36, 0.0), dark)
+		match zone_id:
+			"zone_a":
+				_box(post, Vector3(0.16, 0.82, 0.12), Vector3(0.0, 1.72, 0.12), glow)
+				_box(post, Vector3(0.42, 0.08, 0.18), Vector3(0.0, 2.32, 0.0), accent)
+				_box(post, Vector3(0.48, 0.055, 0.055), Vector3(0.0, 2.08, 0.0), glow)
+			"zone_b":
+				var pipe := _cylinder(post, 0.12, 0.62, Vector3(0.0, 2.18, 0.0), accent)
+				pipe.rotation_degrees.z = 90.0
+				_box(post, Vector3(0.34, 0.12, 0.22), Vector3(0.0, 1.72, 0.0), glow)
+				_box(post, Vector3(0.12, 0.42, 0.12), Vector3(0.0, 2.42, 0.0), accent)
+			"zone_c":
+				_cylinder(post, 0.28, 0.07, Vector3(0.0, 2.25, 0.0), glow)
+				_cylinder(post, 0.19, 0.055, Vector3(0.0, 1.88, 0.0), accent)
+				_box(post, Vector3(0.1, 0.72, 0.1), Vector3(0.0, 1.45, 0.0), glow)
+			"zone_d":
+				_box(post, Vector3(0.48, 0.09, 0.16), Vector3(0.0, 1.12, 0.0), glow)
+				_box(post, Vector3(0.38, 0.09, 0.14), Vector3(0.0, 1.48, 0.0), accent)
+				_cylinder(post, 0.19, 0.12, Vector3(0.0, 2.05, 0.0), glow)
+		var base_ring := _cylinder(post, 0.17, 0.055, Vector3(0.0, 0.34, 0.0), accent)
+		base_ring.name = "FactionBaseRing"
 
 func _add_world_boundary(boundary_name: String, origin: Vector3, dimensions: Vector3) -> void:
 	var boundary := StaticBody3D.new()

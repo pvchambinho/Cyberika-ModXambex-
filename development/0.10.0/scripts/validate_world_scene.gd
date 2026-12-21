@@ -195,6 +195,17 @@ func _run() -> void:
 			_fail("Marco arquitetônico associado a zona inválida ou duplicada.")
 			return
 		landmark_zones[landmark_zone] = true
+	var streetscapes := get_tree().get_nodes_in_group("zone_streetscape_details")
+	var streetscape_zones: Dictionary = {}
+	if streetscapes.size() != 4:
+		_fail("Cada zona precisa de um conjunto próprio de mobiliário territorial.")
+		return
+	for streetscape in streetscapes:
+		var streetscape_zone := str(streetscape.get_meta("zone_id", ""))
+		if not expected_zones.has(streetscape_zone) or streetscape_zones.has(streetscape_zone) or streetscape.get_child_count() != 4:
+			_fail("Mobiliário territorial ausente, duplicado ou incompleto: " + streetscape_zone)
+			return
+		streetscape_zones[streetscape_zone] = true
 	if get_tree().get_nodes_in_group("continuous_world_ground").size() != 1 or get_tree().get_nodes_in_group("continuous_world_ground_collision").size() != 1:
 		_fail("A cidade expandida precisa de piso contínuo e colisão física de 150 x 150.")
 		return
