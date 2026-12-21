@@ -41,7 +41,7 @@ def safe_extract(archive: Path, destination: Path) -> None:
             # ZIP paths may be interpreted with Windows separators even when
             # extraction runs on POSIX; reject both forms before resolving.
             windows_path = PureWindowsPath(member.filename)
-            normalized_parts = member.filename.replace("\\\\", "/").split("/")
+            normalized_parts = member.filename.replace("\\", "/").split("/")
             if windows_path.is_absolute() or windows_path.drive or ".." in normalized_parts:
                 raise RuntimeError(f"Caminho inseguro no ZIP: {member.filename}")
             target = (destination / member.filename).resolve()
