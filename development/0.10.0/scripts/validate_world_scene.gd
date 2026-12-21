@@ -303,6 +303,26 @@ func _run() -> void:
 	if not second_container.try_search() or int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 100:
 		_fail("O segundo contentor não concedeu os 40 pontos previstos.")
 		return
+	# Cada zona territorial também precisa ter contentores pesquisáveis e persistentes.
+	for zone_id in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		var zone_container: Area3D
+		for candidate in container_spots:
+			if str(candidate.get_meta("zone_id", "")) == zone_id:
+				zone_container = candidate
+				break
+		if zone_container == null:
+			_fail("Zona sem contentor pesquisável: " + zone_id)
+			return
+		zone_container.set("player_nearby", true)
+		if not zone_container.try_search():
+			_fail("Contentor territorial não concedeu recompensa: " + zone_id)
+			return
+		if zone_container.try_search():
+			_fail("Contentor territorial concedeu recompensa duplicada: " + zone_id)
+			return
+	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 260:
+		_fail("As buscas em quatro zonas não somaram os 160 pontos territoriais esperados.")
+		return
 	# A busca também concede Créditos aleatórios; medir o saldo imediatamente antes da derrota.
 	var credits_before_respawn := int(SaveManager.state.get("player", {}).get("credits", 0))
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
@@ -341,7 +361,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("WORLD_SCENE_OK: five facade modules, three street props, street-facing orientation, %d material surfaces, home entrance, player, raider, credits and XP." % total_surfaces)
+	print("WORLD_SCENE_OK: continuous five-region world, 11 search points, 10 containers, 5 facade modules, combat, credits and XP." % total_surfaces)
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
