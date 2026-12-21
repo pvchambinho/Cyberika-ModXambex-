@@ -476,6 +476,18 @@ func _run() -> void:
 	if building_colliders.size() != 5:
 		_fail("Os cinco edifícios modulares precisam de colisão física.")
 		return
+	var richelieu_buildings := 0
+	for building in get_tree().get_nodes_in_group("street_buildings"):
+		if building.name.begins_with("richelieu_atelier_"):
+			richelieu_buildings += 1
+			var expected_collider_name := building.name + "_Collision"
+			var matching_collider := world.get_node_or_null(NodePath(expected_collider_name))
+			if matching_collider == null or not matching_collider.is_in_group("building_colliders"):
+				_fail("A Casa do Richelieu precisa manter sua colisão física registrada.")
+				return
+	if richelieu_buildings != 1:
+		_fail("A rua precisa instanciar exatamente uma Casa do Richelieu.")
+		return
 	var walkway_colliders := get_tree().get_nodes_in_group("street_walkway_colliders")
 	if walkway_colliders.size() != 2:
 		_fail("Os dois passeios precisam de colisão física contínua.")
