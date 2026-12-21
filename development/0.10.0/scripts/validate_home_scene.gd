@@ -262,6 +262,8 @@ func _run() -> void:
 	target.add_to_group("enemies")
 	add_child(target)
 	target.global_position = player.global_position + Vector3(0, 0, -1.2)
+	# Aguarda o servidor de física registrar o collider recém-instanciado antes do raycast.
+	await get_tree().physics_frame
 	player.set("is_dead", true)
 	combat.call("_attack")
 	if target.health != 100:
