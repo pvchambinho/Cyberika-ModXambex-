@@ -95,6 +95,7 @@ func _run() -> void:
 		if not MissionManager.claim_reward(str(contract_id)):
 			_fail("Recompensa do contrato territorial não foi resgatada: " + str(contract_id))
 			return
+	var contact_script: Script = load("res://scripts/street_contact.gd")
 	# A campanha territorial desbloqueia a história de Downtown e a primeira noite no Jogo do Anjo.
 	var post_contract_status: Dictionary = {}
 	for entry in MissionManager.get_mission_snapshot():
@@ -102,7 +103,9 @@ func _run() -> void:
 	if str(post_contract_status.get("angel_welcome", "")) != "active":
 		_fail("concluir as quatro facções não desbloqueou o encontro com o Anjo")
 		return
-	if MissionManager.report_event("angel_owner_contacted", 1) != 1:
+	var angel_contact: Area3D = contact_script.new()
+	angel_contact.contact_id = "angel_owner"
+	if angel_contact.interact_with_contact() != 1:
 		_fail("conversa com o Anjo não avançou a missão de Downtown")
 		return
 	if not MissionManager.claim_reward("angel_welcome"):
@@ -130,7 +133,9 @@ func _run() -> void:
 	if str(post_angel_status.get("market_introduction", "")) != "active":
 		_fail("concluir a primeira noite não desbloqueou a apresentação de Maya")
 		return
-	if MissionManager.report_event("contact_maya", 1) != 1 or not MissionManager.claim_reward("market_introduction"):
+	var maya_contact: Area3D = contact_script.new()
+	maya_contact.contact_id = "maya"
+	if maya_contact.interact_with_contact() != 1 or not MissionManager.claim_reward("market_introduction"):
 		_fail("interação com Maya não concluiu a missão do mercado")
 		return
 	post_angel_status.clear()
@@ -139,7 +144,9 @@ func _run() -> void:
 	if str(post_angel_status.get("clinic_introduction", "")) != "active":
 		_fail("conversar com Maya não desbloqueou a apresentação de Dr. Ícaro")
 		return
-	if MissionManager.report_event("contact_dr_icaro", 1) != 1 or not MissionManager.claim_reward("clinic_introduction"):
+	var doctor_contact: Area3D = contact_script.new()
+	doctor_contact.contact_id = "dr_icaro"
+	if doctor_contact.interact_with_contact() != 1 or not MissionManager.claim_reward("clinic_introduction"):
 		_fail("interação com Dr. Ícaro não concluiu a missão da clínica")
 		return
 	post_angel_status.clear()
@@ -148,7 +155,9 @@ func _run() -> void:
 	if str(post_angel_status.get("razor_contract_board", "")) != "active":
 		_fail("conversar com Dr. Ícaro não desbloqueou a apresentação de Razor")
 		return
-	if MissionManager.report_event("contact_razor", 1) != 1 or not MissionManager.claim_reward("razor_contract_board"):
+	var razor_contact: Area3D = contact_script.new()
+	razor_contact.contact_id = "razor"
+	if razor_contact.interact_with_contact() != 1 or not MissionManager.claim_reward("razor_contract_board"):
 		_fail("interação com Razor não concluiu a missão do quadro de contratos")
 		return
 	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 1280:
