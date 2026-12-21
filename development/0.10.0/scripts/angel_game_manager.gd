@@ -31,7 +31,7 @@ func add_points(points: int, _activity: String = "", save_now: bool = true) -> b
 	angel["shared_points"] = int(angel.get("shared_points", 0)) + points
 	return _store_angel_state(angel, save_now)
 
-func search_spot(spot_id: String, kind: String) -> bool:
+func search_spot(spot_id: String, kind: String, save_now: bool = true) -> bool:
 	if spot_id.strip_edges().is_empty():
 		return false
 	var previous_state: Dictionary = SaveManager.state.duplicate(true)
@@ -54,7 +54,7 @@ func search_spot(spot_id: String, kind: String) -> bool:
 	if randf() < 0.55 and not SaveManager.add_inventory_item("scrap", 1):
 		SaveManager.state = previous_state
 		return false
-	if SaveManager.save_game():
+	if not save_now or SaveManager.save_game():
 		return true
 	SaveManager.state = previous_state
 	return false
