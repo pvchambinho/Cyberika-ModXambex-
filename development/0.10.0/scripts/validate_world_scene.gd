@@ -314,10 +314,10 @@ func _run() -> void:
 			_fail("Zona sem contentor pesquisável: " + zone_id)
 			return
 		zone_container.set("player_nearby", true)
-		if not zone_container.try_search():
+		if not zone_container.try_search(false):
 			_fail("Contentor territorial não concedeu recompensa: " + zone_id)
 			return
-		if zone_container.try_search():
+		if zone_container.try_search(false):
 			_fail("Contentor territorial concedeu recompensa duplicada: " + zone_id)
 			return
 	if int(AngelGameManager.get_snapshot().get("points", 0)) != angel_points_before + 260:
