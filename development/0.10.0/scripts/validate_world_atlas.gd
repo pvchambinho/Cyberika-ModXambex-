@@ -39,10 +39,11 @@ func _initialize() -> void:
 			_fail("ID de zona vazio ou duplicado: " + zone_id)
 			return
 		zone_ids[zone_id] = true
-		if not zone.get("faction_id", "") in EXPECTED_FACTIONS:
+		if not EXPECTED_FACTIONS.has(str(zone.get("faction_id", ""))):
 			_fail("Zona sem facção dominante válida: " + zone_id)
 			return
-		if not zone.get("neighborhood_ids", []) is Array or not zone.get("neighborhood_ids", []).is_empty():
+		var linked_neighborhoods = zone.get("neighborhood_ids", [])
+		if typeof(linked_neighborhoods) != TYPE_ARRAY or not linked_neighborhoods.is_empty():
 			_fail("Bairros não podem ser atribuídos antes da revisão cartográfica: " + zone_id)
 			return
 	if zone_ids.size() != EXPECTED_ZONES.size():
@@ -124,7 +125,8 @@ func _initialize() -> void:
 	if mapping_policy.get("do_not_invent_road_geometry", false) != true:
 		_fail("A política deve proibir geometria viária inventada.")
 		return
-	if mapping_policy.get("target_distribution", []) != EXPECTED_NEIGHBORHOOD_DISTRIBUTION:
+	var target_distribution = mapping_policy.get("target_distribution", [])
+	if typeof(target_distribution) != TYPE_ARRAY or target_distribution != EXPECTED_NEIGHBORHOOD_DISTRIBUTION:
 		_fail("Distribuição-alvo dos 15 bairros deve permanecer 4/4/4/3.")
 		return
 	var home: Dictionary = parsed.get("player_home", {})
