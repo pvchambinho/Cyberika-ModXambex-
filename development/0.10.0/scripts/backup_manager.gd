@@ -41,7 +41,7 @@ func create_backup(reason: String = "manual") -> bool:
 		"backup_version": BACKUP_VERSION,
 		"created_at_unix": timestamp,
 		"reason": reason,
-		"checksum": str(hash(JSON.stringify(payload))),
+		"checksum": _checksum(payload),
 		"save_data": payload
 	}
 	var temporary_path := BACKUP_DIR + "/" + filename + ".tmp"
@@ -128,7 +128,7 @@ func _read_backup(path: String) -> Dictionary:
 	var payload: Variant = envelope.get("save_data", null)
 	if not payload is Dictionary or not _valid_save_payload(payload):
 		return {"valid": false}
-	if str(envelope.get("checksum", "")) != str(hash(JSON.stringify(payload))):
+	if str(envelope.get("checksum", "")) != _checksum(payload):
 		return {"valid": false}
 	return {
 		"valid": true,
@@ -136,6 +136,14 @@ func _read_backup(path: String) -> Dictionary:
 		"created_at_unix": int(envelope.get("created_at_unix", 0)),
 		"reason": str(envelope.get("reason", "backup"))
 	}
+
+func _checksum(payload: Dictionary) -> String:
+	var context := HashingContext.new()
+	if context.start(HashingContext.HASH_SHA256) != OK:
+		return ""
+	if context.update(JSON.stringify(payload).to_utf8_buffer()) != OK:
+		return ""
+	return context.finish().hex_encode()
 
 func _valid_save_payload(payload: Dictionary) -> bool:
 	if int(payload.get("save_version", -1)) < 1 or int(payload.get("save_version", -1)) > int(SaveManager.SAVE_VERSION):
