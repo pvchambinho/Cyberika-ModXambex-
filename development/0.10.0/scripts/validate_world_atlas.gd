@@ -1,7 +1,11 @@
 extends SceneTree
-## Validação estrutural do atlas territorial; não atribui bairros sem cartografia validada.
+## Validação estrutural do atlas; preserva os bairros sem atribuição até revisão cartográfica.
 
 const ATLAS_PATH := "res://data/world/territorial_atlas.json"
+const EXPECTED_ZONES := ["zone_a", "zone_b", "zone_c", "zone_d"]
+const EXPECTED_FACTIONS := ["faction_a", "faction_b", "faction_c", "faction_d"]
+const EXPECTED_GANGS := ["gang_a1", "gang_a2", "gang_b1", "gang_b2", "gang_c1", "gang_c2", "gang_d1", "gang_d2"]
+const EXPECTED_NEIGHBORHOOD_DISTRIBUTION := [4, 4, 4, 3]
 
 func _initialize() -> void:
 	var file := FileAccess.open(ATLAS_PATH, FileAccess.READ)
@@ -9,50 +13,132 @@ func _initialize() -> void:
 		_fail("Não foi possível abrir o atlas: " + ATLAS_PATH)
 		return
 	var parsed = JSON.parse_string(file.get_as_text())
+	file.close()
 	if typeof(parsed) != TYPE_DICTIONARY:
 		_fail("O atlas não contém um objeto JSON válido.")
 		return
+
 	var world: Dictionary = parsed.get("world_model", {})
 	var zones: Array = world.get("zones", [])
 	var factions: Array = world.get("factions", [])
 	var gangs: Array = world.get("gangs", [])
 	var neighborhoods: Array = world.get("neighborhoods", [])
-	if zones.size() != 4:
-		_fail("Esperadas 4 zonas; encontradas %d." % zones.size())
+	if zones.size() != 4 or factions.size() != 4 or gangs.size() != 8 or neighborhoods.size() != 15:
+		_fail("Estrutura territorial esperada: 4 zonas, 4 facções, 8 gangues e 15 bairros.")
 		return
-	if factions.size() != 4:
-		_fail("Esperadas 4 facções; encontradas %d." % factions.size())
+
+	var core: Dictionary = world.get("central_core", {})
+	if core.get("id", "") != "centro" or core.get("name", "") != "Centro":
+		_fail("O Centro precisa permanecer como núcleo central da cidade.")
 		return
-	if gangs.size() != 8:
-		_fail("Esperadas 8 gangues; encontradas %d." % gangs.size())
-		return
-	if neighborhoods.size() != 15:
-		_fail("Esperados 15 bairros fora do Centro; encontrados %d." % neighborhoods.size())
-		return
-	var zone_ids := {}
+
+	var zone_ids: Dictionary = {}
 	for zone in zones:
-		zone_ids[zone.get("id", "")] = true
-		if not zone.has("faction_id") or zone.get("faction_id", "") == "":
-			_fail("Zona sem facção dominante: " + str(zone))
+		var zone_id := str(zone.get("id", ""))
+		if zone_id.is_empty() or zone_ids.has(zone_id):
+			_fail("ID de zona vazio ou duplicado: " + zone_id)
 			return
-	var faction_ids := {}
+		zone_ids[zone_id] = true
+		if not zone.get("faction_id", "") in EXPECTED_FACTIONS:
+			_fail("Zona sem facção dominante válida: " + zone_id)
+			return
+		if not zone.get("neighborhood_ids", []) is Array or not zone.get("neighborhood_ids", []).is_empty():
+			_fail("Bairros não podem ser atribuídos antes da revisão cartográfica: " + zone_id)
+			return
+	if zone_ids.size() != EXPECTED_ZONES.size():
+		_fail("O atlas deve usar exatamente as quatro zonas cardeais previstas.")
+		return
+	for expected_zone in EXPECTED_ZONES:
+		if not zone_ids.has(expected_zone):
+			_fail("Zona cardeal ausente: " + expected_zone)
+			return
+
+	var faction_ids: Dictionary = {}
+	var faction_gangs: Dictionary = {}
 	for faction in factions:
-		faction_ids[faction.get("id", "")] = true
-		if not zone_ids.has(faction.get("dominant_zone_id", "")):
-			_fail("Facção aponta para zona inexistente: " + str(faction))
+		var faction_id := str(faction.get("id", ""))
+		if faction_id.is_empty() or faction_ids.has(faction_id):
+			_fail("ID de facção vazio ou duplicado: " + faction_id)
 			return
-		if faction.get("gang_ids", []).size() != 2:
-			_fail("Cada facção deve conter exatamente duas gangues: " + str(faction.get("id", "")))
+		faction_ids[faction_id] = true
+		var dominant_zone := str(faction.get("dominant_zone_id", ""))
+		if not zone_ids.has(dominant_zone):
+			_fail("Facção aponta para zona inexistente: " + faction_id)
 			return
+		var gang_ids: Array = faction.get("gang_ids", [])
+		if gang_ids.size() != 2 or gang_ids[0] == gang_ids[1]:
+			_fail("Cada facção deve conter duas gangues distintas: " + faction_id)
+			return
+		faction_gangs[faction_id] = gang_ids
+	for expected_faction in EXPECTED_FACTIONS:
+		if not faction_ids.has(expected_faction):
+			_fail("Facção prevista ausente: " + expected_faction)
+			return
+
+	var gang_ids_seen: Dictionary = {}
+	var gang_counts: Dictionary = {}
 	for gang in gangs:
-		if not zone_ids.has(gang.get("zone_id", "")) or not faction_ids.has(gang.get("faction_id", "")):
-			_fail("Gangue com vínculo territorial inválido: " + str(gang))
+		var gang_id := str(gang.get("id", ""))
+		var zone_id := str(gang.get("zone_id", ""))
+		var faction_id := str(gang.get("faction_id", ""))
+		if gang_id.is_empty() or gang_ids_seen.has(gang_id):
+			_fail("ID de gangue vazio ou duplicado: " + gang_id)
 			return
+		if not zone_ids.has(zone_id) or not faction_ids.has(faction_id):
+			_fail("Gangue com vínculo territorial inválido: " + gang_id)
+			return
+		var zone_faction := ""
+		for zone in zones:
+			if str(zone.get("id", "")) == zone_id:
+				zone_faction = str(zone.get("faction_id", ""))
+				break
+		if zone_faction != faction_id or not faction_gangs.get(faction_id, []).has(gang_id):
+			_fail("Gangue não corresponde à facção dominante da zona: " + gang_id)
+			return
+		gang_ids_seen[gang_id] = true
+		gang_counts[zone_id] = int(gang_counts.get(zone_id, 0)) + 1
+	for expected_gang in EXPECTED_GANGS:
+		if not gang_ids_seen.has(expected_gang):
+			_fail("Gangue prevista ausente: " + expected_gang)
+			return
+	for zone_id in EXPECTED_ZONES:
+		if int(gang_counts.get(zone_id, 0)) != 2:
+			_fail("Cada zona deve ter exatamente duas gangues: " + zone_id)
+			return
+
+	var neighborhood_ids: Dictionary = {}
 	for neighborhood in neighborhoods:
+		var neighborhood_id := str(neighborhood.get("id", ""))
+		if neighborhood_id.is_empty() or neighborhood_ids.has(neighborhood_id):
+			_fail("ID de bairro vazio ou duplicado: " + neighborhood_id)
+			return
 		if neighborhood.get("zone_id", null) != null:
 			_fail("Bairro foi atribuído antes da validação cartográfica: " + str(neighborhood.get("name", "")))
 			return
-	print("ATLAS_OK: Centro + 4 zonas + 4 facções + 8 gangues + 15 bairros pendentes de validação cartográfica.")
+		if neighborhood.get("mapping_status", "") != "pending_verified_cartography":
+			_fail("Bairro sem status explícito de validação pendente: " + neighborhood_id)
+			return
+		neighborhood_ids[neighborhood_id] = true
+
+	var mapping_policy: Dictionary = parsed.get("mapping_policy", {})
+	if mapping_policy.get("do_not_invent_road_geometry", false) != true:
+		_fail("A política deve proibir geometria viária inventada.")
+		return
+	if mapping_policy.get("target_distribution", []) != EXPECTED_NEIGHBORHOOD_DISTRIBUTION:
+		_fail("Distribuição-alvo dos 15 bairros deve permanecer 4/4/4/3.")
+		return
+	var home: Dictionary = parsed.get("player_home", {})
+	if home.get("neighborhood_reference", "") != "Lagoa da Porta":
+		_fail("A residência do protagonista deve permanecer em Lagoa da Porta.")
+		return
+	if home.get("street_reference_usage", "") != "cartographic_only":
+		_fail("A referência de rua da residência deve ser usada somente para localização cartográfica.")
+		return
+	if home.get("exact_coordinates_status", "") != "not_verified":
+		_fail("Não declarar coordenadas residenciais sem verificação.")
+		return
+
+	print("ATLAS_OK: Centro + 4 zonas + 4 facções + 8 gangues + 15 bairros únicos; atribuições geográficas preservadas como pendentes.")
 	quit(0)
 
 func _fail(message: String) -> void:
