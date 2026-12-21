@@ -90,6 +90,30 @@ func _run() -> void:
 		return
 	joystick.active = false
 	joystick._update_vector(joystick_center)
+	# Um segundo dedo não pode assumir nem liberar o analógico que pertence ao primeiro.
+	var first_touch := InputEventScreenTouch.new()
+	first_touch.index = 4
+	first_touch.position = joystick_center + Vector2(-30.0, 0.0)
+	first_touch.pressed = true
+	joystick._gui_input(first_touch)
+	if not Input.is_action_pressed("move_left") or joystick.get("touch_index") != 4:
+		_fail("Analógico não capturou o primeiro dedo que iniciou o toque.")
+		return
+	var second_touch := InputEventScreenTouch.new()
+	second_touch.index = 5
+	second_touch.position = joystick_center + Vector2(30.0, 0.0)
+	second_touch.pressed = true
+	joystick._gui_input(second_touch)
+	second_touch.pressed = false
+	joystick._gui_input(second_touch)
+	if not Input.is_action_pressed("move_left") or joystick.get("touch_index") != 4:
+		_fail("Toque secundário alterou ou liberou indevidamente o analógico principal.")
+		return
+	first_touch.pressed = false
+	joystick._gui_input(first_touch)
+	if Input.is_action_pressed("move_left") or int(joystick.get("touch_index")) != -1:
+		_fail("Liberação do dedo principal não encerrou o movimento do analógico.")
+		return
 	# Os botões táteis devem manter a Input Action pressionada somente durante o toque.
 	interact_touch.button_down.emit()
 	if not Input.is_action_pressed("interact"):
