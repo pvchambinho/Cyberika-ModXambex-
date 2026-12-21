@@ -24,7 +24,9 @@ func _attack() -> void:
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	var damage: int = int(player_data.get("weapon_damage", 28))
 	var weapon_id := str(player_data.get("equipped_weapon", "pistol_mk1"))
-	var effective_range := pistol_range if weapon_id.begins_with("pistol") else attack_range
+	var catalog := EconomyManager.get_catalog()
+	var weapon_data: Dictionary = catalog.get(weapon_id, {})
+	var effective_range := float(weapon_data.get("weapon_range", player_data.get("weapon_range", pistol_range if weapon_id.begins_with("pistol") else attack_range)))
 	var visual_root: Node3D = actor.get_node("VisualRoot") as Node3D
 	var yaw: float = visual_root.rotation.y
 	var facing: Vector3 = Vector3(-sin(yaw), 0.0, -cos(yaw))
