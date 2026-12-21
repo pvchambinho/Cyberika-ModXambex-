@@ -13,6 +13,7 @@ var is_dead := false
 var death_position := Vector3.ZERO
 const AUTOSAVE_INTERVAL := 15.0
 const REVIVE_HYPERCOIN_COST := 2
+const DEATH_CREDIT_PENALTY := 50
 const HOME_SCENE := "res://scenes/home_interior.tscn"
 
 func _ready() -> void:
@@ -136,6 +137,7 @@ func return_home_after_death() -> bool:
 	player_data["hp"] = maxi(1, int(player_data.get("max_hp", 100)))
 	player_data["death_pending"] = false
 	player_data.erase("death_position")
+	player_data["credits"] = maxi(0, int(player_data.get("credits", 0)) - DEATH_CREDIT_PENALTY)
 	SaveManager.state["player"] = player_data
 	var home_spawn := Vector3(0, 0, 1.0)
 	SaveManager.set_player_transform("lagoa_da_porta_home", home_spawn, 0.0)
