@@ -202,6 +202,24 @@ func _run() -> void:
 		_fail("os três contatos da campanha 0.9.3 não foram preservados.")
 		return
 	var economy_panel := hud.get_node_or_null("EconomyServicesPanel")
+	var maya_node: Node = null
+	for contact in contacts:
+		if str(contact.get("contact_id")) == "maya":
+			maya_node = contact
+			break
+	if maya_node == null:
+		_fail("Maya não foi instanciada para validar o diálogo.")
+		return
+	maya_node.call("interact_with_contact")
+	var economy_list: VBoxContainer = hud.get("economy_list")
+	var dialogue_visible := false
+	for dialogue_node in economy_list.get_children():
+		if dialogue_node is Label and str((dialogue_node as Label).text).contains(str(maya_node.get("dialogue_line"))):
+			dialogue_visible = true
+			break
+	if not dialogue_visible:
+		_fail("A interação real com Maya não exibiu a fala definida no contato.")
+		return
 	hud.call("open_contact", "maya")
 	if not economy_panel.visible:
 		_fail("Maya não abriu o Mercado.")
