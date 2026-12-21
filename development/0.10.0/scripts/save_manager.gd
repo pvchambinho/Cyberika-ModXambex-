@@ -75,11 +75,11 @@ func _default_state() -> Dictionary:
 
 func _merge_defaults(target: Dictionary, defaults: Dictionary) -> void:
 	for key in defaults:
-		if not target.has(key):
-			var value = defaults[key]
-			target[key] = value.duplicate(true) if value is Dictionary or value is Array else value
-		elif target[key] is Dictionary and defaults[key] is Dictionary:
-			_merge_defaults(target[key], defaults[key])
+		var default_value: Variant = defaults[key]
+		if not target.has(key) or typeof(target[key]) != typeof(default_value):
+			target[key] = default_value.duplicate(true) if default_value is Dictionary or default_value is Array else default_value
+		elif target[key] is Dictionary and default_value is Dictionary:
+			_merge_defaults(target[key], default_value)
 
 func load_game() -> bool:
 	save_write_blocked = false
