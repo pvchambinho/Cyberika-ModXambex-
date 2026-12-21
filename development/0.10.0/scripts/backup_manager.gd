@@ -158,6 +158,11 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 		if not payload.get(section, null) is Dictionary:
 			return false
 	var player: Dictionary = payload["player"]
+	var scene_id: Variant = player.get("scene_id", null)
+	if not scene_id is String or str(scene_id).strip_edges().is_empty():
+		return false
+	if not _is_number(player.get("rotation_y", null)):
+		return false
 	var position: Variant = player.get("position", null)
 	if not position is Array or position.size() != 3:
 		return false
@@ -183,7 +188,7 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 	return true
 
 func _is_number(value: Variant) -> bool:
-	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
+	return (typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT) and is_finite(float(value))
 
 func _safe_filename(filename: String) -> bool:
 	return filename.begins_with(FILE_PREFIX) and filename.ends_with(".json") and not filename.contains("/") and not filename.contains("\\") and not filename.contains("..")
