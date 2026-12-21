@@ -21,6 +21,30 @@ func _initialize() -> void:
 	print("RAIDER_ASSET_OK: %d meshes, rig and idle/walk/attack." % meshes.size())
 	model.queue_free()
 	await process_frame
+
+	# Smoke test do comportamento novo: dano não letal deve reduzir vida e
+	# iniciar a janela de hit-stun, sem acionar a rotina de derrota/recompensa.
+	var enemy_scene: PackedScene = load("res://scenes/raider.tscn")
+	if enemy_scene == null:
+		_fail("Cena jogável do raider não pôde ser carregada.")
+		return
+	var enemy := enemy_scene.instantiate() as CharacterBody3D
+	if enemy == null:
+		_fail("Cena do raider não instancia CharacterBody3D.")
+		return
+	root.add_child(enemy)
+	await process_frame
+	var initial_health := int(enemy.get("health"))
+	enemy.call("take_damage", 10)
+	if int(enemy.get("health")) != initial_health - 10:
+		_fail("Dano não letal não reduziu a vida do raider corretamente.")
+		return
+	if float(enemy.get("hit_stun_left")) <= 0.0:
+		_fail("Dano não letal não iniciou a reação de hit-stun.")
+		return
+	enemy.queue_free()
+	await process_frame
+	print("RAIDER_COMBAT_OK: non-lethal hit reduces health and starts hit-stun.")
 	quit(0)
 
 func _fail(message: String) -> void:
