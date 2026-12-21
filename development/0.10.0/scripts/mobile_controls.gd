@@ -11,6 +11,8 @@ class VirtualJoystick extends Control:
 	var vector := Vector2.ZERO
 	var knob_position := Vector2.ZERO
 	var radius := 62.0
+	var touch_index := -1
+	var mouse_active := false
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(154, 154)
@@ -30,17 +32,29 @@ class VirtualJoystick extends Control:
 
 	func _gui_input(event: InputEvent) -> void:
 		if event is InputEventScreenTouch:
-			active = event.pressed
-			_update_vector(event.position if active else size * 0.5)
+			if event.pressed and touch_index == -1 and not mouse_active:
+				touch_index = event.index
+				active = true
+				_update_vector(event.position)
+			elif not event.pressed and event.index == touch_index:
+				touch_index = -1
+				active = false
+				_update_vector(size * 0.5)
 			accept_event()
-		elif event is InputEventScreenDrag and active:
+		elif event is InputEventScreenDrag and active and event.index == touch_index:
 			_update_vector(event.position)
 			accept_event()
 		elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-			active = event.pressed
-			_update_vector(event.position if active else size * 0.5)
+			if event.pressed and touch_index == -1:
+				mouse_active = true
+				active = true
+				_update_vector(event.position)
+			elif not event.pressed and mouse_active:
+				mouse_active = false
+				active = false
+				_update_vector(size * 0.5)
 			accept_event()
-		elif event is InputEventMouseMotion and active:
+		elif event is InputEventMouseMotion and mouse_active:
 			_update_vector(event.position)
 			accept_event()
 
@@ -49,9 +63,11 @@ class VirtualJoystick extends Control:
 		var offset := pointer - center
 		if offset.length() > radius:
 			offset = offset.normalized() * radius
-		vector = offset / radius if active else Vector2.ZERO
-		if vector.length() < 0.12:
+		var strength := clampf(offset.length() / radius, 0.0, 1.0) if active else 0.0
+		if strength <= 0.12:
 			vector = Vector2.ZERO
+		else:
+			vector = offset.normalized() * ((strength - 0.12) / 0.88)
 		knob_position = center + (vector * radius if active else Vector2.ZERO)
 		vector_changed.emit(vector)
 		queue_redraw()
