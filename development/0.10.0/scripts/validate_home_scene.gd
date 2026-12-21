@@ -179,6 +179,25 @@ func _run() -> void:
 	if SaveManager.get_inventory_quantity("scrap") != 4 or int(SaveManager.get_home_storage()[0].get("quantity", 0)) != 1:
 		_fail("retirada de itens do armário residencial falhou.")
 		return
+	# Verifica limite de espaços, quantidade insuficiente e operações inválidas do armazenamento.
+	SaveManager.new_game()
+	SaveManager.state["home"]["storage_capacity"] = 1
+	if not SaveManager.deposit_inventory_item("scrap", 1):
+		_fail("armazenamento vazio recusou o primeiro tipo de item.")
+		return
+	var medkits_before_capacity_check := SaveManager.get_inventory_quantity("medkit")
+	if SaveManager.deposit_inventory_item("medkit", 1):
+		_fail("armazenamento excedeu o limite de espaços configurado.")
+		return
+	if SaveManager.get_inventory_quantity("medkit") != medkits_before_capacity_check or SaveManager.get_home_storage().size() != 1:
+		_fail("falha de capacidade alterou inventário ou armazenamento parcialmente.")
+		return
+	if SaveManager.withdraw_home_item("scrap", 99) or SaveManager.deposit_inventory_item("scrap", 0):
+		_fail("armazenamento aceitou transferência com quantidade inválida ou insuficiente.")
+		return
+	if SaveManager.get_inventory_quantity("scrap") != 2 or int(SaveManager.get_home_storage()[0].get("quantity", 0)) != 1:
+		_fail("transferência inválida modificou o estado persistido do armazenamento.")
+		return
 	var mod_menu := home.get_node_or_null("ModXambexMenu")
 	if mod_menu == null:
 		_fail("Menu flutuante ModXambex não foi instanciado no interior.")
