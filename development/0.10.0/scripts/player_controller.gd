@@ -15,6 +15,7 @@ const AUTOSAVE_INTERVAL := 15.0
 const REVIVE_HYPERCOIN_COST := 2
 const DEATH_CREDIT_PENALTY := 50
 var home_scene_path := "res://scenes/home_interior.tscn"
+var home_scene_transition_override: Callable
 
 func _ready() -> void:
 	var saved_player: Dictionary = SaveManager.state.get("player", {})
@@ -168,7 +169,7 @@ func return_home_after_death(transition_scene: bool = true) -> bool:
 	if not transition_scene:
 		is_dead = false
 		return true
-	var result := get_tree().change_scene_to_file(home_scene_path)
+	var result: Error = home_scene_transition_override.call() if home_scene_transition_override.is_valid() else get_tree().change_scene_to_file(home_scene_path)
 	if result != OK:
 		scene_id = previous_scene_id
 		global_position = previous_position
@@ -176,6 +177,6 @@ func return_home_after_death(transition_scene: bool = true) -> bool:
 		SaveManager.state = previous_state
 		SaveManager.set_player_transform(previous_scene_id, previous_position, visual_root.rotation.y)
 		SaveManager.save_game()
-		push_error("PlayerController: não foi possível retornar à residência.")
+		push_warning("PlayerController: retorno à residência cancelado; estado anterior restaurado.")
 		return false
 	return true
