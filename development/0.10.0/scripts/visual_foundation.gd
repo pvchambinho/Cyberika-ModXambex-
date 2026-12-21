@@ -348,6 +348,7 @@ func _build_continuous_world() -> void:
 	_add_region_label(center, "CENTRO", "NÚCLEO COMERCIAL // HUB CENTRAL", Color(0.55, 0.88, 1.0))
 	_build_civic_plaza(center)
 	_build_textile_craft_stall(center)
+	_build_clinic_front(center)
 	# Zonas e facções ficam em posições cardeais e ligadas ao mesmo piso.
 	var zones := [
 		{"id":"zone_a","name":"ZONA NORTE","faction":"CONSÓRCIO VÉRTICE","gangs":"CÃES DE VIDRO  •  LINHA DE CHOQUE","position":Vector3(0,0,-50),"color":Color(0.28,0.72,0.95),"material":zone_materials[0]},
@@ -1406,3 +1407,68 @@ func _spawn_contact(contact_id: String, display_name: String, dialogue: String, 
 	contact.set("outfit_color", outfit)
 	contact.position = origin
 	add_child(contact)
+
+
+func _build_clinic_front(parent: Node3D) -> void:
+	# Fachada compacta da clínica do Dr. Ícaro, ligada ao contato já existente.
+	# A entrada fica aberta para preservar a circulação e a aproximação do jogador.
+	var clinic := Node3D.new()
+	clinic.name = "ClinicFront_Centro"
+	clinic.position = Vector3(-10.35, 0.0, 0.45)
+	clinic.add_to_group("center_clinic_fronts")
+	parent.add_child(clinic)
+	var frame := _mat(Color(0.035, 0.075, 0.09), 0.58, 0.4)
+	var wall := _mat(Color(0.13, 0.22, 0.24), 0.12, 0.78)
+	var teal := _mat(Color(0.18, 0.78, 0.68), 0.22, 0.3, Color(0.06, 0.52, 0.4))
+	var pale := _mat(Color(0.78, 0.9, 0.84), 0.04, 0.52, Color(0.16, 0.34, 0.25))
+	var glass := _mat(Color(0.06, 0.19, 0.22), 0.62, 0.22)
+	# Duas laterais e cobertura formam uma fachada aberta, não um bloco fechado.
+	for x in [-2.0, 2.0]:
+		_box(clinic, Vector3(0.18, 3.0, 0.18), Vector3(x, 1.5, -1.35), frame)
+		_box(clinic, Vector3(0.18, 2.4, 0.18), Vector3(x, 1.2, 1.25), frame)
+	_box(clinic, Vector3(4.35, 0.2, 3.15), Vector3(0.0, 3.0, -0.05), frame)
+	_box(clinic, Vector3(4.05, 0.12, 2.9), Vector3(0.0, 3.13, -0.05), teal)
+	# Painel traseiro com visor de triagem e identificação clínica.
+	_box(clinic, Vector3(3.8, 2.15, 0.16), Vector3(0.0, 1.18, -1.38), wall)
+	_box(clinic, Vector3(1.75, 0.78, 0.08), Vector3(0.0, 1.82, -1.27), glass)
+	_box(clinic, Vector3(0.12, 0.58, 0.06), Vector3(0.0, 1.82, -1.20), pale)
+	_box(clinic, Vector3(0.48, 0.12, 0.06), Vector3(0.0, 1.82, -1.19), pale)
+	# Balcão de atendimento e banco de espera.
+	_box(clinic, Vector3(3.25, 0.82, 0.62), Vector3(0.0, 0.48, 0.25), frame)
+	_box(clinic, Vector3(2.9, 0.08, 0.5), Vector3(0.0, 0.93, 0.25), pale)
+	_box(clinic, Vector3(1.8, 0.16, 0.48), Vector3(0.0, 0.28, 1.55), teal)
+	for leg_x in [-0.72, 0.72]:
+		_box(clinic, Vector3(0.1, 0.28, 0.1), Vector3(leg_x, 0.14, 1.55), frame)
+	var sign := Label3D.new()
+	sign.name = "ClinicFrontSign"
+	sign.text = "DR. ÍCARO  //  CLÍNICA"
+	sign.font_size = 20
+	sign.pixel_size = 0.009
+	sign.position = Vector3(0.0, 2.55, 1.58)
+	sign.modulate = Color(0.68, 1.0, 0.88)
+	clinic.add_child(sign)
+	var subtitle := Label3D.new()
+	subtitle.name = "ClinicServiceLabel"
+	subtitle.text = "TRIAGEM  •  REPARO  •  SAÚDE"
+	subtitle.font_size = 11
+	subtitle.pixel_size = 0.008
+	subtitle.position = Vector3(0.0, 1.25, 1.61)
+	subtitle.modulate = Color(0.76, 0.9, 0.86)
+	clinic.add_child(subtitle)
+	var light := OmniLight3D.new()
+	light.name = "ClinicFrontLight"
+	light.position = Vector3(0.0, 2.55, 0.0)
+	light.light_color = Color(0.25, 0.92, 0.72)
+	light.light_energy = 0.62
+	light.omni_range = 5.5
+	clinic.add_child(light)
+	var body := StaticBody3D.new()
+	body.name = "ClinicRearCollision"
+	body.position = Vector3(0.0, 1.1, -1.48)
+	body.add_to_group("center_clinic_colliders")
+	var shape := CollisionShape3D.new()
+	var bounds := BoxShape3D.new()
+	bounds.size = Vector3(3.9, 2.2, 0.2)
+	shape.shape = bounds
+	body.add_child(shape)
+	clinic.add_child(body)

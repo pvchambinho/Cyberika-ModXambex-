@@ -229,6 +229,25 @@ func _run() -> void:
 	if textile_stall.get_node_or_null("TextileCraftSign") == null or textile_stall.get_node_or_null("TextileCraftLight") == null or textile_stall.find_children("*", "MeshInstance3D", true, false).size() < 24:
 		_fail("A banca têxtil precisa de letreiro, luz e exposição visual completa.")
 		return
+	var clinic_fronts := get_tree().get_nodes_in_group("center_clinic_fronts")
+	var clinic_colliders := get_tree().get_nodes_in_group("center_clinic_colliders")
+	if clinic_fronts.size() != 1 or clinic_colliders.size() != 1:
+		_fail("A clínica do Dr. Ícaro precisa de fachada e colisão física próprias.")
+		return
+	var clinic_front := clinic_fronts[0]
+	if clinic_front.get_node_or_null("ClinicFrontSign") == null or clinic_front.get_node_or_null("ClinicServiceLabel") == null or clinic_front.get_node_or_null("ClinicFrontLight") == null or clinic_front.find_children("*", "MeshInstance3D", true, false).size() < 18:
+		_fail("A fachada da clínica precisa de identificação, serviços, iluminação e estrutura visual completa.")
+		return
+	var icaro_contact_found := false
+	for contact in get_tree().get_nodes_in_group("street_contacts"):
+		if str(contact.get("contact_id")) == "dr_icaro":
+			icaro_contact_found = true
+			if not contact.global_position.distance_to(clinic_front.global_position) < 5.0:
+				_fail("Dr. Ícaro precisa permanecer próximo à fachada da clínica.")
+				return
+	if not icaro_contact_found:
+		_fail("A clínica visual precisa manter o contato Dr. Ícaro associado.")
+		return
 	var expected_zones := {
 		"zone_a": Vector3(0.0, 0.0, -50.0),
 		"zone_b": Vector3(50.0, 0.0, 0.0),
