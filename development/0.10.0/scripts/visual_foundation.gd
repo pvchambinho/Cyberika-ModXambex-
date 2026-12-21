@@ -451,12 +451,23 @@ func _build_search_containers() -> void:
 	# um ponto de busca persistente próprio do Jogo do Anjo.
 	var variants := [
 		{"name": "SearchContainer_West", "id": "lagus_container_01", "position": Vector3(-12.4, 0.0, 4.6), "color": Color(0.30, 0.16, 0.12)},
-		{"name": "SearchContainer_East", "id": "lagus_container_02", "position": Vector3(12.4, 0.0, -4.6), "color": Color(0.10, 0.24, 0.31)}
+		{"name": "SearchContainer_East", "id": "lagus_container_02", "position": Vector3(12.4, 0.0, -4.6), "color": Color(0.10, 0.24, 0.31)},
+		{"name": "SearchContainer_ZoneA_01", "id": "zone_a_container_01", "zone_id": "zone_a", "position": Vector3(-13.0, 0.0, -63.0), "color": Color(0.12, 0.27, 0.38)},
+		{"name": "SearchContainer_ZoneA_02", "id": "zone_a_container_02", "zone_id": "zone_a", "position": Vector3(13.0, 0.0, -37.0), "color": Color(0.16, 0.32, 0.43)},
+		{"name": "SearchContainer_ZoneB_01", "id": "zone_b_container_01", "zone_id": "zone_b", "position": Vector3(37.0, 0.0, -13.0), "color": Color(0.34, 0.19, 0.12)},
+		{"name": "SearchContainer_ZoneB_02", "id": "zone_b_container_02", "zone_id": "zone_b", "position": Vector3(63.0, 0.0, 13.0), "color": Color(0.42, 0.24, 0.14)},
+		{"name": "SearchContainer_ZoneC_01", "id": "zone_c_container_01", "zone_id": "zone_c", "position": Vector3(-13.0, 0.0, 37.0), "color": Color(0.25, 0.17, 0.39)},
+		{"name": "SearchContainer_ZoneC_02", "id": "zone_c_container_02", "zone_id": "zone_c", "position": Vector3(13.0, 0.0, 63.0), "color": Color(0.33, 0.20, 0.48)},
+		{"name": "SearchContainer_ZoneD_01", "id": "zone_d_container_01", "zone_id": "zone_d", "position": Vector3(-63.0, 0.0, -13.0), "color": Color(0.11, 0.29, 0.26)},
+		{"name": "SearchContainer_ZoneD_02", "id": "zone_d_container_02", "zone_id": "zone_d", "position": Vector3(-37.0, 0.0, 13.0), "color": Color(0.15, 0.37, 0.32)}
 	]
 	for variant in variants:
 		var container := Node3D.new()
 		container.name = str(variant["name"])
 		container.position = variant["position"]
+		var zone_id := str(variant.get("zone_id", ""))
+		if not zone_id.is_empty():
+			container.set_meta("zone_id", zone_id)
 		container.add_to_group("street_search_containers")
 		add_child(container)
 		var base_color: Color = variant["color"]
@@ -499,6 +510,8 @@ func _build_search_containers() -> void:
 		spot.set_script(load("res://scripts/street_search_spot.gd"))
 		spot.set("spot_id", str(variant["id"]))
 		spot.set("spot_kind", "container")
+		if not zone_id.is_empty():
+			spot.set_meta("zone_id", zone_id)
 		spot.position = Vector3(0.0, 1.0, 0.0)
 		var search_shape := SphereShape3D.new()
 		search_shape.radius = 2.2

@@ -235,8 +235,8 @@ func _run() -> void:
 		return
 	# O Jogo do Anjo deve estar ligado a um objeto real da rua e impedir prêmio duplicado.
 	var angel_spots := get_tree().get_nodes_in_group("angel_search_spots")
-	if angel_spots.size() != 3:
-		_fail("A rua precisa oferecer uma lixeira e dois contentores pesquisáveis.")
+	if angel_spots.size() != 11:
+		_fail("A cidade precisa oferecer uma lixeira central e dez contentores pesquisáveis.")
 		return
 	var bin_spot: Area3D
 	var container_spots: Array[Area3D] = []
@@ -252,11 +252,21 @@ func _run() -> void:
 			bin_spot = spot
 		elif str(spot.get("spot_kind")) == "container":
 			container_spots.append(spot)
-	if not is_instance_valid(bin_spot) or container_spots.size() != 2:
-		_fail("A distribuição dos pontos de busca não corresponde a 1 lixeira e 2 contentores.")
+	if not is_instance_valid(bin_spot) or container_spots.size() != 10:
+		_fail("A distribuição dos pontos de busca não corresponde a 1 lixeira e 10 contentores.")
 		return
-	if get_tree().get_nodes_in_group("street_search_containers").size() != 2 or get_tree().get_nodes_in_group("street_search_container_colliders").size() != 2:
-		_fail("Os dois contentores precisam de malha visual e colisão física.")
+	if get_tree().get_nodes_in_group("street_search_containers").size() != 10 or get_tree().get_nodes_in_group("street_search_container_colliders").size() != 10:
+		_fail("Os dez contentores precisam de malha visual e colisão física.")
+		return
+	var zone_search_counts: Dictionary = {}
+	for zone_spot in container_spots:
+		var zone_id := str(zone_spot.get_meta("zone_id", ""))
+		if not zone_id.is_empty():
+			zone_search_counts[zone_id] = int(zone_search_counts.get(zone_id, 0)) + 1
+	for zone_id in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		if int(zone_search_counts.get(zone_id, 0)) != 2:
+			_fail("Cada zona precisa oferecer dois contentores de busca: " + zone_id)
+			return
 		return
 	var bin_search: Area3D = bin_spot
 	bin_search.set("player_nearby", true)

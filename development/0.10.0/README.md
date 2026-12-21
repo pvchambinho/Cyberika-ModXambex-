@@ -8,7 +8,7 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 - Residência explorável da Lagoa da Porta, transição rua/interior e armazenamento persistente.
 - Boate do Anjo explorável em Downtown, com proprietário interativo, saída persistente e acesso ao Jogo do Anjo.
 - HUD de vida, progressão, moedas e inventário; ModXambex Assist opcional.
-- Jogo do Anjo offline, com pontos, metas locais, recompensas, ranking simulado e ciclo semanal.
+- Jogo do Anjo offline, com 1 lixeira e 10 contentores de busca (dois por zona), pontos, metas locais, recompensas, ranking simulado e ciclo semanal.
 - Migração inicial do save plano da 0.9.3, com backup legado e bloqueio de gravação em falhas de leitura.
 - Sistema de contratos orientado a dados, com campanha introdutória e quatro contratos de facção; objetivos específicos por gangue, pré-requisitos, recompensas e prevenção de resgate duplicado.
 - Serviços transacionais de mercado, fabricação e clínica, com validação de saldo/materiais e rollback em falha de gravação.
