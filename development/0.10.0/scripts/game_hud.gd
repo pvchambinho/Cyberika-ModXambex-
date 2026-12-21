@@ -481,7 +481,9 @@ func _refresh_inventory() -> void:
 	var weapon := str(player.get("equipped_weapon", "pistol_mk1"))
 	var damage := int(player.get("weapon_damage", 28))
 	var armor := int(player.get("armor_level", 0))
-	_add_inventory_label("ARMA: %s  •  DANO %d  •  PROTEÇÃO %d" % [weapon, damage, armor])
+	var armor_name := str(player.get("equipped_armor", "nenhuma"))
+	_add_inventory_label("ARMA: %s  •  DANO %d" % [weapon, damage])
+	_add_inventory_label("BLINDAGEM: %s  •  PROTEÇÃO %d" % [armor_name, armor])
 	var inventory: Array = player.get("inventory", [])
 	if inventory.is_empty():
 		_add_inventory_label("Nenhum item no inventário.")
@@ -490,14 +492,16 @@ func _refresh_inventory() -> void:
 			continue
 		var item_id := str(item.get("id", ""))
 		var quantity := int(item.get("quantity", 0))
-		var item_name := str(catalog.get(item_id, {}).get("name", item_id))
+		var item_data: Dictionary = catalog.get(item_id, {})
+		var item_name := str(item_data.get("name", item_id))
+		var category := str(item_data.get("category", ""))
 		_add_inventory_label("%s  x%d" % [item_name, quantity])
-		if item_id == "medkit":
-			_add_inventory_button("USAR INJETOR MÉDICO", _use_medkit)
-		if item_id == "pistol_mk2":
-			_add_inventory_button("EQUIPAR VÍBORA MK-II", _equip_mk2)
-		if item_id == "armor_patch":
-			_add_inventory_button("EQUIPAR PLACA BALÍSTICA", _equip_armor)
+		if category == "consumable" and int(item_data.get("heal_amount", 0)) > 0:
+			_add_inventory_button("USAR " + item_name.to_upper(), _use_consumable.bind(item_id))
+		elif category == "weapon" and int(item_data.get("weapon_damage", 0)) > 0:
+			_add_inventory_button("EQUIPAR " + item_name.to_upper(), _equip_inventory_item.bind(item_id))
+		elif category == "equipment" and int(item_data.get("armor_level", 0)) > 0:
+			_add_inventory_button("INSTALAR " + item_name.to_upper(), _equip_inventory_item.bind(item_id))
 
 func _add_inventory_label(value: String) -> void:
 	var label := Label.new()
@@ -512,34 +516,16 @@ func _add_inventory_button(value: String, callback: Callable) -> void:
 	button.pressed.connect(callback)
 	inventory_list.add_child(button)
 
-func _use_medkit() -> void:
-	var player: Dictionary = SaveManager.state.get("player", {})
-	var hp := int(player.get("hp", 100))
-	var max_hp := int(player.get("max_hp", 100))
-	if hp >= max_hp or not SaveManager.remove_inventory_item("medkit", 1):
+func _use_consumable(item_id: String) -> void:
+	if not EquipmentManager.use_consumable(item_id):
+		_add_inventory_label("Não foi possível usar este item.")
 		return
-	player["hp"] = mini(max_hp, hp + 45)
-	SaveManager.state["player"] = player
-	SaveManager.save_game()
 	_refresh_inventory()
 	_refresh_stats()
 
-func _equip_mk2() -> void:
-	# Equipamento é consumido ao instalar; não pode ser duplicado pelo botão da HUD.
-	if not SaveManager.remove_inventory_item("pistol_mk2", 1):
+func _equip_inventory_item(item_id: String) -> void:
+	if not EquipmentManager.equip_item(item_id):
+		_add_inventory_label("Não foi possível equipar este item.")
 		return
-	var player: Dictionary = SaveManager.state.get("player", {})
-	player["equipped_weapon"] = "pistol_mk2"
-	player["weapon_damage"] = 42
-	SaveManager.state["player"] = player
-	SaveManager.save_game()
 	_refresh_inventory()
-
-func _equip_armor() -> void:
-	if not SaveManager.remove_inventory_item("armor_patch", 1):
-		return
-	var player: Dictionary = SaveManager.state.get("player", {})
-	player["armor_level"] = 5
-	SaveManager.state["player"] = player
-	SaveManager.save_game()
-	_refresh_inventory()
+	_refresh_stats()

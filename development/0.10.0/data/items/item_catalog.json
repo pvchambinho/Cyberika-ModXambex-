@@ -1,14 +1,50 @@
 {
   "schema_version": 1,
   "items": {
-    "medkit": {"name": "Injetor médico", "price": 65, "description": "Recupera 45 pontos de vida.", "category": "consumable"},
-    "scrap": {"name": "Sucata eletrônica", "price": 25, "description": "Peças para fabricação.", "category": "material"},
-    "ammo_cell": {"name": "Célula de energia", "price": 40, "description": "Componente tecnológico.", "category": "material"},
-    "armor_patch": {"name": "Placa balística", "price": 180, "description": "Proteção corporal básica.", "category": "equipment"},
-    "pistol_mk2": {"name": "Pistola Víbora MK-II", "price": 520, "description": "Arma melhorada. Dano: 42.", "category": "weapon"}
+    "medkit": {
+      "name": "Injetor médico",
+      "price": 65,
+      "description": "Recupera 45 pontos de vida.",
+      "category": "consumable",
+      "heal_amount": 45
+    },
+    "scrap": {
+      "name": "Sucata eletrônica",
+      "price": 25,
+      "description": "Peças para fabricação.",
+      "category": "material"
+    },
+    "ammo_cell": {
+      "name": "Célula de energia",
+      "price": 40,
+      "description": "Componente tecnológico.",
+      "category": "material"
+    },
+    "armor_patch": {
+      "name": "Placa balística",
+      "price": 180,
+      "description": "Instala proteção corporal nível 5.",
+      "category": "equipment",
+      "armor_level": 5,
+      "equipment_slot": "armor"
+    },
+    "pistol_mk2": {
+      "name": "Pistola Víbora MK-II",
+      "price": 520,
+      "description": "Arma melhorada. Dano: 42.",
+      "category": "weapon",
+      "weapon_damage": 42,
+      "equipment_slot": "weapon"
+    }
   },
   "starter_inventory": [
-    {"id": "medkit", "quantity": 2},
-    {"id": "scrap", "quantity": 3}
+    {
+      "id": "medkit",
+      "quantity": 2
+    },
+    {
+      "id": "scrap",
+      "quantity": 3
+    }
   ]
 }

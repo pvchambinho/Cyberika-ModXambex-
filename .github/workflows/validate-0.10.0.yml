@@ -57,6 +57,7 @@ jobs:
           test -s development/0.10.0/scripts/validate_mission_manager.gd
           test -s development/0.10.0/scenes/validate_mission_manager.tscn
           test -s development/0.10.0/scripts/economy_manager.gd
+          test -s development/0.10.0/scripts/equipment_manager.gd
           test -s development/0.10.0/scripts/validate_economy_manager.gd
           test -s development/0.10.0/scenes/validate_economy_manager.tscn
           test -s development/0.10.0/scripts/scene_router.gd

@@ -9,6 +9,7 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 [autoload]
 SaveManager="*res://scripts/save_manager.gd"
 EconomyManager="*res://scripts/economy_manager.gd"
+EquipmentManager="*res://scripts/equipment_manager.gd"
 AngelGameManager="*res://scripts/angel_game_manager.gd"
 MissionManager="*res://scripts/mission_manager.gd"
 PremiumPassManager="*res://scripts/premium_pass_manager.gd"

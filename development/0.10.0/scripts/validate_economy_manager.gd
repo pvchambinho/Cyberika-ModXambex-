@@ -47,17 +47,63 @@ func _run() -> void:
 	if SaveManager.get_inventory_quantity("scrap") != 1:
 		_fail("receita inválida alterou o inventário")
 		return
+	# Consumíveis e equipamento passam pelo gerenciador transacional.
+	player = SaveManager.state.get("player", {}).duplicate(true)
+	player["hp"] = 40
+	SaveManager.state["player"] = player
+	if not EquipmentManager.use_consumable("medkit"):
+		_fail("injetor médico válido não foi usado")
+		return
+	if int(SaveManager.state["player"].get("hp", 0)) != 85 or SaveManager.get_inventory_quantity("medkit") != 3:
+		_fail("uso do injetor não restaurou vida ou consumiu quantidade incorreta")
+		return
+	player = SaveManager.state.get("player", {}).duplicate(true)
+	player["hp"] = 20
+	SaveManager.state["player"] = player
+	var before_failed_consumable: Dictionary = SaveManager.state.duplicate(true)
+	SaveManager.save_write_blocked = true
+	if EquipmentManager.use_consumable("medkit") or SaveManager.state != before_failed_consumable:
+		_fail("falha ao persistir consumível não restaurou o estado anterior")
+		return
+	SaveManager.save_write_blocked = false
+	if not SaveManager.add_inventory_item("pistol_mk2", 1) or not SaveManager.add_inventory_item("armor_patch", 1):
+		_fail("não foi possível preparar itens de equipamento")
+		return
+	var before_failed_weapon: Dictionary = SaveManager.state.duplicate(true)
+	SaveManager.save_write_blocked = true
+	if EquipmentManager.equip_item("pistol_mk2") or SaveManager.state != before_failed_weapon:
+		_fail("falha ao persistir arma equipada não restaurou inventário e atributos")
+		return
+	SaveManager.save_write_blocked = false
+	if not EquipmentManager.equip_item("pistol_mk2"):
+		_fail("equipamento de arma válido foi recusado")
+		return
+	if str(SaveManager.state["player"].get("equipped_weapon", "")) != "pistol_mk2" or int(SaveManager.state["player"].get("weapon_damage", 0)) != 42 or SaveManager.get_inventory_quantity("pistol_mk2") != 0:
+		_fail("arma equipada não atualizou dano ou inventário")
+		return
+	var before_failed_armor: Dictionary = SaveManager.state.duplicate(true)
+	SaveManager.save_write_blocked = true
+	if EquipmentManager.equip_item("armor_patch") or SaveManager.state != before_failed_armor:
+		_fail("falha ao persistir blindagem equipada não restaurou o estado")
+		return
+	SaveManager.save_write_blocked = false
+	if not EquipmentManager.equip_item("armor_patch"):
+		_fail("instalação de placa balística válida foi recusada")
+		return
+	if int(SaveManager.state["player"].get("armor_level", 0)) != 5 or str(SaveManager.state["player"].get("equipped_armor", "")) != "armor_patch" or SaveManager.get_inventory_quantity("armor_patch") != 0:
+		_fail("blindagem instalada não atualizou proteção ou inventário")
+		return
 	var manager_script: Script = load("res://scripts/save_manager.gd")
 	var restored: Node = manager_script.new()
 	get_tree().root.add_child(restored)
 	await get_tree().process_frame
-	if restored.get_inventory_quantity("medkit") != 4 or restored.get_inventory_quantity("scrap") != 1:
+	if restored.get_inventory_quantity("medkit") != 3 or restored.get_inventory_quantity("scrap") != 1 or int(restored.state["player"].get("weapon_damage", 0)) != 42 or int(restored.state["player"].get("armor_level", 0)) != 5:
 		_fail("transações concluídas não sobreviveram ao reload")
 		return
 	restored.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.bak"))
-	print("ECONOMY_MANAGER_OK: purchases, insufficient-funds guard, crafting, clinic and persistence.")
+	print("ECONOMY_MANAGER_OK: purchases, crafting, clinic, consumables, equipment, transaction rollback and persistence.")
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:
