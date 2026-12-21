@@ -11,8 +11,14 @@ func _initialize() -> void:
 		_fail("JSON da residência inválido.")
 		return
 
+	if data.get("id", "") != "lagoa_da_porta_home" or data.get("display_name", "") != "Residência — Lagoa da Porta":
+		_fail("Identidade e nome de exibição da residência divergentes.")
+		return
 	var expected := ["living_room", "bedroom", "kitchen", "bathroom"]
+	var expected_names := ["Sala", "Quarto", "Cozinha", "Banheiro"]
+	var expected_purposes := ["social_and_mission_hub", "rest_and_character_customization", "crafting_and_consumables", "residential_detail"]
 	var actual: Array = []
+	var actual_names: Array = []
 	for room in data.get("rooms", []):
 		if not room is Dictionary:
 			_fail("Definição de cômodo inválida.")
@@ -22,6 +28,15 @@ func _initialize() -> void:
 			_fail("Identificador de cômodo vazio ou duplicado: " + room_id)
 			return
 		actual.append(room_id)
+		var room_name := str(room.get("name", ""))
+		if room_name.is_empty() or actual_names.has(room_name):
+			_fail("Nome de cômodo vazio ou duplicado: " + room_name)
+			return
+		actual_names.append(room_name)
+		var expected_index := expected.find(room_id)
+		if expected_index < 0 or room_name != expected_names[expected_index] or str(room.get("purpose", "")) != expected_purposes[expected_index]:
+			_fail("Nome ou função do cômodo diverge do projeto residencial: " + room_id)
+			return
 	if actual.size() != expected.size():
 		_fail("A residência deve conter exatamente quatro cômodos.")
 		return
@@ -51,7 +66,7 @@ func _initialize() -> void:
 		return
 
 	var storage: Dictionary = data.get("storage", {})
-	if storage.get("id", "") != "home_storage" or int(storage.get("capacity", 0)) != 40:
+	if storage.get("id", "") != "home_storage" or storage.get("name", "") != "Armário de armazenamento" or int(storage.get("capacity", 0)) != 40:
 		_fail("Armazenamento residencial ausente ou com capacidade divergente.")
 		return
 	var required_resources := [
