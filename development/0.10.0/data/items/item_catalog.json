@@ -5,7 +5,6 @@
       "name": "Injetor médico",
       "price": 25,
       "item_level": 1,
-      "item_level": 1,
       "description": "Recupera 45 pontos de vida.",
       "category": "consumable",
       "heal_amount": 45
@@ -19,13 +18,14 @@
     },
     "ammo_cell": {
       "name": "Célula de energia",
-      "price": 40,
+      "price": 30,
+      "item_level": 1,
       "description": "Componente tecnológico.",
       "category": "material"
     },
     "armor_patch": {
       "name": "Placa balística",
-      "price": 2200,
+      "price": 150,
       "item_level": 2,
       "description": "Instala proteção corporal nível 5.",
       "category": "equipment",
@@ -34,7 +34,7 @@
     },
     "pistol_mk2": {
       "name": "Pistola Víbora MK-II",
-      "price": 4200,
+      "price": 450,
       "item_level": 2,
       "description": "Arma melhorada. Dano: 42.",
       "category": "weapon",
