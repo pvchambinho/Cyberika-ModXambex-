@@ -20,7 +20,7 @@ const EXPECTED_NEIGHBORHOOD_NAMES := [
 ]
 
 const EXPECTED_REFERENCE_ORIENTATIONS := [
-	"southwest", "west_southwest", "west", "west", "north_northwest",
+	"southwest", "west", "west_southwest", "west", "north_northwest",
 	"central", "north_central", "northwest", "south", "south_central",
 	"southeast_central", "southeast", "east", "northeast", "southeast_south"
 ]
