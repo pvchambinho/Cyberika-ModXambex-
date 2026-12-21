@@ -23,13 +23,13 @@ func _store_angel_state(angel: Dictionary, save_now: bool = true) -> bool:
 	SaveManager.state = previous_state
 	return false
 
-func add_points(points: int, _activity: String = "") -> bool:
+func add_points(points: int, _activity: String = "", save_now: bool = true) -> bool:
 	if points <= 0:
 		return false
 	var angel := _angel_state()
 	angel["points"] = int(angel.get("points", 0)) + points
 	angel["shared_points"] = int(angel.get("shared_points", 0)) + points
-	return _store_angel_state(angel)
+	return _store_angel_state(angel, save_now)
 
 func search_spot(spot_id: String, kind: String) -> bool:
 	if spot_id.strip_edges().is_empty():
