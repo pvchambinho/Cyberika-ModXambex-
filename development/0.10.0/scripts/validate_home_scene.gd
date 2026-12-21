@@ -196,6 +196,41 @@ func _run() -> void:
 		_fail("fabricação pela cozinha não consumiu materiais e créditos ou não entregou o item.")
 		return
 	game_hud.call("_close_economy_panel")
+	# A morte deve congelar o protagonista e oferecer retorno gratuito ou revive pago.
+	SaveManager.new_game()
+	var death_test_player: Dictionary = SaveManager.state["player"].duplicate(true)
+	death_test_player["hp"] = 10
+	death_test_player["hypercoins"] = 3
+	SaveManager.state["player"] = death_test_player
+	player.global_position = Vector3(2.0, 0.0, -1.0)
+	player.call("apply_damage", 20)
+	if not bool(player.get("is_dead")) or int(SaveManager.state["player"].get("hp", -1)) != 0 or not bool(SaveManager.state["player"].get("death_pending", false)):
+		_fail("derrota não congelou o protagonista ou não persistiu o estado de morte.")
+		return
+	if not bool(game_hud.get("death_panel").get_parent().get_parent().visible):
+		_fail("HUD não apresentou as opções de retorno após a derrota.")
+		return
+	if not bool(player.call("revive_at_death")):
+		_fail("reviver no local falhou mesmo com Hypercoins suficientes.")
+		return
+	var revived_player: Dictionary = SaveManager.state["player"]
+	if int(revived_player.get("hypercoins", -1)) != 1 or int(revived_player.get("hp", 0)) != int(revived_player.get("max_hp", 100)) or bool(revived_player.get("death_pending", false)):
+		_fail("revive não cobrou exatamente 2 Hypercoins ou não restaurou a vida.")
+		return
+	if bool(player.call("revive_at_death")) or int(SaveManager.state["player"].get("hypercoins", -1)) != 1:
+		_fail("revive duplicado cobrou Hypercoins mais de uma vez.")
+		return
+	death_test_player = SaveManager.state["player"].duplicate(true)
+	death_test_player["hp"] = 10
+	death_test_player["hypercoins"] = 1
+	SaveManager.state["player"] = death_test_player
+	player.call("apply_damage", 20)
+	if bool(player.call("revive_at_death")):
+		_fail("revive foi permitido sem as 2 Hypercoins necessárias.")
+		return
+	player.set("is_dead", false)
+	game_hud.call("_close_death_choices")
+	SaveManager.new_game()
 	var combat_script: Script = load("res://scripts/player_combat.gd")
 	if combat_script == null or not combat_script.can_instantiate():
 		_fail("Script de combate não compilou corretamente.")
