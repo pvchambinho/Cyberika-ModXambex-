@@ -15,22 +15,26 @@ func _ready() -> void:
 func _angel_state() -> Dictionary:
 	return SaveManager.state.get("angel_game", {}).duplicate(true)
 
-func _store_angel_state(angel: Dictionary, save_now: bool = true) -> void:
-	SaveManager.state["angel_game"] = angel
-	if save_now:
-		SaveManager.save_game()
+func _store_angel_state(angel: Dictionary, save_now: bool = true) -> bool:
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
+	SaveManager.state["angel_game"] = angel.duplicate(true)
+	if not save_now or SaveManager.save_game():
+		return true
+	SaveManager.state = previous_state
+	return false
 
-func add_points(points: int, _activity: String = "") -> void:
+func add_points(points: int, _activity: String = "") -> bool:
 	if points <= 0:
-		return
+		return false
 	var angel := _angel_state()
 	angel["points"] = int(angel.get("points", 0)) + points
 	angel["shared_points"] = int(angel.get("shared_points", 0)) + points
-	_store_angel_state(angel)
+	return _store_angel_state(angel)
 
 func search_spot(spot_id: String, kind: String) -> bool:
 	if spot_id.strip_edges().is_empty():
 		return false
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
 	var angel := _angel_state()
 	var searched: Array = angel.get("searched_spots", [])
 	if searched.has(spot_id):
@@ -43,14 +47,17 @@ func search_spot(spot_id: String, kind: String) -> bool:
 	angel["points"] = int(angel.get("points", 0)) + activity_points
 	angel["shared_points"] = int(angel.get("shared_points", 0)) + activity_points
 	SaveManager.state["angel_game"] = angel
-	var player: Dictionary = SaveManager.state.get("player", {})
+	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
 	player["credits"] = int(player.get("credits", 0)) + randi_range(8, 24)
 	SaveManager.state["player"] = player
-	MissionManager.report_event("street_search_completed", 1)
-	if randf() < 0.55:
-		SaveManager.add_inventory_item("scrap", 1)
-	SaveManager.save_game()
-	return true
+	MissionManager.report_event("street_search_completed", 1, false)
+	if randf() < 0.55 and not SaveManager.add_inventory_item("scrap", 1):
+		SaveManager.state = previous_state
+		return false
+	if SaveManager.save_game():
+		return true
+	SaveManager.state = previous_state
+	return false
 
 func get_rank() -> int:
 	var angel := _angel_state()
@@ -67,6 +74,7 @@ func get_rank_reward() -> int:
 	return int(rewards.get(rank_key, rewards.get("other", 3)))
 
 func claim_reward(goal: String) -> bool:
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
 	var angel := _angel_state()
 	var goals: Dictionary = config.get("goals", {})
 	var tokens := 0
@@ -91,32 +99,44 @@ func claim_reward(goal: String) -> bool:
 			angel["rank_reward_claimed"] = true
 		_:
 			return false
-	var player: Dictionary = SaveManager.state.get("player", {})
+	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
 	player["angel_tokens"] = int(player.get("angel_tokens", 0)) + tokens
 	SaveManager.state["player"] = player
-	_store_angel_state(angel)
-	return true
+	SaveManager.state["angel_game"] = angel
+	if SaveManager.save_game():
+		return true
+	SaveManager.state = previous_state
+	return false
 
 func purchase_exclusive_reward(item_id: String) -> bool:
 	var shop: Dictionary = config.get("exclusive_shop", {})
 	if not shop.has(item_id):
 		return false
+	var previous_state: Dictionary = SaveManager.state.duplicate(true)
 	var offer: Dictionary = shop[item_id]
-	var player: Dictionary = SaveManager.state.get("player", {})
+	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
 	var tokens := int(player.get("angel_tokens", 0))
 	var price := int(offer.get("price_tokens", 0))
 	if tokens < price:
 		return false
 	player["angel_tokens"] = tokens - price
+	SaveManager.state["player"] = player
 	if offer.has("item_id"):
-		SaveManager.state["player"] = player
-		SaveManager.add_inventory_item(str(offer["item_id"]), int(offer.get("quantity", 1)))
+		if not SaveManager.add_inventory_item(str(offer["item_id"]), int(offer.get("quantity", 1))):
+			SaveManager.state = previous_state
+			return false
 	else:
+		player = SaveManager.state.get("player", {}).duplicate(true)
 		player["credits"] = int(player.get("credits", 0)) + int(offer.get("credits", 0))
 		SaveManager.state["player"] = player
-		SaveManager.add_inventory_item("scrap", int(offer.get("scrap", 0)))
-	SaveManager.save_game()
-	return true
+		var scrap_quantity := int(offer.get("scrap", 0))
+		if scrap_quantity > 0 and not SaveManager.add_inventory_item("scrap", scrap_quantity):
+			SaveManager.state = previous_state
+			return false
+	if SaveManager.save_game():
+		return true
+	SaveManager.state = previous_state
+	return false
 
 func reset_week_if_needed() -> void:
 	if SaveManager.state.is_empty():
@@ -148,7 +168,7 @@ func reset_week_if_needed() -> void:
 		angel["shared_claimed"] = false
 		angel["rank_reward_claimed"] = false
 		angel["searched_spots"] = []
-	_store_angel_state(angel, false)
+	_store_angel_state(angel)
 
 func _week_id_for_datetime(local_now: Dictionary) -> String:
 	var weekday := int(local_now.get("weekday", 1))
