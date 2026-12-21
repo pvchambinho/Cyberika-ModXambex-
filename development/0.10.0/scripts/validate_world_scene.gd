@@ -541,17 +541,21 @@ func _run() -> void:
 		return
 	SaveManager.save_write_blocked = false
 	# Uma troca de cena inválida deve reverter também a velocidade física do jogador.
+	SaveManager.set_player_transform(player.scene_id, player.global_position, player.visual_root.rotation.y)
+	if not SaveManager.save_game():
+		_fail("Não foi possível preparar o estado anterior à falha de retorno para casa.")
+		return
 	var before_failed_home_state: Dictionary = SaveManager.state.duplicate(true)
 	var before_failed_home_scene := player.scene_id
 	var before_failed_home_position := player.global_position
 	var before_failed_home_velocity := Vector3(0.75, 0.0, -0.5)
 	player.velocity = before_failed_home_velocity
-	player.set("home_scene_path", "res://scenes/__missing_home_scene_for_test__.tscn")
+	player.set("home_scene_transition_override", func() -> int: return ERR_CANT_OPEN)
 	var failed_home_result: bool = player.call("return_home_after_death", true)
 	if failed_home_result or SaveManager.state != before_failed_home_state or player.scene_id != before_failed_home_scene or not player.global_position.is_equal_approx(before_failed_home_position) or not player.velocity.is_equal_approx(before_failed_home_velocity) or not player.is_dead:
 		_fail("Falha na troca de cena da residência não restaurou estado, cena, posição, velocidade e derrota.")
 		return
-	player.set("home_scene_path", "res://scenes/home_interior.tscn")
+	player.set("home_scene_transition_override", Callable())
 	if not player.call("return_home_after_death", false):
 		_fail("Retorno gratuito à residência falhou.")
 		return
