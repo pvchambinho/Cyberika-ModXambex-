@@ -15,6 +15,17 @@ func _run() -> void:
 		if int(item.get("price", -1)) < 0 or int(item.get("price", 0)) > int(limits[level]) or int(item.get("price", 0)) > 20000:
 			_fail("preço fora do limite de nível para o item: " + str(item_id))
 			return
+	if catalog.size() < 15:
+		_fail("catálogo de itens ainda não oferece variedade mínima de equipamentos")
+		return
+	for item_id in catalog:
+		var item: Dictionary = catalog[item_id]
+		if str(item.get("category", "")) == "weapon" and (int(item.get("weapon_damage", 0)) <= 0 or float(item.get("weapon_range", 0.0)) <= 0.0):
+			_fail("arma sem dano ou alcance válidos: " + str(item_id))
+			return
+		if str(item.get("category", "")) == "equipment" and int(item.get("armor_level", 0)) <= 0:
+			_fail("blindagem sem nível de proteção válido: " + str(item_id))
+			return
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	if not EconomyManager.buy_item("medkit", 1):
 		_fail("compra válida de injetor foi recusada")
@@ -92,6 +103,12 @@ func _run() -> void:
 	if str(SaveManager.state["player"].get("equipped_weapon", "")) != "pistol_mk2" or int(SaveManager.state["player"].get("weapon_damage", 0)) != 42 or SaveManager.get_inventory_quantity("pistol_mk2") != 0:
 		_fail("arma equipada não atualizou dano ou inventário")
 		return
+	if not SaveManager.add_inventory_item("smg_harpoon", 1) or not EquipmentManager.equip_item("smg_harpoon"):
+		_fail("submetralhadora Arpão não pôde ser equipada")
+		return
+	if int(SaveManager.state["player"].get("weapon_damage", 0)) != 32 or not is_equal_approx(float(SaveManager.state["player"].get("weapon_range", 0.0)), 10.0):
+		_fail("equipar a submetralhadora não atualizou dano e alcance")
+		return
 	var before_failed_armor: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
 	if EquipmentManager.equip_item("armor_patch") or SaveManager.state != before_failed_armor:
@@ -108,7 +125,7 @@ func _run() -> void:
 	var restored: Node = manager_script.new()
 	get_tree().root.add_child(restored)
 	await get_tree().process_frame
-	if restored.get_inventory_quantity("medkit") != 3 or restored.get_inventory_quantity("scrap") != 1 or int(restored.state["player"].get("weapon_damage", 0)) != 42 or int(restored.state["player"].get("armor_level", 0)) != 5:
+	if restored.get_inventory_quantity("medkit") != 3 or restored.get_inventory_quantity("scrap") != 1 or int(restored.state["player"].get("weapon_damage", 0)) != 32 or not is_equal_approx(float(restored.state["player"].get("weapon_range", 0.0)), 10.0) or int(restored.state["player"].get("armor_level", 0)) != 5:
 		_fail("transações concluídas não sobreviveram ao reload")
 		return
 	restored.queue_free()
