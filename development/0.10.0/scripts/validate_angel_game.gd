@@ -15,6 +15,19 @@ func _run() -> void:
 		_fail("ciclo semanal falhou ao atravessar a virada do ano.")
 		return
 	AngelGameManager.reset_week_if_needed()
+	var before_invalid_inputs: Dictionary = SaveManager.state.duplicate(true)
+	if AngelGameManager.add_points(0, "zero") or AngelGameManager.add_points(-5, "negative"):
+		_fail("pontuação zero ou negativa foi aceita")
+		return
+	if AngelGameManager.search_spot("", "bin") or AngelGameManager.search_spot("   ", "container"):
+		_fail("busca sem identificador válido foi aceita")
+		return
+	if AngelGameManager.search_spot("invalid_kind_test", "vehicle"):
+		_fail("tipo de ponto de busca desconhecido foi aceito")
+		return
+	if SaveManager.state != before_invalid_inputs:
+		_fail("entrada inválida alterou o estado do Jogo do Anjo")
+		return
 	var before_failed_points: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
 	if AngelGameManager.add_points(10, "blocked_test"):
@@ -65,6 +78,13 @@ func _run() -> void:
 		return
 	if AngelGameManager.search_spot("centro_test_bin", "bin"):
 		_fail("mesmo ponto de busca foi premiado duas vezes")
+		return
+	var after_duplicate_search: Dictionary = SaveManager.state.duplicate(true)
+	if AngelGameManager.search_spot("centro_test_bin", "container"):
+		_fail("mesmo ponto recebeu prêmio ao ser repetido com outro tipo")
+		return
+	if SaveManager.state != after_duplicate_search:
+		_fail("busca duplicada alterou pontos ou recompensas")
 		return
 	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 20:
 		_fail("busca no Jogo do Anjo não concedeu XP ao Passe de Temporada")
