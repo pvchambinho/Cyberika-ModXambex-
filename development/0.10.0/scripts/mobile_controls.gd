@@ -14,6 +14,7 @@ class VirtualJoystick extends Control:
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(154, 154)
+		size = custom_minimum_size
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		knob_position = size * 0.5
 		queue_redraw()
