@@ -25,7 +25,7 @@ func add_progress(amount: int, _source: String = "", save_now: bool = true) -> b
 	var pass_state := _state()
 	var current := clampi(int(pass_state.get("xp", 0)), 0, MAX_LEVEL * XP_PER_LEVEL)
 	pass_state["xp"] = mini(MAX_LEVEL * XP_PER_LEVEL, current + amount)
-	pass_state["level"] = clampi(int(pass_state["xp"]) / XP_PER_LEVEL, 0, MAX_LEVEL)
+	pass_state["level"] = clampi(floori(float(pass_state["xp"]) / float(XP_PER_LEVEL)), 0, MAX_LEVEL)
 	pass_state["season_id"] = str(pass_state.get("season_id", "TOBIAS-01"))
 	return _store(pass_state, previous, save_now)
 
@@ -70,7 +70,7 @@ func claim_reward(track: String, level: int) -> bool:
 		return false
 	var previous := SaveManager.state.duplicate(true)
 	var pass_state := _state()
-	var current_level := clampi(int(pass_state.get("xp", 0)) / XP_PER_LEVEL, 0, MAX_LEVEL)
+	var current_level := clampi(floori(float(pass_state.get("xp", 0)) / float(XP_PER_LEVEL)), 0, MAX_LEVEL)
 	if level > current_level:
 		return false
 	if track == "premium" and not bool(pass_state.get("premium_unlocked", false)):
