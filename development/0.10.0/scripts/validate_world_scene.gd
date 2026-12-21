@@ -220,6 +220,15 @@ func _run() -> void:
 	if prop_colliders.size() != 3:
 		_fail("Os três objetos urbanos precisam de colisões físicas próprias.")
 		return
+	var crossings := get_tree().get_nodes_in_group("pedestrian_crossings")
+	var crossing_stripes := get_tree().get_nodes_in_group("pedestrian_crossing_stripes")
+	if crossings.size() != 2 or crossing_stripes.size() != 14:
+		_fail("A avenida central precisa de duas faixas de pedestres com sete listras cada.")
+		return
+	for crossing in crossings:
+		if crossing.find_children("*", "MeshInstance3D", true, false).size() != 7:
+			_fail("Faixa de pedestres sem as sete listras visuais: " + crossing.name)
+			return
 	if world.get_node_or_null("HomeEntryPortal") == null or world.get_node_or_null("HomeEntryFacade") == null:
 		_fail("Entrada residencial visível ou portal interativo ausente.")
 		return
