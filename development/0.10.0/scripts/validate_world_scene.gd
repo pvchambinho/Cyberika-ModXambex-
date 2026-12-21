@@ -363,6 +363,30 @@ func _run() -> void:
 			_fail("Mobiliário territorial ausente, duplicado ou incompleto: " + streetscape_zone)
 			return
 		streetscape_zones[streetscape_zone] = true
+	# Cada distrito apresenta duas bandeiras com sigla e nome da facção.
+	var faction_banners := get_tree().get_nodes_in_group("zone_faction_banners")
+	var banner_counts: Dictionary = {}
+	if faction_banners.size() != 8:
+		_fail("Cada uma das quatro zonas precisa de duas bandeiras de facção.")
+		return
+	for banner in faction_banners:
+		var banner_zone := str(banner.get_meta("zone_id", ""))
+		if not expected_zones.has(banner_zone):
+			_fail("Bandeira associada a uma zona inválida: " + banner_zone)
+			return
+		if banner.get_node_or_null("BannerPole") == null or banner.get_node_or_null("BannerCloth") == null or banner.get_node_or_null("BannerTopTrim") == null or banner.get_node_or_null("BannerLowerTrim") == null:
+			_fail("Bandeira territorial sem estrutura visual completa: " + banner.name)
+			return
+		var crest := banner.get_node_or_null("BannerFactionCrest") as Label3D
+		var faction_label := banner.get_node_or_null("BannerFactionName") as Label3D
+		if crest == null or faction_label == null or str(crest.text).is_empty() or str(faction_label.text).is_empty():
+			_fail("Bandeira territorial sem sigla ou nome da facção: " + banner.name)
+			return
+		banner_counts[banner_zone] = int(banner_counts.get(banner_zone, 0)) + 1
+	for banner_zone in expected_zones:
+		if int(banner_counts.get(banner_zone, 0)) != 2:
+			_fail("Distrito sem duas bandeiras de identidade: " + banner_zone)
+			return
 	var wayfinding_signs := get_tree().get_nodes_in_group("zone_wayfinding_details")
 	var wayfinding_zones: Dictionary = {}
 	if wayfinding_signs.size() != 4:

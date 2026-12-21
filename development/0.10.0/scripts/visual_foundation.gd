@@ -372,6 +372,7 @@ func _build_continuous_world() -> void:
 		_add_region_label(region, str(zone["name"]), str(zone["faction"]) + "\n" + str(zone["gangs"]), zone["color"])
 		_build_zone_gate(region, str(zone["faction"]), zone["color"])
 		_build_zone_landmark(region, str(zone["id"]), str(zone["name"]), zone["color"])
+		_build_zone_faction_banners(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
 		_build_zone_identity_totem(region, str(zone["id"]), str(zone["faction"]), zone["color"])
@@ -1022,6 +1023,53 @@ func _build_zone_gate(parent: Node3D, faction_name: String, tint: Color) -> void
 	sign.outline_size = 8
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	parent.add_child(sign)
+
+
+func _build_zone_faction_banners(parent: Node3D, zone_id: String, faction_name: String, tint: Color) -> void:
+	# Bandeiras de fachada dão uma silhueta própria às quatro zonas sem bloquear rotas.
+	# A peça é decorativa: não cria colisores nem interfere com combate ou contentores.
+	var dark := _mat(Color(0.018, 0.028, 0.045), 0.62, 0.42)
+	var cloth := _mat(tint.darkened(0.28), 0.08, 0.88)
+	var trim := _mat(tint.lightened(0.16), 0.22, 0.34, tint * 0.72)
+	var crest_text := {"zone_a":"V", "zone_b":"F", "zone_c":"N", "zone_d":"M"}.get(zone_id, "?")
+	for index in range(2):
+		var banner := Node3D.new()
+		banner.name = "FactionBanner_%s_%02d" % [zone_id, index + 1]
+		banner.position = Vector3(-7.1 if index == 0 else 7.1, 0.0, 4.5)
+		banner.add_to_group("zone_faction_banners")
+		banner.set_meta("zone_id", zone_id)
+		banner.set_meta("faction_name", faction_name)
+		parent.add_child(banner)
+		var pole := _cylinder(banner, 0.065, 3.65, Vector3(0.0, 1.825, 0.0), dark)
+		pole.name = "BannerPole"
+		var cap := _cylinder(banner, 0.105, 0.12, Vector3(0.0, 3.68, 0.0), trim)
+		cap.name = "BannerPoleCap"
+		var panel := _box(banner, Vector3(1.22, 2.25, 0.11), Vector3(0.68, 2.55, 0.0), cloth)
+		panel.name = "BannerCloth"
+		var top_edge := _box(banner, Vector3(1.28, 0.09, 0.15), Vector3(0.68, 3.69, 0.0), trim)
+		top_edge.name = "BannerTopTrim"
+		var lower_edge := _box(banner, Vector3(1.28, 0.09, 0.15), Vector3(0.68, 1.41, 0.0), trim)
+		lower_edge.name = "BannerLowerTrim"
+		var crest := Label3D.new()
+		crest.name = "BannerFactionCrest"
+		crest.text = str(crest_text)
+		crest.font_size = 54
+		crest.pixel_size = 0.014
+		crest.position = Vector3(0.68, 2.72, 0.075)
+		crest.modulate = tint.lightened(0.3)
+		crest.outline_size = 7
+		crest.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		banner.add_child(crest)
+		var label := Label3D.new()
+		label.name = "BannerFactionName"
+		label.text = faction_name
+		label.font_size = 9
+		label.pixel_size = 0.006
+		label.position = Vector3(0.68, 1.82, 0.08)
+		label.modulate = Color(0.88, 0.92, 1.0)
+		label.outline_size = 4
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		banner.add_child(label)
 
 
 func _build_zone_streetscape(parent: Node3D, zone_id: String, tint: Color) -> void:
