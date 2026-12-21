@@ -4,6 +4,7 @@ extends Node
 
 class CombatTarget extends CharacterBody3D:
 	var health := 100
+	var last_damage_source := Vector3.ZERO
 	func _init() -> void:
 		var collider := CollisionShape3D.new()
 		var sphere := SphereShape3D.new()
@@ -11,8 +12,9 @@ class CombatTarget extends CharacterBody3D:
 		collider.shape = sphere
 		collider.position.y = 1.0
 		add_child(collider)
-	func take_damage(amount: int) -> void:
+	func take_damage(amount: int, source_position: Vector3 = Vector3.ZERO) -> void:
 		health -= amount
+		last_damage_source = source_position
 
 func _ready() -> void:
 	_run.call_deferred()
@@ -277,6 +279,9 @@ func _run() -> void:
 	combat.call("_attack")
 	if target.health != 58:
 		_fail("ataque do protagonista não aplicou o dano da arma equipada.")
+		return
+	if target.last_damage_source.distance_to(player.global_position) > 0.01:
+		_fail("ataque não transmitiu a origem correta para a reação direcional do inimigo.")
 		return
 	target.remove_from_group("enemies")
 	target.queue_free()
