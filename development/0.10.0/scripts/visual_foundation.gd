@@ -351,6 +351,7 @@ func _build_continuous_world() -> void:
 	_build_clinic_front(center)
 	_build_civic_streetscape(center)
 	_build_civic_shade_trees(center)
+	_build_civic_textile_art(center)
 	# Zonas e facções ficam em posições cardeais e ligadas ao mesmo piso.
 	var zones := [
 		{"id":"zone_a","name":"ZONA NORTE","faction":"CONSÓRCIO VÉRTICE","gangs":"CÃES DE VIDRO  •  LINHA DE CHOQUE","position":Vector3(0,0,-50),"color":Color(0.28,0.72,0.95),"material":zone_materials[0]},
@@ -952,6 +953,58 @@ func _build_civic_shade_trees(parent: Node3D) -> void:
 		collision.position = Vector3(0.0, 0.4, 0.0)
 		body.add_child(collision)
 		tree.add_child(body)
+
+
+func _build_civic_textile_art(parent: Node3D) -> void:
+	# Instalação pública inspirada nas tramas e no Richelieu de Tobias Barreto.
+	# Implantada na borda oeste do núcleo, sem invadir a praça ou a rota de pedestres.
+	var artwork := Node3D.new()
+	artwork.name = "CivicTextileArtwork"
+	artwork.position = Vector3(-11.0, 0.0, -6.0)
+	artwork.add_to_group("center_civic_textile_art")
+	parent.add_child(artwork)
+	var dark := _mat(Color(0.035, 0.055, 0.085), 0.58, 0.42)
+	var indigo := _mat(Color(0.12, 0.2, 0.38), 0.16, 0.62, Color(0.025, 0.055, 0.14))
+	var terracotta := _mat(Color(0.72, 0.29, 0.18), 0.08, 0.72)
+	var cream := _mat(Color(0.91, 0.79, 0.61), 0.0, 0.82)
+	var teal := _mat(Color(0.12, 0.58, 0.62), 0.18, 0.48, Color(0.025, 0.2, 0.24))
+	_box(artwork, Vector3(2.8, 0.38, 0.92), Vector3(0.0, 0.19, 0.0), dark)
+	_box(artwork, Vector3(2.45, 2.45, 0.18), Vector3(0.0, 1.58, -0.18), dark)
+	# Fios verticais e faixas horizontais formam um painel de tecelagem estilizado.
+	var thread_materials: Array[Material] = [cream, terracotta, indigo, teal]
+	for thread in range(9):
+		var material: Material = thread_materials[thread % thread_materials.size()]
+		var strand := _box(artwork, Vector3(0.12, 2.08, 0.055), Vector3(-0.96 + float(thread) * 0.24, 1.58, -0.065), material)
+		strand.name = "TextileWarpThread_%02d" % (thread + 1)
+	for row in range(5):
+		var band := _box(artwork, Vector3(2.12, 0.13, 0.07), Vector3(0.0, 0.78 + float(row) * 0.4, 0.035), thread_materials[(row + 1) % thread_materials.size()])
+		band.name = "TextileWeftBand_%02d" % (row + 1)
+	var title := Label3D.new()
+	title.name = "CivicTextileArtworkLabel"
+	title.text = "TRAMAS DA CIDADE"
+	title.font_size = 16
+	title.pixel_size = 0.008
+	title.position = Vector3(0.0, 2.92, 0.12)
+	title.modulate = Color(1.0, 0.86, 0.68)
+	title.outline_size = 5
+	artwork.add_child(title)
+	var accent_light := OmniLight3D.new()
+	accent_light.name = "CivicTextileArtworkLight"
+	accent_light.position = Vector3(0.0, 2.15, 1.0)
+	accent_light.light_color = Color(0.95, 0.55, 0.32)
+	accent_light.light_energy = 0.42
+	accent_light.omni_range = 4.0
+	artwork.add_child(accent_light)
+	var body := StaticBody3D.new()
+	body.name = "CivicTextileArtworkCollision"
+	body.add_to_group("center_civic_textile_art_colliders")
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.85, 0.42, 0.98)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	collision.position = Vector3(0.0, 0.2, 0.0)
+	body.add_child(collision)
+	artwork.add_child(body)
 
 
 func _build_zone_gate(parent: Node3D, faction_name: String, tint: Color) -> void:

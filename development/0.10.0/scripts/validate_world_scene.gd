@@ -229,6 +229,15 @@ func _run() -> void:
 		if solar_panel.get_node_or_null("SolarPanelSurface") == null:
 			_fail("Módulo fotovoltaico sem superfície de células solares: " + solar_panel.name)
 			return
+	var textile_artworks := get_tree().get_nodes_in_group("center_civic_textile_art")
+	var textile_art_colliders := get_tree().get_nodes_in_group("center_civic_textile_art_colliders")
+	if textile_artworks.size() != 1 or textile_art_colliders.size() != 1:
+		_fail("O Centro precisa de uma instalação pública têxtil com colisão de base.")
+		return
+	var textile_artwork := textile_artworks[0]
+	if textile_artwork.get_node_or_null("CivicTextileArtworkLabel") == null or textile_artwork.get_node_or_null("CivicTextileArtworkLight") == null or textile_artwork.find_children("TextileWarpThread_*", "MeshInstance3D", true, false).size() != 9 or textile_artwork.find_children("TextileWeftBand_*", "MeshInstance3D", true, false).size() != 5:
+		_fail("A instalação têxtil precisa de letreiro, iluminação e trama visual completa.")
+		return
 	var civic_streetscapes := get_tree().get_nodes_in_group("center_civic_streetscape")
 	var civic_streetscape_colliders := get_tree().get_nodes_in_group("center_civic_streetscape_colliders")
 	if civic_streetscapes.size() != 1 or civic_streetscape_colliders.size() != 4:
