@@ -13,6 +13,27 @@ func _run() -> void:
 	if first.get_inventory_quantity("medkit") != 2 or first.get_inventory_quantity("scrap") != 3:
 		_fail("inventário inicial da campanha não foi configurado")
 		return
+	# Nested save fields with the wrong JSON type must be reset safely,
+	# while valid sibling progress is preserved.
+	var malformed_save: Dictionary = {
+		"player": {"inventory": "corrupted", "credits": 321},
+		"home": "corrupted",
+		"premium_pass": {"xp": "not-a-number"},
+		"world": {"completed_missions": 17}
+	}
+	first.call("_merge_defaults", malformed_save, first.call("_default_state"))
+	var normalized_player: Dictionary = malformed_save.get("player", {})
+	var normalized_pass: Dictionary = malformed_save.get("premium_pass", {})
+	var normalized_world: Dictionary = malformed_save.get("world", {})
+	if not normalized_player.get("inventory", null) is Array or int(normalized_player.get("credits", 0)) != 321:
+		_fail("normalização do inventário inválido falhou ou apagou créditos válidos")
+		return
+	if not malformed_save.get("home", null) is Dictionary or not normalized_pass.get("xp", null) is int:
+		_fail("normalização de estruturas residenciais ou Premium Pass falhou")
+		return
+	if not normalized_world.get("completed_missions", null) is Array:
+		_fail("normalização de progresso de missões inválido falhou")
+		return
 	first.set_player_transform("lagoa_da_porta_home", Vector3(12.5, 0.0, -7.25), 1.2)
 	first.set_currency(1250, 3, 9)
 	if not first.store_home_item("medkit", 4):
