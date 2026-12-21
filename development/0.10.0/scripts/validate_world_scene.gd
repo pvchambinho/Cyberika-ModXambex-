@@ -418,6 +418,15 @@ func _run() -> void:
 		if planter_meshes.size() < 8 or planter.get_node_or_null("PlanterFrontMetalBand") == null:
 			_fail("Canteiro urbano sem recipiente, faixa metálica ou vegetação suficiente: " + planter.name)
 			return
+	var market_stalls := get_tree().get_nodes_in_group("street_market_stalls")
+	var market_stall_colliders := get_tree().get_nodes_in_group("street_market_stall_colliders")
+	if market_stalls.size() != 1 or market_stall_colliders.size() != 1:
+		_fail("A banca de feira do Mercado Lagus precisa de uma estrutura e colisão próprias.")
+		return
+	var market_stall := market_stalls[0]
+	if market_stall.find_children("*", "MeshInstance3D", true, false).size() < 20 or market_stall.get_node_or_null("MarketStallSign") == null or market_stall.get_node_or_null("MarketStallWarmLight") == null:
+		_fail("A banca de feira precisa de cobertura, balcão, produtos, letreiro e iluminação.")
+		return
 	var tactile_pavings := get_tree().get_nodes_in_group("sidewalk_tactile_pavings")
 	if tactile_pavings.size() != 4:
 		_fail("As duas travessias precisam de quatro pisos táteis, um em cada acesso dos passeios.")

@@ -157,6 +157,7 @@ func _build_street() -> void:
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
 	_build_street_props()
+	_build_market_stall()
 	_build_sidewalk_planters()
 	_build_search_containers()
 
@@ -801,6 +802,69 @@ func _build_sidewalk_planters() -> void:
 		collision.shape = shape
 		body.add_child(collision)
 		add_child(body)
+
+
+func _build_market_stall() -> void:
+	# Pequena banca de feira de rua: traz escala cotidiana e comércio local
+	# para o passeio sem substituir as fachadas permanentes do Mercado Lagus.
+	var frame := _mat(Color(0.055, 0.075, 0.095), 0.62, 0.42)
+	var fabric_a := _mat(Color(0.72, 0.27, 0.16), 0.0, 0.96)
+	var fabric_b := _mat(Color(0.88, 0.72, 0.48), 0.0, 0.98)
+	var wood := _mat(Color(0.31, 0.18, 0.11), 0.05, 0.9)
+	var produce_green := _mat(Color(0.32, 0.58, 0.24), 0.0, 0.88)
+	var produce_gold := _mat(Color(0.92, 0.59, 0.16), 0.0, 0.82)
+	var stall := Node3D.new()
+	stall.name = "StreetMarketStall_Lagus"
+	stall.position = Vector3(-1.8, 0.0, -11.0)
+	stall.add_to_group("street_market_stalls")
+	add_child(stall)
+	for x in [-1.35, 1.35]:
+		for z in [-0.72, 0.72]:
+			_cylinder(stall, 0.055, 2.55, Vector3(x, 1.28, z), frame)
+	_box(stall, Vector3(3.05, 0.12, 1.78), Vector3(0.0, 2.58, 0.0), frame)
+	for panel_index in range(5):
+		_box(stall, Vector3(0.60, 0.10, 1.72), Vector3(-1.20 + float(panel_index) * 0.60, 2.49, 0.0), fabric_a if panel_index % 2 == 0 else fabric_b)
+	_box(stall, Vector3(2.72, 0.12, 0.78), Vector3(0.0, 0.88, 0.12), wood)
+	_box(stall, Vector3(2.78, 0.08, 0.84), Vector3(0.0, 1.36, 0.12), frame)
+	for crate_index in range(3):
+		var crate_x := -0.86 + float(crate_index) * 0.86
+		_box(stall, Vector3(0.62, 0.30, 0.52), Vector3(crate_x, 1.58, 0.10), wood)
+		for item_index in range(3):
+			var fruit := MeshInstance3D.new()
+			var fruit_mesh := SphereMesh.new()
+			fruit_mesh.radius = 0.105
+			fruit_mesh.height = 0.21
+			fruit.mesh = fruit_mesh
+			fruit.position = Vector3(crate_x - 0.18 + float(item_index) * 0.18, 1.82 + float(item_index % 2) * 0.035, 0.10)
+			fruit.material_override = produce_green if (crate_index + item_index) % 2 == 0 else produce_gold
+			stall.add_child(fruit)
+	var sign := Label3D.new()
+	sign.name = "MarketStallSign"
+	sign.text = "FEIRA // LAGUS"
+	sign.font_size = 22
+	sign.pixel_size = 0.008
+	sign.position = Vector3(0.0, 2.20, 0.91)
+	sign.modulate = Color(1.0, 0.82, 0.58)
+	sign.outline_size = 5
+	stall.add_child(sign)
+	var lamp := OmniLight3D.new()
+	lamp.name = "MarketStallWarmLight"
+	lamp.position = Vector3(0.0, 2.25, 0.35)
+	lamp.light_color = Color(1.0, 0.62, 0.34)
+	lamp.light_energy = 0.38
+	lamp.omni_range = 4.0
+	lamp.shadow_enabled = false
+	stall.add_child(lamp)
+	var body := StaticBody3D.new()
+	body.name = "StreetMarketStall_Lagus_Collision"
+	body.position = stall.position + Vector3(0.0, 0.48, 0.12)
+	body.add_to_group("street_market_stall_colliders")
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(2.72, 0.96, 0.82)
+	var collision := CollisionShape3D.new()
+	collision.shape = shape
+	body.add_child(collision)
+	add_child(body)
 
 func _build_street_props() -> void:
 	# Mobiliário urbano original para dar escala humana e densidade aos passeios.
