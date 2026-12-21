@@ -20,7 +20,7 @@ func _run() -> void:
 		_fail("compra válida de injetor foi recusada")
 		return
 	if int(SaveManager.state["player"].get("credits", 0)) != credits_before - 25 or SaveManager.get_inventory_quantity("medkit") != 3:
-		_fail("compra não debitou créditos e adicionou item corretamente")
+		_fail("compra divergente: créditos esperados=%d atuais=%d; injetores esperados=3 atuais=%d" % [credits_before - 25, int(SaveManager.state["player"].get("credits", 0)), SaveManager.get_inventory_quantity("medkit")])
 		return
 	var credits_after_buy := int(SaveManager.state["player"].get("credits", 0))
 	if EconomyManager.buy_item("pistol_mk2", 1):
