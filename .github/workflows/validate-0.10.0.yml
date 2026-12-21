@@ -124,7 +124,7 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_scene_router.gd
 
-      - name: Validate market, crafting and clinic transactions
+      - name: Validate market, crafting, clinic, consumables and equipment
         run: |
           godot --headless --path development/0.10.0 res://scenes/validate_economy_manager.tscn
 

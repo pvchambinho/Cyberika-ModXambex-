@@ -135,14 +135,14 @@ func _run() -> void:
 	var hud_player: Dictionary = SaveManager.state["player"]
 	hud_player["hp"] = 50
 	SaveManager.state["player"] = hud_player
-	game_hud.call("_use_medkit")
+	game_hud.call("_use_consumable", "medkit")
 	if int(SaveManager.state["player"].get("hp", 0)) != 95 or SaveManager.get_inventory_quantity("medkit") != 1:
 		_fail("uso do injetor médico pelo inventário falhou.")
 		return
 	SaveManager.add_inventory_item("pistol_mk2", 1)
 	SaveManager.add_inventory_item("armor_patch", 1)
-	game_hud.call("_equip_mk2")
-	game_hud.call("_equip_armor")
+	game_hud.call("_equip_inventory_item", "pistol_mk2")
+	game_hud.call("_equip_inventory_item", "armor_patch")
 	if int(SaveManager.state["player"].get("weapon_damage", 0)) != 42 or int(SaveManager.state["player"].get("armor_level", 0)) != 5:
 		_fail("equipamento de arma ou armadura não foi aplicado.")
 		return

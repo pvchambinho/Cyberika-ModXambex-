@@ -36,6 +36,7 @@ func _default_state() -> Dictionary:
 			],
 			"equipped_weapon": "pistol_mk1",
 			"weapon_damage": 28,
+			"equipped_armor": "",
 			"armor_level": 0,
 			"level": 1,
 			"experience": 0,
@@ -160,6 +161,7 @@ func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
 	player["equipped_weapon"] = str(legacy.get("equipped_weapon", player["equipped_weapon"]))
 	player["weapon_damage"] = 42 if player["equipped_weapon"] == "pistol_mk2" else int(player.get("weapon_damage", 28))
 	player["armor_level"] = maxi(0, int(legacy.get("armor_level", player["armor_level"])))
+	player["equipped_armor"] = "legacy_armor" if int(player["armor_level"]) > 0 else ""
 	player["level"] = clampi(int(legacy.get("level", player["level"])), 1, 999)
 	player["experience"] = clampi(int(legacy.get("xp", player["experience"])), 0, 999999)
 	player["kills"] = maxi(0, int(legacy.get("kills", player["kills"])))
