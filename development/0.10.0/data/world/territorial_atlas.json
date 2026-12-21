@@ -126,91 +126,136 @@
         "id": "palame",
         "name": "Palame",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "southwest",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "santa_rita",
         "name": "Santa Rita",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "west",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "pinheiro",
         "name": "Pinheiro",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "west_southwest",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "avenida",
         "name": "Avenida",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "west",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "bom_jardim",
         "name": "Bom Jardim",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "north_northwest",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "vicentino",
         "name": "Vicentino",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "central",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "bela_vista",
         "name": "Bela Vista",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "north_central",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "cruz",
         "name": "Cruz",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "northwest",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "campos",
         "name": "Campos",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "south",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "castelo_branco",
         "name": "Castelo Branco",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "south_central",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "santos_dumont",
         "name": "Santos Dumont",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "southeast_central",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "suti",
         "name": "Suti",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "southeast",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "centenario",
         "name": "Centenário",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "east",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "zona_de_expansao",
         "name": "Zona de Expansão",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "northeast",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       },
       {
         "id": "sao_jose",
         "name": "São José",
         "zone_id": null,
-        "mapping_status": "pending_verified_cartography"
+        "mapping_status": "pending_verified_cartography",
+        "reference_orientation": "southeast_south",
+        "orientation_evidence": "ufs_figure_06_2022",
+        "orientation_precision": "approximate_visual_reference_not_geometry"
       }
     ]
   },

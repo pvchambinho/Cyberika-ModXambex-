@@ -19,6 +19,12 @@ const EXPECTED_NEIGHBORHOOD_NAMES := [
 	"Santos Dumont", "Suti", "Centenário", "Zona de Expansão", "São José"
 ]
 
+const EXPECTED_REFERENCE_ORIENTATIONS := [
+	"southwest", "west", "west_southwest", "west", "north_northwest",
+	"central", "north_central", "northwest", "south", "south_central",
+	"southeast_central", "southeast", "east", "northeast", "southeast_south"
+]
+
 func _initialize() -> void:
 	var file := FileAccess.open(ATLAS_PATH, FileAccess.READ)
 	if file == null:
@@ -155,6 +161,14 @@ func _initialize() -> void:
 	if ordered_neighborhood_names != EXPECTED_NEIGHBORHOOD_NAMES:
 		_fail("Os nomes dos 15 bairros devem corresponder ao inventário cartográfico documentado.")
 		return
+	for index in range(neighborhoods.size()):
+		var neighborhood: Dictionary = neighborhoods[index]
+		if str(neighborhood.get("reference_orientation", "")) != EXPECTED_REFERENCE_ORIENTATIONS[index]:
+			_fail("Orientação aproximada diverge do registro cartográfico UFS 2022: " + str(neighborhood.get("id", "")))
+			return
+		if str(neighborhood.get("orientation_evidence", "")) != "ufs_figure_06_2022" or str(neighborhood.get("orientation_precision", "")) != "approximate_visual_reference_not_geometry":
+			_fail("Referência de orientação não pode ser tratada como geometria: " + str(neighborhood.get("id", "")))
+			return
 	if neighborhood_ids.has(str(core.get("id", ""))):
 		_fail("O Centro é o núcleo central e não pode ser duplicado como bairro periférico.")
 		return
