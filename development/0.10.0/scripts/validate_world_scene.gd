@@ -245,10 +245,10 @@ func _run() -> void:
 			if not contact.global_position.distance_to(clinic_front.global_position) < 5.0:
 				_fail("Dr. Ícaro precisa permanecer próximo à fachada da clínica.")
 				return
-		for medical_detail in ["ClinicUniform", "ClinicMedicalBadge", "ClinicBadgeCrossHorizontal", "ClinicBadgeCrossVertical", "ClinicPatientTablet"]:
-			if contact.get_node_or_null(medical_detail) == null:
-				_fail("Dr. Ícaro precisa de identificação visual clínica própria: " + medical_detail)
-				return
+			for medical_detail in ["ClinicUniform", "ClinicMedicalBadge", "ClinicBadgeCrossHorizontal", "ClinicBadgeCrossVertical", "ClinicPatientTablet"]:
+				if contact.get_node_or_null(medical_detail) == null:
+					_fail("Dr. Ícaro precisa de identificação visual clínica própria: " + medical_detail)
+					return
 	if not icaro_contact_found:
 		_fail("A clínica visual precisa manter o contato Dr. Ícaro associado.")
 		return
