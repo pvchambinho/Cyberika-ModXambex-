@@ -91,6 +91,8 @@ func apply_damage(amount: int) -> void:
 		death_position = global_position
 		player_data["death_pending"] = true
 		player_data["death_position"] = [death_position.x, death_position.y, death_position.z]
+		# Persist the exact defeat location before the application can be suspended.
+		SaveManager.set_player_transform(scene_id, death_position, visual_root.rotation.y)
 	SaveManager.state["player"] = player_data
 	if not SaveManager.save_game():
 		push_error("PlayerController: não foi possível persistir o estado após dano.")
