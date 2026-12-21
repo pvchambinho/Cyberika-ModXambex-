@@ -283,6 +283,10 @@ func save_game() -> bool:
 	file.store_string(JSON.stringify(state, "\t"))
 	file.flush()
 	file.close()
+	if not _verify_temporary_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_PATH))
+		push_error("SaveManager: arquivo temporário não passou na verificação; salvamento anterior preservado.")
+		return false
 
 	var save_abs := ProjectSettings.globalize_path(SAVE_PATH)
 	var temp_abs := ProjectSettings.globalize_path(TEMP_PATH)
@@ -305,6 +309,18 @@ func save_game() -> bool:
 		return false
 	# Keep the previous valid save as the recovery backup after a successful write.
 	return true
+
+func _verify_temporary_save() -> bool:
+	var temp_file := FileAccess.open(TEMP_PATH, FileAccess.READ)
+	if temp_file == null:
+		return false
+	var parser := JSON.new()
+	var parse_result := parser.parse(temp_file.get_as_text())
+	temp_file.close()
+	if parse_result != OK or not parser.data is Dictionary:
+		return false
+	var candidate: Dictionary = parser.data
+	return int(candidate.get("save_version", -1)) == SAVE_VERSION and candidate.get("player", null) is Dictionary
 
 func set_player_transform(scene_id: String, position: Vector3, rotation_y: float) -> void:
 	if state.is_empty():
