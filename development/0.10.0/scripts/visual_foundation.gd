@@ -828,6 +828,8 @@ func _build_transit_shelter() -> void:
 	front_trim.name = "ShelterFrontCanopyTrim"
 	var rear_trim := _box(shelter, Vector3(4.05, 0.09, 0.12), Vector3(0.0, 2.48, 0.84), metal)
 	rear_trim.name = "ShelterRearCanopyTrim"
+	var canopy_brace := _box(shelter, Vector3(3.35, 0.075, 0.075), Vector3(0.0, 2.43, 0.0), metal)
+	canopy_brace.name = "ShelterCanopyCrossBrace"
 	var left_frame := _box(shelter, Vector3(0.12, 1.48, 0.10), Vector3(-1.78, 1.48, 0.70), metal)
 	left_frame.name = "ShelterLeftGlassFrame"
 	var right_frame := _box(shelter, Vector3(0.12, 1.48, 0.10), Vector3(1.78, 1.48, 0.70), metal)

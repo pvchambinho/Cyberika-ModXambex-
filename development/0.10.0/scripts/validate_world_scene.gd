@@ -428,7 +428,7 @@ func _run() -> void:
 	if shelter_meshes.size() < 20 or transit_shelter.get_node_or_null("TransitRoutePanel") == null or transit_shelter.get_node_or_null("TransitShelterLight") == null:
 		_fail("O abrigo de transporte precisa de cobertura, assento, painel de rotas e iluminação.")
 		return
-	for detail_name in ["ShelterFrontCanopyTrim", "ShelterRearCanopyTrim", "ShelterLeftGlassFrame", "ShelterRightGlassFrame"]:
+	for detail_name in ["ShelterFrontCanopyTrim", "ShelterRearCanopyTrim", "ShelterCanopyCrossBrace", "ShelterLeftGlassFrame", "ShelterRightGlassFrame"]:
 		if transit_shelter.get_node_or_null(detail_name) == null:
 			_fail("Detalhe estrutural ausente no abrigo de transporte: " + detail_name)
 			return
