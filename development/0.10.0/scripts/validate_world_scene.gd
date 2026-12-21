@@ -235,7 +235,7 @@ func _run() -> void:
 		_fail("A clínica do Dr. Ícaro precisa de fachada e colisão física próprias.")
 		return
 	var clinic_front := clinic_fronts[0]
-	if clinic_front.get_node_or_null("ClinicFrontSign") == null or clinic_front.get_node_or_null("ClinicServiceLabel") == null or clinic_front.get_node_or_null("ClinicFrontLight") == null or clinic_front.find_children("*", "MeshInstance3D", true, false).size() < 18:
+	if clinic_front.get_node_or_null("ClinicFrontSign") == null or clinic_front.get_node_or_null("ClinicServiceLabel") == null or clinic_front.get_node_or_null("ClinicFrontLight") == null or clinic_front.find_children("*", "MeshInstance3D", true, false).size() < 20:
 		_fail("A fachada da clínica precisa de identificação, serviços, iluminação e estrutura visual completa.")
 		return
 	var icaro_contact_found := false

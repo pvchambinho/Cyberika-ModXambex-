@@ -1433,6 +1433,14 @@ func _build_clinic_front(parent: Node3D) -> void:
 	_box(clinic, Vector3(1.75, 0.78, 0.08), Vector3(0.0, 1.82, -1.27), glass)
 	_box(clinic, Vector3(0.12, 0.58, 0.06), Vector3(0.0, 1.82, -1.20), pale)
 	_box(clinic, Vector3(0.48, 0.12, 0.06), Vector3(0.0, 1.82, -1.19), pale)
+	# Molduras, sinalização lateral e proteção do visor dão leitura própria à fachada.
+	_box(clinic, Vector3(1.95, 0.1, 0.12), Vector3(0.0, 2.28, -1.18), teal)
+	_box(clinic, Vector3(1.95, 0.1, 0.12), Vector3(0.0, 1.36, -1.18), teal)
+	_box(clinic, Vector3(0.12, 0.95, 0.12), Vector3(-0.98, 1.82, -1.18), frame)
+	_box(clinic, Vector3(0.12, 0.95, 0.12), Vector3(0.98, 1.82, -1.18), frame)
+	# Cruz clínica iluminada como marco visual legível à distância.
+	_box(clinic, Vector3(0.72, 0.14, 0.08), Vector3(1.25, 2.48, 1.64), teal)
+	_box(clinic, Vector3(0.14, 0.72, 0.08), Vector3(1.25, 2.48, 1.64), teal)
 	# Balcão de atendimento e banco de espera.
 	_box(clinic, Vector3(3.25, 0.82, 0.62), Vector3(0.0, 0.48, 0.25), frame)
 	_box(clinic, Vector3(2.9, 0.08, 0.5), Vector3(0.0, 0.93, 0.25), pale)
