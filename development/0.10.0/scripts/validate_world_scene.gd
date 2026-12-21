@@ -70,7 +70,8 @@ func _run() -> void:
 			_fail("Analógico virtual falhou em uma direção cardinal: " + str(check["negative"]))
 			return
 	joystick._update_vector(joystick_center + Vector2(-joystick_radius * 3.0, -joystick_radius * 3.0))
-	if (joystick.get("vector") as Vector2).length() > 1.001:
+	var radial_vector: Vector2 = joystick.get("vector")
+	if radial_vector.length() > 1.001:
 		_fail("Analógico virtual ultrapassou o limite radial ao arrastar além da borda.")
 		return
 	joystick.active = false
