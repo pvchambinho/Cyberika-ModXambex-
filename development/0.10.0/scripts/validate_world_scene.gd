@@ -419,7 +419,7 @@ func _run() -> void:
 	if saved_death_position.size() != 3 or not Vector3(float(saved_death_position[0]), float(saved_death_position[1]), float(saved_death_position[2])).is_equal_approx(Vector3(4.0, 0.0, 2.0)):
 		_fail("Local exato da derrota não foi persistido.")
 		return
-	if not player.call("return_home_after_death"):
+	if not player.call("return_home_after_death", false):
 		_fail("Retorno gratuito à residência falhou.")
 		return
 	await get_tree().process_frame
