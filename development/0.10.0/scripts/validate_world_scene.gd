@@ -220,6 +220,26 @@ func _run() -> void:
 			_fail("Marco de orientação sem identificação de distrito e facção: " + wayfinding_zone)
 			return
 		wayfinding_zones[wayfinding_zone] = true
+	var identity_totems := get_tree().get_nodes_in_group("zone_identity_totems")
+	var totem_zones: Dictionary = {}
+	var expected_crests := {"zone_a":"V","zone_b":"F","zone_c":"N","zone_d":"M"}
+	if identity_totems.size() != 4:
+		_fail("Cada zona precisa de um totem visual de identidade de facção.")
+		return
+	for totem in identity_totems:
+		var totem_zone := str(totem.get_meta("zone_id", ""))
+		if not expected_zones.has(totem_zone) or totem_zones.has(totem_zone):
+			_fail("Totem de identidade associado a zona inválida ou duplicada: " + totem_zone)
+			return
+		var crest := totem.get_node_or_null("FactionCrest") as Label3D
+		var faction_tag := totem.get_node_or_null("FactionTotemLabel") as Label3D
+		if crest == null or faction_tag == null or crest.text != str(expected_crests.get(totem_zone, "")) or faction_tag.text != str(totem.get_meta("faction_name", "")):
+			_fail("Totem sem emblema ou identificação correta da facção: " + totem_zone)
+			return
+		if totem.get_node_or_null("TotemSupport") == null or totem.get_child_count() != 6:
+			_fail("Estrutura visual do totem incompleta: " + totem_zone)
+			return
+		totem_zones[totem_zone] = true
 	if get_tree().get_nodes_in_group("continuous_world_ground").size() != 1 or get_tree().get_nodes_in_group("continuous_world_ground_collision").size() != 1:
 		_fail("A cidade expandida precisa de piso contínuo e colisão física de 150 x 150.")
 		return

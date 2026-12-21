@@ -277,6 +277,7 @@ func _build_continuous_world() -> void:
 		_build_zone_landmark(region, str(zone["id"]), str(zone["name"]), zone["color"])
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
+		_build_zone_identity_totem(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 	# A malha de solo e seus limites são identificáveis para testes e futuras expansões.
 	for ground in get_children():
 		if ground is MeshInstance3D:
@@ -395,6 +396,44 @@ func _build_zone_wayfinding(parent: Node3D, zone_id: String, zone_name: String, 
 	faction_label.outline_size = 3
 	faction_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	wayfinding.add_child(faction_label)
+
+
+func _build_zone_identity_totem(parent: Node3D, zone_id: String, faction_name: String, tint: Color) -> void:
+	# Totem vertical legível à distância: reforça a silhueta e a identidade de cada facção.
+	# É puramente visual, sem corpo físico, colisão ou área de interação.
+	var totem := Node3D.new()
+	totem.name = "IdentityTotem_" + zone_id
+	totem.add_to_group("zone_identity_totems")
+	totem.set_meta("zone_id", zone_id)
+	totem.set_meta("faction_name", faction_name)
+	parent.add_child(totem)
+	var dark := _mat(Color(0.018, 0.028, 0.045), 0.78, 0.32)
+	var glow := _mat(tint.lightened(0.16), 0.24, 0.24, tint * 0.95)
+	var support := _cylinder(totem, 0.16, 3.8, Vector3(0.0, 1.9, -11.5), dark)
+	support.name = "TotemSupport"
+	_box(totem, Vector3(0.82, 1.25, 0.2), Vector3(0.0, 3.05, -11.5), dark)
+	_box(totem, Vector3(0.66, 0.075, 0.08), Vector3(0.0, 3.62, -11.38), glow)
+	_box(totem, Vector3(0.66, 0.075, 0.08), Vector3(0.0, 2.48, -11.38), glow)
+	var crest := Label3D.new()
+	crest.name = "FactionCrest"
+	crest.text = {"zone_a":"V","zone_b":"F","zone_c":"N","zone_d":"M"}.get(zone_id, "?")
+	crest.font_size = 46
+	crest.pixel_size = 0.012
+	crest.position = Vector3(0.0, 3.02, -11.36)
+	crest.modulate = tint.lightened(0.22)
+	crest.outline_size = 7
+	crest.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	totem.add_child(crest)
+	var faction_tag := Label3D.new()
+	faction_tag.name = "FactionTotemLabel"
+	faction_tag.text = faction_name
+	faction_tag.font_size = 9
+	faction_tag.pixel_size = 0.006
+	faction_tag.position = Vector3(0.0, 2.55, -11.35)
+	faction_tag.modulate = Color(0.78, 0.86, 0.96)
+	faction_tag.outline_size = 3
+	faction_tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	totem.add_child(faction_tag)
 
 
 func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, tint: Color) -> void:
