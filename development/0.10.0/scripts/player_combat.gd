@@ -35,8 +35,20 @@ func _attack() -> void:
 		var offset: Vector3 = enemy.global_position - actor.global_position
 		var distance: float = Vector2(offset.x, offset.z).length()
 		var direction: Vector3 = Vector3(offset.x, 0.0, offset.z).normalized()
-		if distance < best_distance and (distance < 0.75 or facing.dot(direction) > 0.15):
+		if distance < best_distance and (distance < 0.75 or facing.dot(direction) > 0.15) and _has_line_of_sight(enemy):
 			best_distance = distance
 			best_target = enemy
 	if is_instance_valid(best_target):
 		best_target.call("take_damage", damage)
+
+
+func _has_line_of_sight(enemy: Node3D) -> bool:
+	# Disparos não atravessam paredes ou estruturas sólidas.
+	var origin := actor.global_position + Vector3.UP * 1.0
+	var destination := enemy.global_position + Vector3.UP * 1.0
+	var query := PhysicsRayQueryParameters3D.create(origin, destination)
+	query.exclude = [actor.get_rid()]
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	var hit := actor.get_world_3d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and hit.get("collider") == enemy

@@ -85,7 +85,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 4.0)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 4.0)
 		visual_root.rotation.y = lerp_angle(visual_root.rotation.y, atan2(-offset.x, -offset.z), minf(delta * 8.0, 1.0))
-		if attack_timer <= 0.0:
+		if attack_timer <= 0.0 and _has_line_of_sight_to_target():
 			attack_timer = attack_interval * float(profile.get("interval", 1.0))
 			_play("attack")
 			if target.has_method("apply_damage"):
@@ -199,3 +199,15 @@ func _defeat() -> void:
 	health = 1
 	_update_health_label()
 	push_warning("EnemyController: recompensa revertida porque o salvamento falhou; inimigo permanece no mundo.")
+
+
+func _has_line_of_sight_to_target() -> bool:
+	# O ataque corpo a corpo também respeita obstáculos do cenário.
+	var origin := global_position + Vector3.UP * 1.0
+	var destination := target.global_position + Vector3.UP * 1.0
+	var query := PhysicsRayQueryParameters3D.create(origin, destination)
+	query.exclude = [get_rid()]
+	query.collide_with_areas = false
+	query.collide_with_bodies = true
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and hit.get("collider") == target
