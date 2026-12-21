@@ -114,6 +114,18 @@ func _run() -> void:
 	if Input.is_action_pressed("move_left") or int(joystick.get("touch_index")) != -1:
 		_fail("Liberação do dedo principal não encerrou o movimento do analógico.")
 		return
+	# Perder foco/pausar o aplicativo não pode deixar movimento ou ações presos.
+	first_touch.pressed = true
+	joystick._gui_input(first_touch)
+	interact_touch.button_down.emit()
+	attack_touch.button_down.emit()
+	if not Input.is_action_pressed("move_left") or not Input.is_action_pressed("interact") or not Input.is_action_pressed("attack"):
+		_fail("Não foi possível preparar os controles ativos para o teste de perda de foco.")
+		return
+	mobile_controls.call("_notification", NOTIFICATION_APPLICATION_FOCUS_OUT)
+	if Input.is_action_pressed("move_left") or Input.is_action_pressed("interact") or Input.is_action_pressed("attack") or int(joystick.get("touch_index")) != -1 or bool(joystick.get("active")):
+		_fail("Perda de foco não liberou todos os controles táteis e eixos de movimento.")
+		return
 	# Os botões táteis devem manter a Input Action pressionada somente durante o toque.
 	interact_touch.button_down.emit()
 	if not Input.is_action_pressed("interact"):
