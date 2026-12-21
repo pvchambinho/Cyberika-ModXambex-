@@ -73,6 +73,14 @@ func _run() -> void:
 	if bodies.size() < 2:
 		_fail("Piso e paredes físicas não foram instanciados.")
 		return
+	var room_lights := get_tree().get_nodes_in_group("home_room_lights")
+	if room_lights.size() != 4:
+		_fail("a residência precisa de quatro focos de luz dedicados, um por cômodo.")
+		return
+	for room_light in room_lights:
+		if not room_light is OmniLight3D or room_light.omni_range < 5.5 or room_light.omni_range > 7.0:
+			_fail("iluminação localizada fora dos limites previstos para dispositivos móveis.")
+			return
 	var furniture_nodes := get_tree().get_nodes_in_group("home_furniture")
 	if furniture_nodes.size() != 1:
 		_fail("Mobiliário 3D original não foi instanciado na residência.")

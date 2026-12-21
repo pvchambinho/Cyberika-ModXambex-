@@ -80,9 +80,45 @@ func _build_shell() -> void:
 	var light := OmniLight3D.new()
 	light.position = Vector3(0, 2.8, 0)
 	light.light_color = Color(0.88, 0.76, 0.58)
-	light.light_energy = 1.2
-	light.omni_range = 16
+	light.light_energy = 0.55
+	light.omni_range = 13
 	add_child(light)
+	_build_room_lighting()
+
+
+func _build_room_lighting() -> void:
+	# Luzes localizadas evitam que os quatro cômodos dependam de um único foco central.
+	var fixtures := [
+		{"name": "Living", "position": Vector3(-5.2, 2.85, -3.4), "color": Color(1.0, 0.78, 0.56)},
+		{"name": "Bedroom", "position": Vector3(-5.2, 2.85, 3.4), "color": Color(1.0, 0.72, 0.52)},
+		{"name": "Kitchen", "position": Vector3(5.1, 2.85, -3.4), "color": Color(0.68, 0.86, 1.0)},
+		{"name": "Bathroom", "position": Vector3(5.1, 2.85, 3.4), "color": Color(0.72, 0.88, 1.0)}
+	]
+	for fixture_data in fixtures:
+		var fixture_name: String = fixture_data["name"]
+		var fixture_position: Vector3 = fixture_data["position"]
+		var fixture_color: Color = fixture_data["color"]
+		var lamp := OmniLight3D.new()
+		lamp.name = fixture_name + "RoomLight"
+		lamp.position = fixture_position
+		lamp.light_color = fixture_color
+		lamp.light_energy = 0.72
+		lamp.omni_range = 6.2
+		lamp.add_to_group("home_room_lights")
+		add_child(lamp)
+		var housing := MeshInstance3D.new()
+		housing.name = fixture_name + "CeilingFixture"
+		var panel := BoxMesh.new()
+		panel.size = Vector3(1.0, 0.09, 0.42)
+		housing.mesh = panel
+		housing.position = fixture_position + Vector3(0, 0.12, 0)
+		var material := StandardMaterial3D.new()
+		material.albedo_color = fixture_color
+		material.emission_enabled = true
+		material.emission = fixture_color
+		material.emission_energy_multiplier = 0.65
+		housing.material_override = material
+		add_child(housing)
 
 func _build_furniture() -> void:
 	# Conjunto original modelado em Blender; malhas visuais e colisões ficam desacopladas.
