@@ -1,8 +1,8 @@
-; Tobias City 0.10.0 — protótipo 3D isométrico independente
+; Tobias City — A Terra do Nunca 0.10.0 — protótipo 3D isométrico independente
 config_version=5
 
 [application]
-config/name="Cyberika: Tobias City 0.10.0 Visual Foundation"
+config/name="Tobias City — A Terra do Nunca"
 run/main_scene="res://scenes/visual_foundation.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
