@@ -2,7 +2,7 @@ name: Validate Tobias City 0.10.0 Visual Foundation
 
 on:
   push:
-    branches: [ development/0.10.0-visual-world-apartment ]
+    branches: [ main, development/0.10.1-full-gameplay-integration ]
     paths:
       - 'development/0.10.0/project.godot'
       - 'development/0.10.0/**/*.gd'
@@ -16,7 +16,7 @@ on:
       - '.github/workflows/build-street-assets.yml'
       - '.github/workflows/validate-0.10.0.yml'
   pull_request:
-    branches: [ development/0.10.0-visual-world-apartment ]
+    branches: [ main ]
     paths:
       - 'development/0.10.0/project.godot'
       - 'development/0.10.0/**/*.gd'
@@ -33,7 +33,7 @@ on:
 
 concurrency:
   group: tobias-city-0-10-validation-v2-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate-godot-project:
