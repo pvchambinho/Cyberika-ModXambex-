@@ -407,18 +407,31 @@ func _run() -> void:
 		_fail("Raider derrotado não foi removido da cena.")
 		return
 	print("WORLD_TEST_STAGE: all search containers validated")
-	# Testa derrota e persistência do ponto de reaparecimento, não apenas a vida em memória.
+	# A derrota registra o estado pendente; o jogador escolhe retornar gratuitamente para casa.
 	player.global_position = Vector3(4.0, 0.0, 2.0)
 	SaveManager.set_player_transform(player.scene_id, player.global_position, 0.0)
 	player.call("apply_damage", 200)
-	var respawn_data: Dictionary = SaveManager.state.get("player", {})
-	if int(respawn_data.get("hp", 0)) != int(respawn_data.get("max_hp", 100)):
-		_fail("Derrota não restaurou a integridade do protagonista.")
+	var defeated_data: Dictionary = SaveManager.state.get("player", {})
+	if int(defeated_data.get("hp", -1)) != 0 or not bool(defeated_data.get("death_pending", false)):
+		_fail("Derrota não registrou HP zero e estado de morte pendente.")
 		return
-	if not SaveManager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 3.0)):
-		_fail("Ponto de reaparecimento não foi gravado no salvamento.")
+	var saved_death_position: Array = defeated_data.get("death_position", [])
+	if saved_death_position.size() != 3 or not Vector3(float(saved_death_position[0]), float(saved_death_position[1]), float(saved_death_position[2])).is_equal_approx(Vector3(4.0, 0.0, 2.0)):
+		_fail("Local exato da derrota não foi persistido.")
 		return
+	if not player.call("return_home_after_death"):
+		_fail("Retorno gratuito à residência falhou.")
+		return
+	await get_tree().process_frame
+	await get_tree().process_frame
 	var expected_respawn_credits := maxi(0, credits_before_respawn - 50)
+	var respawn_data: Dictionary = SaveManager.state.get("player", {})
+	if int(respawn_data.get("hp", 0)) != int(respawn_data.get("max_hp", 100)) or bool(respawn_data.get("death_pending", false)):
+		_fail("Retorno para casa não restaurou a integridade ou manteve morte pendente.")
+		return
+	if str(respawn_data.get("scene_id", "")) != "lagoa_da_porta_home" or not SaveManager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 1.0)):
+		_fail("Ponto de retorno da residência não foi gravado corretamente.")
+		return
 	var actual_respawn_credits := int(respawn_data.get("credits", 0))
 	if actual_respawn_credits != expected_respawn_credits:
 		_fail("Penalidade de derrota divergente: antes=%d, esperado=%d, atual=%d, HP=%d." % [credits_before_respawn, expected_respawn_credits, actual_respawn_credits, int(respawn_data.get("hp", -1))])
@@ -428,11 +441,11 @@ func _run() -> void:
 	var restored_manager: Node = manager_script.new()
 	get_tree().root.add_child(restored_manager)
 	await get_tree().process_frame
-	if not restored_manager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 3.0)):
+	if not restored_manager.get_player_position().is_equal_approx(Vector3(0.0, 0.0, 1.0)) || str(restored_manager.state.get("player", {}).get("scene_id", "")) != "lagoa_da_porta_home":
 		_fail("Ponto de reaparecimento não sobreviveu ao recarregamento do arquivo.")
 		return
 	var restored_player: Dictionary = restored_manager.state.get("player", {})
-	if int(restored_player.get("credits", 0)) != credits_before_respawn - 50 or int(restored_player.get("hp", 0)) != int(restored_player.get("max_hp", 100)):
+	if int(restored_player.get("credits", 0)) != expected_respawn_credits or int(restored_player.get("hp", 0)) != int(restored_player.get("max_hp", 100)):
 		_fail("Vida ou penalidade de 50 Créditos não persistiu após reiniciar o salvamento.")
 		return
 	restored_manager.queue_free()
