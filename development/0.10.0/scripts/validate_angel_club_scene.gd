@@ -29,7 +29,7 @@ func _run() -> void:
 	if str(exit_portal.get("destination_scene_id")) != "lagoa_da_porta_outside":
 		_fail("portal da boate não grava o identificador correto da rua")
 		return
-	var exit_collision := exit_portal.get_node_or_null("CollisionShape3D")
+	var exit_collision := exit_portal.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if exit_collision == null or exit_collision.shape == null:
 		_fail("portal de saída não possui colisão física")
 		return
