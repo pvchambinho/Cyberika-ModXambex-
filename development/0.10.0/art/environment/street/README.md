@@ -7,7 +7,7 @@ All assets in this folder are original procedural models generated with Blender 
 - `street_bench.glb` — public bench with composite slats and metal supports.
 - `public_terminal.glb` — public information / transit terminal with illuminated display and service panel.
 - `StreetMarketStall_Lagus` — original in-scene feira stall with striped canopy, timber counter, produce crates, warm sign lighting and its own collision volume.
-- `TransitShelter_South` — open-sided passenger shelter with rear smoked-glass panel, slatted bench, route display, cyan roof accent, soft lighting and four post collision shapes.
+- `TransitShelter_South` — open-sided passenger shelter with rear smoked-glass panel, slatted bench, route display, cyan roof accent, four framed canopy/glass details, soft lighting and four post collision shapes. The scene validator checks the structural details as well as the visible mesh count.
 - Four original in-scene sidewalk planters add low, heat-tolerant greenery, mineral-colored containers and metal trim at the outer sidewalk edges; each planter has its own collision volume.
 
 ## Generation and validation

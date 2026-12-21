@@ -824,6 +824,14 @@ func _build_transit_shelter() -> void:
 			_cylinder(shelter, 0.065, 2.65, Vector3(x, 1.32, z), metal)
 	_box(shelter, Vector3(4.05, 0.16, 1.82), Vector3(0.0, 2.67, 0.0), metal)
 	_box(shelter, Vector3(3.72, 0.055, 1.52), Vector3(0.0, 2.58, 0.0), cyan)
+	var front_trim := _box(shelter, Vector3(4.05, 0.09, 0.12), Vector3(0.0, 2.48, -0.84), cyan)
+	front_trim.name = "ShelterFrontCanopyTrim"
+	var rear_trim := _box(shelter, Vector3(4.05, 0.09, 0.12), Vector3(0.0, 2.48, 0.84), metal)
+	rear_trim.name = "ShelterRearCanopyTrim"
+	var left_frame := _box(shelter, Vector3(0.12, 1.48, 0.10), Vector3(-1.78, 1.48, 0.70), metal)
+	left_frame.name = "ShelterLeftGlassFrame"
+	var right_frame := _box(shelter, Vector3(0.12, 1.48, 0.10), Vector3(1.78, 1.48, 0.70), metal)
+	right_frame.name = "ShelterRightGlassFrame"
 	# Painel traseiro translúcido e faixa de privacidade em vidro fumê.
 	_box(shelter, Vector3(3.55, 1.45, 0.055), Vector3(0.0, 1.48, 0.70), glass)
 	_box(shelter, Vector3(3.58, 0.10, 0.08), Vector3(0.0, 0.78, 0.66), metal)

@@ -424,8 +424,14 @@ func _run() -> void:
 		_fail("O ponto de ônibus precisa de uma estrutura e colisões próprias.")
 		return
 	var transit_shelter := transit_shelters[0]
-	if transit_shelter.find_children("*", "MeshInstance3D", true, false).size() < 20 or transit_shelter.get_node_or_null("TransitRoutePanel") == null or transit_shelter.get_node_or_null("TransitShelterLight") == null:
+	var shelter_meshes := transit_shelter.find_children("*", "MeshInstance3D", true, false)
+	if shelter_meshes.size() < 20 or transit_shelter.get_node_or_null("TransitRoutePanel") == null or transit_shelter.get_node_or_null("TransitShelterLight") == null:
 		_fail("O abrigo de transporte precisa de cobertura, assento, painel de rotas e iluminação.")
+		return
+	for detail_name in ["ShelterFrontCanopyTrim", "ShelterRearCanopyTrim", "ShelterLeftGlassFrame", "ShelterRightGlassFrame"]:
+		if transit_shelter.get_node_or_null(detail_name) == null:
+			_fail("Detalhe estrutural ausente no abrigo de transporte: " + detail_name)
+			return
 		return
 	var shelter_collision_shapes := transit_shelter_colliders[0].find_children("*", "CollisionShape3D", true, false)
 	if shelter_collision_shapes.size() != 4:
