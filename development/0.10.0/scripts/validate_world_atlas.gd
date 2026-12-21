@@ -126,9 +126,13 @@ func _initialize() -> void:
 		_fail("A política deve proibir geometria viária inventada.")
 		return
 	var target_distribution = mapping_policy.get("target_distribution", [])
-	if typeof(target_distribution) != TYPE_ARRAY or target_distribution != EXPECTED_NEIGHBORHOOD_DISTRIBUTION:
+	if typeof(target_distribution) != TYPE_ARRAY or target_distribution.size() != EXPECTED_NEIGHBORHOOD_DISTRIBUTION.size():
 		_fail("Distribuição-alvo dos 15 bairros deve permanecer 4/4/4/3.")
 		return
+	for index in range(EXPECTED_NEIGHBORHOOD_DISTRIBUTION.size()):
+		if int(target_distribution[index]) != EXPECTED_NEIGHBORHOOD_DISTRIBUTION[index]:
+			_fail("Distribuição-alvo dos 15 bairros deve permanecer 4/4/4/3.")
+			return
 	var home: Dictionary = parsed.get("player_home", {})
 	if home.get("neighborhood_reference", "") != "Lagoa da Porta":
 		_fail("A residência do protagonista deve permanecer em Lagoa da Porta.")
