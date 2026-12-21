@@ -20,6 +20,20 @@ func _run() -> void:
 	if not SaveManager.save_game():
 		_fail("Não foi possível preparar o salvamento limpo do teste de mundo.")
 		return
+	# Um temporário truncado nunca pode substituir o último save válido.
+	var invalid_temp := FileAccess.open("user://tobias_city_save.tmp", FileAccess.WRITE)
+	if invalid_temp == null:
+		_fail("Não foi possível preparar o teste de integridade do arquivo temporário.")
+		return
+	invalid_temp.store_string("{invalid-json")
+	invalid_temp.close()
+	if SaveManager.call("_verify_temporary_save"):
+		_fail("A verificação aceitou um arquivo temporário JSON inválido.")
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.tmp"))
+	if not SaveManager.save_game():
+		_fail("Salvamento válido falhou após rejeitar o temporário corrompido.")
+		return
 	var credits_before := int(SaveManager.state["player"].get("credits", 0))
 	var xp_before := int(SaveManager.state["player"].get("experience", 0))
 	var packed: PackedScene = load("res://scenes/visual_foundation.tscn")
