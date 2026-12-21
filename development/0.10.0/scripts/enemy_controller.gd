@@ -31,6 +31,19 @@ var health_label: Label3D
 @onready var visual_root: Node3D = $VisualRoot
 
 func _ready() -> void:
+	# Valores exportados podem ser alterados por cenas ou ferramentas; normalize-os
+	# antes de iniciar IA, colisões e recompensas para evitar estados inválidos.
+	max_health = maxi(1, max_health)
+	move_speed = maxf(0.1, move_speed)
+	detection_range = maxf(0.5, detection_range)
+	attack_range = maxf(0.25, attack_range)
+	attack_damage = maxi(1, attack_damage)
+	attack_interval = maxf(0.2, attack_interval)
+	xp_reward = maxi(0, xp_reward)
+	credit_reward = maxi(0, credit_reward)
+	patrol_radius = maxf(0.0, patrol_radius)
+	patrol_pause_min = maxf(0.0, patrol_pause_min)
+	patrol_pause_max = maxf(patrol_pause_min, patrol_pause_max)
 	health = max_health
 	patrol_origin = global_position
 	_choose_patrol_destination()
@@ -111,7 +124,10 @@ func _archetype_profile() -> Dictionary:
 			return {"speed": 1.28, "detection": 1.08, "range": 0.88, "damage": 1.12, "interval": 0.82}
 		"roadblocker":
 			return {"speed": 0.78, "detection": 0.95, "range": 1.18, "damage": 1.18, "interval": 1.15}
+		"raider":
+			return {"speed": 1.0, "detection": 1.0, "range": 1.0, "damage": 1.0, "interval": 1.0}
 		_:
+			# Arquétipos desconhecidos permanecem no perfil-base, sem quebrar a IA.
 			return {"speed": 1.0, "detection": 1.0, "range": 1.0, "damage": 1.0, "interval": 1.0}
 
 func _patrol(delta: float) -> void:
