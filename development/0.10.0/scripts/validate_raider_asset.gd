@@ -42,6 +42,12 @@ func _initialize() -> void:
 	if float(enemy.get("hit_stun_left")) <= 0.0:
 		_fail("Dano não letal não iniciou a reação de hit-stun.")
 		return
+	if str(enemy.get("current_animation")) != "hit":
+		_fail("Dano não letal não iniciou o clip visual de impacto.")
+		return
+	if int(enemy.get("health")) <= 0 or not enemy.is_in_group("enemies"):
+		_fail("A reação de impacto removeu ou derrotou indevidamente o inimigo.")
+		return
 	enemy.queue_free()
 	await process_frame
 	print("RAIDER_COMBAT_OK: non-lethal hit reduces health and starts hit-stun.")
