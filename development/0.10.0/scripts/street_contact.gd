@@ -85,7 +85,9 @@ func interact_with_contact() -> int:
 	elif not contact_id.is_empty():
 		# Contatos de serviços também avançam a campanha quando a missão está ativa.
 		changed = MissionManager.report_event("contact_" + contact_id, 1)
-	var hud := get_tree().get_first_node_in_group("game_hud")
+	var hud: Node = null
+	if is_inside_tree():
+		hud = get_tree().get_first_node_in_group("game_hud")
 	if is_instance_valid(hud) and hud.has_method("open_contact"):
 		hud.call("open_contact", contact_id)
 	return changed
