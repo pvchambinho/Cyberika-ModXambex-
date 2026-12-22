@@ -3,6 +3,7 @@ config_version=5
 
 [application]
 config/name="Tobias City — A Terra do Nunca"
+config/icon="res://assets/tobias_city_icon.svg"
 run/main_scene="res://scenes/visual_foundation.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
