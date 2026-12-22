@@ -101,10 +101,44 @@ func _run() -> void:
 		return
 	# Uma chamada tardia após a saída do alcance não pode iniciar uma transição
 	# nem acessar um protagonista que já não está associado à porta.
+	var portal_prompt := exit_portal.get("prompt") as Label3D
+	if portal_prompt == null or portal_prompt.visible:
+		_fail("Instrução da porta deve iniciar oculta.")
+		return
+	var invalid_portal_body := CharacterBody3D.new()
+	add_child(invalid_portal_body)
+	exit_portal.call("_on_body_entered", invalid_portal_body)
+	if exit_portal.get("nearby_player") != null:
+		_fail("Porta residencial aceitou corpo que não pertence ao grupo player.")
+		invalid_portal_body.queue_free()
+		return
+	invalid_portal_body.queue_free()
+	exit_portal.call("_process", 0.0)
+	if portal_prompt.visible:
+		_fail("Corpo inválido exibiu a instrução de interação da porta.")
+		return
+	exit_portal.call("_on_body_entered", player)
+	exit_portal.call("_process", 0.0)
+	if exit_portal.get("nearby_player") != player or not portal_prompt.visible:
+		_fail("Protagonista próximo não ativou a instrução de interação da porta.")
+		return
+	exit_portal.call("_on_body_exited", player)
+	exit_portal.call("_process", 0.0)
+	if exit_portal.get("nearby_player") != null or portal_prompt.visible:
+		_fail("Saída do alcance não ocultou a instrução da porta.")
+		return
 	exit_portal.call("_transition")
 	if bool(exit_portal.get("transition_started")):
 		_fail("Porta iniciou uma transição sem protagonista próximo.")
 		return
+	exit_portal.set("nearby_player", player)
+	exit_portal.set("transition_started", true)
+	exit_portal.call("_transition")
+	if exit_portal.get("nearby_player") != player or not bool(exit_portal.get("transition_started")):
+		_fail("Guarda de transição duplicada alterou inesperadamente o estado da porta.")
+		return
+	exit_portal.set("nearby_player", null)
+	exit_portal.set("transition_started", false)
 	var router_script: Script = load("res://scripts/scene_router.gd")
 	if router_script == null:
 		_fail("Roteador de cenas não foi encontrado.")
