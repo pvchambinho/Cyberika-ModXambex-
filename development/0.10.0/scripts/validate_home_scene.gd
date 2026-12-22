@@ -256,7 +256,7 @@ func _run() -> void:
 	if kitchen_station == null or not kitchen_station.has_method("_open_workshop"):
 		_fail("Bancada de fabricação residencial não foi instanciada ou perdeu sua integração.")
 		return
-	var kitchen_prompt := kitchen_station.get_node_or_null("Label3D") as Label3D
+	var kitchen_prompt := kitchen_station.get("prompt") as Label3D
 	if kitchen_prompt == null or kitchen_prompt.text != "E — USAR BANCADA" or kitchen_prompt.visible:
 		_fail("Bancada residencial não inicializou a instrução de interação oculta.")
 		return
