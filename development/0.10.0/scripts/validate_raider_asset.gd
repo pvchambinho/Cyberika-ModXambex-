@@ -29,7 +29,9 @@ func _initialize() -> void:
 			return
 		validated_clips += 1
 	print("RAIDER_ASSET_OK: %d meshes, rig and %d clips with duration and tracks." % [meshes.size(), validated_clips])
-	model.queue_free()
+	# O GLB não foi anexado à árvore; libere-o imediatamente para não deixar
+	# um Node órfão aguardando uma fila de exclusão que depende do SceneTree.
+	model.free()
 	await process_frame
 
 	# Dano não letal deve reduzir vida, iniciar hit-stun e produzir reação direcional.
@@ -53,23 +55,36 @@ func _initialize() -> void:
 	if health_label.font == null:
 		_fail("Fonte do rótulo de vida é nula; fonte compartilhada: " + str(enemy.get("combat_label_font")))
 		return
+	await RenderingServer.frame_post_draw
+	var shared_font: Font = health_label.font
+	if _label_has_rendered_geometry(health_label):
+		# O teste precisa rejeitar também uma fonte ausente, não apenas aceitar
+		# qualquer objeto Font não nulo.
+		health_label.font = null
+		if _label_has_rendered_geometry(health_label):
+			_fail("Teste negativo aceitou Label3D sem fonte.")
+			return
+		health_label.font = shared_font
+	else:
+		_fail("HealthLabel não gerou geometria 3D de glifos no renderer ativo.")
+		return
 	enemy.call("_set_melee_telegraph", true)
 	var melee_label := enemy.get_node_or_null("MeleeWindupTelegraph") as Label3D
-	if melee_label == null or melee_label.font == null:
-		_fail("Telegráfico corpo a corpo foi criado sem fonte renderizável.")
+	if melee_label == null or not _label_has_rendered_geometry(melee_label):
+		_fail("Telegráfico corpo a corpo não gerou geometria 3D de glifos.")
 		return
 	enemy.call("_set_melee_telegraph", false)
 	enemy.call("_set_ranged_telegraph", true)
 	var ranged_label := enemy.get_node_or_null("RangedWindupTelegraph") as Label3D
-	if ranged_label == null or ranged_label.font == null:
-		_fail("Telegráfico à distância foi criado sem fonte renderizável.")
+	if ranged_label == null or not _label_has_rendered_geometry(ranged_label):
+		_fail("Telegráfico à distância não gerou geometria 3D de glifos.")
 		return
 	enemy.call("_set_ranged_telegraph", false)
 	var initial_health := int(enemy.get("health"))
 	enemy.call("take_damage", 10, attacker.global_position)
 	var damage_labels := enemy.find_children("DamageNumber", "Label3D", true, false)
-	if damage_labels.size() != 1 or (damage_labels[0] as Label3D).font == null:
-		_fail("Indicador flutuante de dano foi criado sem fonte renderizável.")
+	if damage_labels.size() != 1 or not _label_has_rendered_geometry(damage_labels[0] as Label3D):
+		_fail("Indicador flutuante de dano não gerou geometria 3D de glifos.")
 		return
 	if int(enemy.get("health")) != initial_health - 10:
 		_fail("Dano não letal não reduziu a vida do raider corretamente.")
@@ -116,6 +131,16 @@ func _initialize() -> void:
 	await process_frame
 	print("RAIDER_COMBAT_OK: hit-stun, hit animation, directional knockback and death animation.")
 	quit(0)
+
+func _label_has_rendered_geometry(label: Label3D) -> bool:
+	if not is_instance_valid(label) or label.font == null or label.text.is_empty():
+		return false
+	var glyph_size := label.font.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.font_size)
+	if glyph_size.x <= 0.0 or glyph_size.y <= 0.0:
+		return false
+	# Label3D expõe o AABB da malha que o renderer gerou para os glifos.
+	var bounds := label.get_aabb()
+	return bounds.size.x > 0.0 and bounds.size.y > 0.0 and bounds.size.z >= 0.0
 
 func _fail(message: String) -> void:
 	push_error("RAIDER_ASSET_VALIDATION_FAILED: " + message)
