@@ -5,7 +5,9 @@ const ATLAS_PATH := "res://data/world/territorial_atlas.json"
 const EXPECTED_ZONES := ["zone_a", "zone_b", "zone_c", "zone_d"]
 const EXPECTED_ZONE_NAMES := ["Zona A", "Zona B", "Zona C", "Zona D"]
 const EXPECTED_FACTIONS := ["faction_a", "faction_b", "faction_c", "faction_d"]
+const EXPECTED_FACTION_NAMES := ["Consórcio Vértice", "Liga da Ferrugem", "Coletivo Nébula", "Clã da Maré"]
 const EXPECTED_GANGS := ["gang_a1", "gang_a2", "gang_b1", "gang_b2", "gang_c1", "gang_c2", "gang_d1", "gang_d2"]
+const EXPECTED_GANG_NAMES := ["Cães de Vidro", "Linha de Choque", "Forja Baixa", "Martelo Cinza", "Sinal Fantasma", "Máscaras de Dados", "Cais Seco", "Dentes do Rio"]
 const EXPECTED_NEIGHBORHOOD_DISTRIBUTION := [4, 4, 4, 3]
 
 const EXPECTED_NEIGHBORHOOD_IDS := [
@@ -88,6 +90,9 @@ func _initialize() -> void:
 		if faction_id.is_empty() or faction_ids.has(faction_id):
 			_fail("ID de facção vazio ou duplicado: " + faction_id)
 			return
+		if faction_id != EXPECTED_FACTIONS[faction_index] or str(faction.get("name", "")) != EXPECTED_FACTION_NAMES[faction_index]:
+			_fail("Identidade ou nome canônico de facção divergente: " + faction_id)
+			return
 		faction_ids[faction_id] = true
 		var dominant_zone := str(faction.get("dominant_zone_id", ""))
 		if dominant_zone != EXPECTED_ZONES[faction_index] or not zone_ids.has(dominant_zone):
@@ -106,12 +111,16 @@ func _initialize() -> void:
 
 	var gang_ids_seen: Dictionary = {}
 	var gang_counts: Dictionary = {}
-	for gang in gangs:
+	for gang_index in range(gangs.size()):
+		var gang: Dictionary = gangs[gang_index]
 		var gang_id := str(gang.get("id", ""))
 		var zone_id := str(gang.get("zone_id", ""))
 		var faction_id := str(gang.get("faction_id", ""))
 		if gang_id.is_empty() or gang_ids_seen.has(gang_id):
 			_fail("ID de gangue vazio ou duplicado: " + gang_id)
+			return
+		if gang_id != EXPECTED_GANGS[gang_index] or str(gang.get("name", "")) != EXPECTED_GANG_NAMES[gang_index]:
+			_fail("Identidade ou nome canônico de gangue divergente: " + gang_id)
 			return
 		if not zone_ids.has(zone_id) or not faction_ids.has(faction_id):
 			_fail("Gangue com vínculo territorial inválido: " + gang_id)
