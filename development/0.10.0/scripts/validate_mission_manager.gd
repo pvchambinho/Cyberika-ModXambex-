@@ -201,6 +201,12 @@ func _run() -> void:
 	if extreme_snapshot[0].get("status", "") != "ready" or str(extreme_snapshot[0].get("objectives", [])[0]) != "Saqueadores derrotados: 3/3":
 		_fail("quantidade extrema corrompeu o progresso ou não concluiu o objetivo")
 		return
+	# XP e HP corrompidos próximos ao limite de int64 não podem transbordar durante o level-up.
+	var extreme_player := {"level": 1, "experience": 9223372036854775807, "max_hp": 9223372036854775807, "hp": 9223372036854775807}
+	MissionManager._grant_experience(extreme_player, 9223372036854775807)
+	if int(extreme_player.get("level", 0)) != 999 or int(extreme_player.get("experience", -1)) != 0 or int(extreme_player.get("max_hp", 0)) > MissionManager.MAX_PLAYER_HP:
+		_fail("recompensa extrema de XP ou HP ultrapassou os limites seguros da campanha")
+		return
 	# Simula um save 0.9.3 que já concluiu o contrato principal.
 	SaveManager.new_game()
 	var legacy_world: Dictionary = SaveManager.state.get("world", {})
