@@ -736,6 +736,30 @@ func _run() -> void:
 	if not contact_ids.has("maya") or not contact_ids.has("dr_icaro") or not contact_ids.has("razor"):
 		_fail("os três contatos da campanha 0.9.3 não foram preservados.")
 		return
+	# Os três contatos devem responder somente à proximidade do protagonista.
+	var non_player_contact_body := Node3D.new()
+	for contact in contacts:
+		var contact_prompt := contact.get("prompt") as Label3D
+		if contact_prompt == null:
+			_fail("Contato sem instrução visual de interação: " + str(contact.get("contact_id")))
+			return
+		contact.call("_on_body_exited", player)
+		if bool(contact.get("nearby_player")) or contact_prompt.visible:
+			_fail("Contato iniciou com proximidade ou prompt preso: " + str(contact.get("contact_id")))
+			return
+		contact.call("_on_body_entered", non_player_contact_body)
+		if bool(contact.get("nearby_player")) or contact_prompt.visible:
+			_fail("Contato aceitou entidade que não é o protagonista: " + str(contact.get("contact_id")))
+			return
+		contact.call("_on_body_entered", player)
+		if not bool(contact.get("nearby_player")) or not contact_prompt.visible:
+			_fail("Contato não exibiu interação ao aproximar o protagonista: " + str(contact.get("contact_id")))
+			return
+		contact.call("_on_body_exited", player)
+		if bool(contact.get("nearby_player")) or contact_prompt.visible:
+			_fail("Contato não ocultou interação ao afastar o protagonista: " + str(contact.get("contact_id")))
+			return
+	non_player_contact_body.free()
 	var economy_panel := hud.get_node_or_null("EconomyServicesPanel")
 	var maya_node: Node = null
 	for contact in contacts:
