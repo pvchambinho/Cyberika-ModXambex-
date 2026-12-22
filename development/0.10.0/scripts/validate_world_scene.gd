@@ -726,7 +726,7 @@ func _run() -> void:
 	# Painéis roláveis devem caber em paisagem 960x540 e retrato 360x640.
 	var inventory_panel := hud.get_node_or_null("InventoryPanel") as PanelContainer
 	var economy_panel := hud.get_node_or_null("EconomyServicesPanel") as PanelContainer
-	var inventory_scroll := hud.get_node_or_null("InventoryPanel/InventoryMargin/InventoryScroll") as ScrollContainer
+	var inventory_scroll := hud.find_child("InventoryScroll", true, false) as ScrollContainer
 	var economy_scroll := hud.get_node_or_null("EconomyServicesPanel/EconomyMargin/EconomyScroll") as ScrollContainer
 	if inventory_panel == null or economy_panel == null or inventory_scroll == null or economy_scroll == null:
 		_fail("HUD não expõe painéis e áreas de rolagem para validação responsiva.")
