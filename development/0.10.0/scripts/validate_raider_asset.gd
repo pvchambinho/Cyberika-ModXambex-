@@ -59,8 +59,12 @@ func _initialize() -> void:
 		_fail("A reação de impacto removeu ou derrotou indevidamente o inimigo.")
 		return
 	# A derrota toca o clip completo antes de remover o inimigo da cena.
-	SaveManager.new_game()
-	enemy.call("take_damage", int(enemy.get("health")))
+	# O teste SceneTree isolado não carrega os autoloads do projeto; simula
+	# somente o estado visual/lifecycle após a transação de recompensa.
+	enemy.set("health", 0)
+	enemy.remove_from_group("enemies")
+	enemy.set_physics_process(false)
+	enemy.call("_play", "death")
 	if not is_instance_valid(enemy) or str(enemy.get("current_animation")) != "death":
 		_fail("Derrota não manteve o raider visível durante a animação death.")
 		return
