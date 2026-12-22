@@ -99,6 +99,12 @@ func _run() -> void:
 	if exit_portal.destination_spawn.distance_to(Vector3(0, 0, 3)) > 0.01 or exit_portal.prompt_text.is_empty():
 		_fail("Ponto de chegada ou instrução de interação da saída residencial inválido.")
 		return
+	# Uma chamada tardia após a saída do alcance não pode iniciar uma transição
+	# nem acessar um protagonista que já não está associado à porta.
+	exit_portal.call("_transition")
+	if bool(exit_portal.get("transition_started")):
+		_fail("Porta iniciou uma transição sem protagonista próximo.")
+		return
 	var router_script: Script = load("res://scripts/scene_router.gd")
 	if router_script == null:
 		_fail("Roteador de cenas não foi encontrado.")
