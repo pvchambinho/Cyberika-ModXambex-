@@ -168,6 +168,38 @@ func _build_architectural_details() -> void:
 	_block(details, Vector3(0.12, 0.10, 5.2), Vector3(-2.0, 1.58, -4.3), amber)
 	_block(details, Vector3(0.12, 0.10, 4.0), Vector3(-2.0, 1.58, 4.8), amber)
 
+	# Têxteis de piso e detalhes funcionais de parede individualizam cada cômodo.
+	var living_rug := _block(details, Vector3(2.65, 0.035, 1.65), Vector3(-5.15, 0.035, -3.45), Color(0.22, 0.13, 0.16))
+	living_rug.name = "LivingTextileRug"
+	_block(details, Vector3(2.35, 0.018, 0.055), Vector3(-5.15, 0.062, -4.18), Color(0.72, 0.42, 0.24))
+	_block(details, Vector3(2.35, 0.018, 0.055), Vector3(-5.15, 0.062, -2.72), Color(0.72, 0.42, 0.24))
+	var bedroom_mat := _block(details, Vector3(2.45, 0.035, 1.25), Vector3(-5.25, 0.035, 1.05), Color(0.16, 0.22, 0.29))
+	bedroom_mat.name = "BedroomWovenMat"
+	for stripe_index in range(5):
+		_block(details, Vector3(0.055, 0.018, 1.12), Vector3(-6.15 + float(stripe_index) * 0.45, 0.062, 1.05), Color(0.62, 0.43, 0.27))
+	var kitchen_runner := _block(details, Vector3(1.0, 0.035, 2.5), Vector3(7.45, 0.035, -2.0), Color(0.18, 0.27, 0.29))
+	kitchen_runner.name = "KitchenFloorRunner"
+	for tile_index in range(4):
+		_block(details, Vector3(0.82, 0.012, 0.035), Vector3(7.45, 0.06, -2.9 + float(tile_index) * 0.58), Color(0.74, 0.53, 0.31))
+	var bathroom_mat := _block(details, Vector3(1.45, 0.035, 0.85), Vector3(6.0, 0.035, 5.8), Color(0.22, 0.34, 0.36))
+	bathroom_mat.name = "BathroomBathMat"
+	# Faixa de revestimento cerâmico na parede da cozinha.
+	var backsplash := _block(details, Vector3(3.0, 0.72, 0.055), Vector3(6.45, 1.55, -6.82), Color(0.19, 0.31, 0.34))
+	backsplash.name = "KitchenCeramicBacksplash"
+	for tile_x in range(5):
+		_block(details, Vector3(0.025, 0.68, 0.018), Vector3(5.25 + float(tile_x) * 0.6, 1.55, -6.78), Color(0.58, 0.66, 0.62))
+	# Espelho e moldura no banheiro, sem interferir na área de interação da bancada.
+	var mirror_frame := _block(details, Vector3(1.28, 1.05, 0.10), Vector3(4.55, 2.05, 6.82), Color(0.10, 0.16, 0.21))
+	mirror_frame.name = "BathroomMirrorFrame"
+	var mirror := _block(details, Vector3(1.08, 0.85, 0.035), Vector3(4.55, 2.05, 6.75), Color(0.26, 0.48, 0.56))
+	mirror.name = "BathroomMirrorSurface"
+	# Quadro original de paisagem urbana sobre a parede da sala.
+	var city_art_frame := _block(details, Vector3(1.55, 0.95, 0.09), Vector3(-5.2, 2.15, -6.72), Color(0.09, 0.12, 0.18))
+	city_art_frame.name = "LivingCityArtFrame"
+	_block(details, Vector3(1.35, 0.75, 0.025), Vector3(-5.2, 2.15, -6.66), Color(0.08, 0.25, 0.34))
+	_block(details, Vector3(0.42, 0.25, 0.018), Vector3(-5.48, 2.12, -6.64), Color(0.77, 0.39, 0.22))
+	_block(details, Vector3(0.38, 0.36, 0.018), Vector3(-4.98, 2.22, -6.64), Color(0.34, 0.61, 0.65))
+
 func _build_furniture() -> void:
 	# Conjunto original modelado em Blender; malhas visuais e colisões ficam desacopladas.
 	var packed: PackedScene = load("res://art/environment/home/home_furniture.glb")
