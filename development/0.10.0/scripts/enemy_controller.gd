@@ -33,6 +33,10 @@ var melee_telegraph_elapsed := 0.0
 var hit_stun_left := 0.0
 const HIT_STUN_DURATION := 0.24
 const HIT_KNOCKBACK_SPEED := 3.4
+const MAX_SAFE_BALANCE := 9223372036854775807
+
+func _can_add_nonnegative(current: int, amount: int) -> bool:
+	return current >= 0 and amount >= 0 and amount <= MAX_SAFE_BALANCE - current
 var patrol_origin: Vector3
 var patrol_destination: Vector3
 var patrol_pause_left := 0.0
