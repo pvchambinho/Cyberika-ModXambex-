@@ -145,6 +145,22 @@ func _run() -> void:
 	if not second.deposit_inventory_item("scrap", 2) or second.get_inventory_quantity("scrap") != 1:
 		_fail("depósito do inventário no armazenamento falhou")
 		return
+	# Failed persistence must roll back both sides of each residential transfer.
+	second.set("save_write_blocked", true)
+	var transfer_state_before: Dictionary = second.state.duplicate(true)
+	if second.withdraw_home_item("medkit", 1):
+		_fail("retirada residencial ignorou bloqueio de gravação")
+		return
+	if second.state != transfer_state_before:
+		_fail("retirada residencial não reverteu o estado após falha de gravação")
+		return
+	if second.deposit_inventory_item("scrap", 1):
+		_fail("depósito residencial ignorou bloqueio de gravação")
+		return
+	if second.state != transfer_state_before:
+		_fail("depósito residencial não reverteu o estado após falha de gravação")
+		return
+	second.set("save_write_blocked", false)
 	DirAccess.remove_absolute(save_path)
 	DirAccess.remove_absolute(backup_path)
 	var legacy_file := FileAccess.open("user://tobias_city_save.json", FileAccess.WRITE)
