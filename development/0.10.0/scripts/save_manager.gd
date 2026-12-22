@@ -7,6 +7,7 @@ const TEMP_PATH := "user://tobias_city_save.tmp"
 const BACKUP_PATH := "user://tobias_city_save.bak"
 const LEGACY_BACKUP_PATH := "user://tobias_city_save.0.9.3.bak"
 const SAVE_VERSION := 2
+const MAX_ITEM_QUANTITY := 9223372036854775807
 
 var state: Dictionary = {}
 var save_write_blocked := false
@@ -357,7 +358,10 @@ func store_home_item(item_id: String, quantity: int = 1) -> bool:
 	var storage: Array = home.get("storage", [])
 	for item in storage:
 		if item is Dictionary and item.get("id", "") == item_id:
-			item["quantity"] = int(item.get("quantity", 0)) + quantity
+			var available := int(item.get("quantity", 0))
+			if available <= 0 or available > MAX_ITEM_QUANTITY or quantity > MAX_ITEM_QUANTITY - available:
+				return false
+			item["quantity"] = available + quantity
 			home["storage"] = storage
 			state["home"] = home
 			return true
@@ -378,7 +382,7 @@ func take_home_item(item_id: String, quantity: int = 1) -> bool:
 		var item = storage[index]
 		if item is Dictionary and item.get("id", "") == item_id:
 			var available := int(item.get("quantity", 0))
-			if available < quantity:
+			if available <= 0 or available > MAX_ITEM_QUANTITY or available < quantity:
 				return false
 			available -= quantity
 			if available == 0:
@@ -404,7 +408,10 @@ func add_inventory_item(item_id: String, quantity: int = 1) -> bool:
 	var inventory: Array = player.get("inventory", [])
 	for item in inventory:
 		if item is Dictionary and item.get("id", "") == item_id:
-			item["quantity"] = int(item.get("quantity", 0)) + quantity
+			var available := int(item.get("quantity", 0))
+			if available <= 0 or available > MAX_ITEM_QUANTITY or quantity > MAX_ITEM_QUANTITY - available:
+				return false
+			item["quantity"] = available + quantity
 			player["inventory"] = inventory
 			state["player"] = player
 			return true
