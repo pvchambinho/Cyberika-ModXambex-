@@ -25,6 +25,10 @@ func _ready() -> void:
 		animator.animation_finished.connect(_on_animation_finished)
 		_set_loop(idle_animation)
 		_set_loop(walk_animation)
+		_set_loop(run_animation)
+		_set_one_shot(attack_animation)
+		_set_one_shot(hit_animation)
+		_set_one_shot(death_animation)
 		_play(idle_animation)
 
 func _physics_process(_delta: float) -> void:
@@ -47,6 +51,10 @@ func _physics_process(_delta: float) -> void:
 func _set_loop(clip: StringName) -> void:
 	if animator.has_animation(clip):
 		animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+
+func _set_one_shot(clip: StringName) -> void:
+	if animator.has_animation(clip):
+		animator.get_animation(clip).loop_mode = Animation.LOOP_NONE
 
 func _play(clip: StringName) -> void:
 	if not animator.has_animation(clip) or current_clip == clip:
