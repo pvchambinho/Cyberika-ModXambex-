@@ -257,20 +257,24 @@ func _run() -> void:
 		_fail("Bancada de fabricação residencial não foi instanciada ou perdeu sua integração.")
 		return
 	var kitchen_prompt := kitchen_station.get_node_or_null("Label3D") as Label3D
-	# A sobreposição física inicial pode registrar o protagonista antes deste teste isolado.
-	# Limpa apenas o estado de proximidade para verificar exclusivamente a entidade inválida.
+	if kitchen_prompt == null or kitchen_prompt.text != "E — USAR BANCADA" or kitchen_prompt.visible:
+		_fail("Bancada residencial não inicializou a instrução de interação oculta.")
+		return
+	# Isola os testes de callback do sinal físico para impedir que a sobreposição
+	# inicial do protagonista interfira na verificação de rejeição de entidades.
+	kitchen_station.set("monitoring", false)
+	await get_tree().physics_frame
 	kitchen_station.set("nearby_player", null)
-	kitchen_station.call("_process", 0.0)
 	var non_player_body := Node3D.new()
 	kitchen_station.call("_on_body_entered", non_player_body)
-	kitchen_station.call("_process", 0.0)
-	if kitchen_prompt == null or kitchen_station.get("nearby_player") != null or kitchen_prompt.visible:
+	if kitchen_station.get("nearby_player") != null:
 		_fail("Bancada residencial aceitou uma entidade que não é o protagonista.")
 		non_player_body.free()
 		return
 	non_player_body.free()
-	if kitchen_prompt == null or kitchen_prompt.text != "E — USAR BANCADA" or kitchen_prompt.visible:
-		_fail("Bancada residencial não inicializou a instrução de interação oculta.")
+	kitchen_station.call("_process", 0.0)
+	if kitchen_prompt.visible:
+		_fail("Entidade inválida exibiu a instrução de interação da bancada.")
 		return
 	kitchen_station.call("_on_body_entered", player)
 	kitchen_station.call("_process", 0.0)
@@ -282,6 +286,7 @@ func _run() -> void:
 	if kitchen_station.get("nearby_player") != null or kitchen_prompt.visible:
 		_fail("Saída do alcance não ocultou a instrução da bancada.")
 		return
+	kitchen_station.set("monitoring", true)
 	if not bool(kitchen_station.call("_open_workshop")):
 		_fail("Bancada residencial não encontrou o HUD para abrir a fabricação.")
 		return
