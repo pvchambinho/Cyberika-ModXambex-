@@ -1839,19 +1839,32 @@ func _build_camera() -> void:
 
 func _build_hud() -> void:
 	var layer := CanvasLayer.new()
+	layer.name = "VisualFoundationHeader"
 	add_child(layer)
 	var title := Label.new()
+	title.name = "CityTitle"
 	title.text = "TOBIAS CITY  //  CENTRO + QUATRO ZONAS — 0.10.0"
 	title.position = Vector2(28, 22)
 	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", Color(0.58, 0.91, 1.0))
 	layer.add_child(title)
 	var hint := Label.new()
+	hint.name = "ExplorationHint"
 	hint.text = "EXPLORE A CIDADE • ENFRENTE AMEAÇAS • DESCUBRA NOVOS LUGARES"
 	hint.position = Vector2(28, 54)
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(0.82, 0.84, 0.91))
 	layer.add_child(hint)
+	get_viewport().size_changed.connect(_layout_visual_header.bind(title, hint))
+	_layout_visual_header(title, hint)
+
+
+func _layout_visual_header(title: Label, hint: Label) -> void:
+	# O HUD de campanha ocupa o topo em telas estreitas; ocultar o cabeçalho
+	# evita sobreposição com vida, inventário e controles móveis.
+	var compact_layout := get_viewport().get_visible_rect().size.x < 720.0
+	title.visible = not compact_layout
+	hint.visible = not compact_layout
 
 
 func _spawn_raider() -> void:
