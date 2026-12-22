@@ -377,8 +377,17 @@ func _update_health_label() -> void:
 func _defeat() -> void:
 	# Uma derrota concede XP, créditos, progresso de missão e pontos do Anjo
 	# como uma única transação. Se o save falhar, nenhum prêmio parcial fica em memória.
-	var previous_state: Dictionary = SaveManager.state.duplicate(true)
-	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
+	var save_manager := get_node_or_null("/root/SaveManager")
+	var mission_manager := get_node_or_null("/root/MissionManager")
+	var angel_manager := get_node_or_null("/root/AngelGameManager")
+	var premium_manager := get_node_or_null("/root/PremiumPassManager")
+	if save_manager == null or mission_manager == null or angel_manager == null or premium_manager == null:
+		push_warning("EnemyController: serviços de progressão indisponíveis; derrota cancelada.")
+		health = 1
+		_update_health_label()
+		return
+	var previous_state: Dictionary = save_manager.get("state").duplicate(true)
+	var player: Dictionary = save_manager.get("state").get("player", {}).duplicate(true)
 	player["experience"] = int(player.get("experience", 0)) + xp_reward
 	player["credits"] = int(player.get("credits", 0)) + credit_reward
 	player["kills"] = int(player.get("kills", 0)) + 1
@@ -391,15 +400,16 @@ func _defeat() -> void:
 		player["hp"] = int(player.get("max_hp", 100))
 	player["experience"] = xp
 	player["level"] = level
-	SaveManager.state["player"] = player
-	MissionManager.report_event("raider_defeated", 1, false)
+	save_manager.set("state", save_manager.get("state"))
+	save_manager.get("state")["player"] = player
+	mission_manager.call("report_event", "raider_defeated", 1, false)
 	if not gang_id.is_empty():
 		MissionManager.report_event("gang_defeated_" + gang_id, 1, false)
-	AngelGameManager.add_points(25, "enemy elimination", false)
-	PremiumPassManager.add_progress(xp_reward, "combat", false)
+	angel_manager.call("add_points", 25, "enemy elimination", false)
+	premium_manager.call("add_progress", xp_reward, "combat", false)
 	if randf() < 0.55:
-		SaveManager.add_inventory_item("scrap", 1)
-	if SaveManager.save_game():
+		save_manager.call("add_inventory_item", "scrap", 1)
+	if save_manager.call("save_game"):
 		# A derrota permanece visível até o clip terminar; a colisão e o alvo
 		# de combate são removidos imediatamente para impedir dano/recompensa duplicados.
 		remove_from_group("enemies")
@@ -414,7 +424,7 @@ func _defeat() -> void:
 		else:
 			queue_free()
 		return
-	SaveManager.state = previous_state
+	save_manager.set("state", previous_state)
 	health = 1
 	_update_health_label()
 	push_warning("EnemyController: recompensa revertida porque o salvamento falhou; inimigo permanece no mundo.")
