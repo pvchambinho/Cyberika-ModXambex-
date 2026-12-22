@@ -1421,6 +1421,24 @@ func _build_transit_shelter() -> void:
 	board_label.modulate = Color(0.62, 0.94, 1.0)
 	board_label.outline_size = 3
 	departure_board.add_child(board_label)
+	# Sinalização de acesso livre destaca a entrada frontal e mantém o corredor desobstruído.
+	var access_panel := Node3D.new()
+	access_panel.name = "TransitAccessibilitySign"
+	access_panel.position = Vector3(1.42, 1.62, -0.78)
+	access_panel.add_to_group("transit_accessibility_signs")
+	shelter.add_child(access_panel)
+	_box(access_panel, Vector3(0.78, 0.94, 0.12), Vector3.ZERO, board_frame)
+	var access_display := _box(access_panel, Vector3(0.62, 0.66, 0.035), Vector3(0.0, 0.0, -0.075), board_glass)
+	access_display.name = "TransitAccessibilityDisplay"
+	var access_label := Label3D.new()
+	access_label.name = "TransitAccessibilityText"
+	access_label.text = "ACESSO\\nLIVRE"
+	access_label.font_size = 13
+	access_label.pixel_size = 0.0055
+	access_label.position = Vector3(0.0, 0.0, -0.105)
+	access_label.modulate = Color(0.58, 0.96, 0.82)
+	access_label.outline_size = 3
+	access_panel.add_child(access_label)
 	var solar_strip := _box(shelter, Vector3(2.65, 0.045, 0.62), Vector3(0.0, 2.79, 0.0), board_glass)
 	solar_strip.name = "TransitShelterSolarStrip"
 	for solar_line in range(4):
