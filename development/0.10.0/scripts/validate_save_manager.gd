@@ -44,6 +44,32 @@ func _run() -> void:
 	if int(numeric_player.get("credits", 0)) != 321 or int(numeric_pass.get("xp", 0)) != 125 or int(numeric_pass.get("level", 0)) != 1:
 		_fail("normalização descartou valores numéricos JSON decodificados como float")
 		return
+	# Residential storage rejects invalid requests and enforces unique-slot capacity.
+	var storage_probe: Node = manager_script.new()
+	root.add_child(storage_probe)
+	await process_frame
+	storage_probe.new_game()
+	var storage_before: Array = storage_probe.get_home_storage()
+	if storage_probe.store_home_item("", 1) or storage_probe.store_home_item("   ", 1) or storage_probe.store_home_item("medkit", 0) or storage_probe.store_home_item("medkit", -1):
+		_fail("armazenamento aceitou identificador vazio ou quantidade inválida")
+		return
+	if storage_probe.get_home_storage() != storage_before:
+		_fail("solicitação inválida alterou o armazenamento residencial")
+		return
+	for slot_index in range(40):
+		if not storage_probe.store_home_item("capacity_probe_%02d" % slot_index, 1):
+			_fail("armazenamento recusou um slot válido antes de atingir a capacidade")
+			return
+	if storage_probe.store_home_item("capacity_overflow", 1):
+		_fail("armazenamento excedeu a capacidade de 40 slots únicos")
+		return
+	if storage_probe.store_home_item("capacity_probe_00", 2) != true or int(storage_probe.get_home_storage()[0].get("quantity", 0)) != 3:
+		_fail("armazenamento não permitiu empilhar itens em um slot já existente")
+		return
+	if storage_probe.get_home_storage().size() != 40:
+		_fail("operação de capacidade alterou a quantidade de slots")
+		return
+	storage_probe.queue_free()
 	first.set_player_transform("lagoa_da_porta_home", Vector3(12.5, 0.0, -7.25), 1.2)
 	first.set_currency(1250, 3, 9)
 	if not first.store_home_item("medkit", 4):
