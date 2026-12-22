@@ -257,6 +257,14 @@ func _run() -> void:
 		_fail("Bancada de fabricação residencial não foi instanciada ou perdeu sua integração.")
 		return
 	var kitchen_prompt := kitchen_station.get_node_or_null("Label3D") as Label3D
+	var non_player_body := Node3D.new()
+	kitchen_station.call("_on_body_entered", non_player_body)
+	kitchen_station.call("_process", 0.0)
+	if kitchen_station.get("nearby_player") != null or kitchen_prompt.visible:
+		_fail("Bancada residencial aceitou uma entidade que não é o protagonista.")
+		non_player_body.free()
+		return
+	non_player_body.free()
 	if kitchen_prompt == null or kitchen_prompt.text != "E — USAR BANCADA" or kitchen_prompt.visible:
 		_fail("Bancada residencial não inicializou a instrução de interação oculta.")
 		return
