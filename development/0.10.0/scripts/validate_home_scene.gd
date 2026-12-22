@@ -250,6 +250,17 @@ func _run() -> void:
 		_fail("Ponto de descanso junto à cama não foi instanciado.")
 		return
 	SaveManager.new_game()
+	var full_health_player: Dictionary = SaveManager.state["player"].duplicate(true)
+	full_health_player["hp"] = int(full_health_player.get("max_hp", 100))
+	SaveManager.state["player"] = full_health_player
+	rest_station.call("_rest")
+	var full_health_prompt := rest_station.get("prompt") as Label3D
+	if full_health_prompt == null or full_health_prompt.text != "INTEGRIDADE JÁ ESTÁ COMPLETA":
+		_fail("descanso em integridade completa não informou corretamente que a recuperação é desnecessária.")
+		return
+	if int(SaveManager.state["home"].get("last_rest_unix", 0)) != 0:
+		_fail("descanso sem necessidade consumiu o intervalo persistente.")
+		return
 	var injured_player: Dictionary = SaveManager.state["player"].duplicate(true)
 	injured_player["hp"] = 42
 	SaveManager.state["player"] = injured_player
