@@ -204,9 +204,11 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 	for numeric_field in ["xp", "level"]:
 		if not _is_integer_number(premium_pass.get(numeric_field, null)) or int(premium_pass.get(numeric_field, -1)) < 0:
 			return false
+	if int(premium_pass.get("xp", -1)) > 5000 or int(premium_pass.get("level", -1)) > 50:
+		return false
 	if typeof(premium_pass.get("premium_unlocked", null)) != TYPE_BOOL:
 		return false
-	if not _is_nonempty_string_array(premium_pass.get("claimed_free", null)) or not _is_nonempty_string_array(premium_pass.get("claimed_premium", null)):
+	if not _is_valid_claimed_levels(premium_pass.get("claimed_free", null)) or not _is_valid_claimed_levels(premium_pass.get("claimed_premium", null)):
 		return false
 	var angel_game: Dictionary = payload["angel_game"]
 	for numeric_field in ["points", "shared_points"]:
@@ -219,6 +221,19 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 		return false
 	if not _is_nonempty_string_array(angel_game.get("searched_spots", null)):
 		return false
+	return true
+
+func _is_valid_claimed_levels(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	var seen: Dictionary = {}
+	for entry in value:
+		if not _is_integer_number(entry):
+			return false
+		var level := int(entry)
+		if level < 1 or level > 50 or seen.has(level):
+			return false
+		seen[level] = true
 	return true
 
 func _is_nonempty_string_array(value: Variant) -> bool:
