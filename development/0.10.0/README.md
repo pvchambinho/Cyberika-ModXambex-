@@ -28,3 +28,7 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 - O APK atual é uma prévia visual debug, não o APK final de lançamento.
 
 Abra esta pasta como projeto separado no Godot 4.3. O renderer Compatibility é mantido até benchmark comparativo em aparelhos Android reais. A branch `development/0.9.3-save-progression` deve permanecer preservada até a migração, regressão e aceitação final da 0.10.0.
+
+## Critérios de conclusão 0.10.1
+
+A aprovação dos workflows automatizados não substitui testes em aparelho Android físico, revisão de áudio/licenças, validação cartográfica nem aceitação visual. Os portões e evidências exigidos para o acabamento final estão registrados em [`docs/0.10.1-finalization-gates.md`](../../docs/0.10.1-finalization-gates.md). A prévia Android debug não é build release e não comprova desempenho em dispositivo real.
