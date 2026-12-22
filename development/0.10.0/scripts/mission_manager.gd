@@ -164,7 +164,7 @@ func claim_reward(mission_id: String) -> bool:
 	player["hypercoins"] = maxi(0, int(player.get("hypercoins", 0)) + int(rewards.get("hypercoins", 0)))
 	player["angel_tokens"] = maxi(0, int(player.get("angel_tokens", 0)) + int(rewards.get("angel_tokens", 0)))
 	var mission_xp := maxi(0, int(rewards.get("xp", 0)))
-	_grant_experience(player, mission_xp)
+	grant_experience(player, mission_xp)
 	if mission_xp > 0 and not PremiumPassManager.add_progress(mission_xp, "mission:" + mission_id, false):
 		SaveManager.state = previous_state
 		return false
@@ -191,7 +191,7 @@ func claim_reward(mission_id: String) -> bool:
 		return false
 	return true
 
-func _grant_experience(player: Dictionary, amount: int) -> void:
+func grant_experience(player: Dictionary, amount: int) -> void:
 	var level := clampi(int(player.get("level", 1)), 1, MAX_CAMPAIGN_LEVEL)
 	var current_threshold := level * 100
 	var experience := clampi(int(player.get("experience", 0)), 0, current_threshold - 1)
