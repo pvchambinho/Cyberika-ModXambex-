@@ -201,6 +201,35 @@ func _build_architectural_details() -> void:
 	_block(details, Vector3(0.42, 0.25, 0.018), Vector3(-5.48, 2.12, -6.64), Color(0.77, 0.39, 0.22))
 	_block(details, Vector3(0.38, 0.36, 0.018), Vector3(-4.98, 2.22, -6.64), Color(0.34, 0.61, 0.65))
 
+
+	# Complementos de ambientação: vegetação interna e toalheiro do banheiro.
+	# Mantêm-se fora dos pontos de interação e não acrescentam colisões.
+	var plant_pot := _block(details, Vector3(0.52, 0.48, 0.52), Vector3(-8.05, 0.24, -5.45), Color(0.30, 0.19, 0.14))
+	plant_pot.name = "LivingPlantPot"
+	var plant_stem := MeshInstance3D.new()
+	plant_stem.name = "LivingPlantStem"
+	var stem_mesh := CylinderMesh.new()
+	stem_mesh.top_radius = 0.07
+	stem_mesh.bottom_radius = 0.09
+	stem_mesh.height = 0.82
+	plant_stem.mesh = stem_mesh
+	plant_stem.position = Vector3(-8.05, 0.86, -5.45)
+	plant_stem.material_override = _material(Color(0.20, 0.34, 0.22))
+	details.add_child(plant_stem)
+	var plant_crown := MeshInstance3D.new()
+	plant_crown.name = "LivingPlantFoliage"
+	var crown_mesh := SphereMesh.new()
+	crown_mesh.radius = 0.48
+	crown_mesh.height = 0.88
+	plant_crown.mesh = crown_mesh
+	plant_crown.position = Vector3(-8.05, 1.35, -5.45)
+	plant_crown.material_override = _material(Color(0.18, 0.38, 0.25))
+	details.add_child(plant_crown)
+	var towel_rail := _block(details, Vector3(1.25, 0.07, 0.07), Vector3(7.75, 1.65, 6.78), Color(0.48, 0.55, 0.59))
+	towel_rail.name = "BathroomTowelRail"
+	var folded_towel := _block(details, Vector3(0.82, 0.10, 0.48), Vector3(7.75, 1.52, 6.70), Color(0.72, 0.78, 0.76))
+	folded_towel.name = "BathroomFoldedTowel"
+
 func _build_furniture() -> void:
 	# Conjunto original modelado em Blender; malhas visuais e colisões ficam desacopladas.
 	var packed: PackedScene = load("res://art/environment/home/home_furniture.glb")
