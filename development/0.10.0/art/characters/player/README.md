@@ -22,10 +22,10 @@ Usar nomes estáveis e sem espaços para facilitar retargeting:
 Clips mínimos:
 - `idle` — integrado ao controlador.
 - `walk` — integrado ao controlador.
-- `run` — presente no GLB; integração de seleção pendente.
+- `run` — seleção integrada quando a velocidade supera o limite de caminhada.
 - `attack` — presente no GLB; seleção visual integrada ao controlador.
-- `hit` — presente no GLB; reação ainda pendente.
-- `death` — presente no GLB; reação ainda pendente.
+- `hit` — reação integrada ao receber dano não fatal.
+- `death` — reação integrada ao entrar em estado de derrota; `idle` retorna ao reviver.
 
 Adicionar `interact`, `dodge` e animações específicas de armas em iterações posteriores. Importar os clips no AnimationPlayer/AnimationTree; evitar lógica de animação baseada em deslocar vértices por script.
 
