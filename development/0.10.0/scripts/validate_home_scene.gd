@@ -257,6 +257,10 @@ func _run() -> void:
 		_fail("Bancada de fabricação residencial não foi instanciada ou perdeu sua integração.")
 		return
 	var kitchen_prompt := kitchen_station.get_node_or_null("Label3D") as Label3D
+	# A sobreposição física inicial pode registrar o protagonista antes deste teste isolado.
+	# Limpa apenas o estado de proximidade para verificar exclusivamente a entidade inválida.
+	kitchen_station.set("nearby_player", null)
+	kitchen_station.call("_process", 0.0)
 	var non_player_body := Node3D.new()
 	kitchen_station.call("_on_body_entered", non_player_body)
 	kitchen_station.call("_process", 0.0)
