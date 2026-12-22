@@ -65,6 +65,15 @@ func _run() -> void:
 	if player_animator.current_animation != "attack":
 		_fail("Controlador não conseguiu reproduzir a animação attack do protagonista.")
 		return
+	SaveManager.new_game()
+	player.call("apply_damage", 10)
+	if player_animator.current_animation != "hit":
+		_fail("Dano recebido não acionou a animação hit do protagonista.")
+		return
+	animation_controller.call("play_idle")
+	if player_animator.current_animation != "idle":
+		_fail("Controlador não conseguiu retornar de hit para idle.")
+		return
 	var portals := home.find_children("*", "Area3D", true, false)
 	if portals.is_empty():
 		_fail("Porta de saída não foi instanciada.")
@@ -284,6 +293,9 @@ func _run() -> void:
 	SaveManager.state["player"] = death_test_player
 	player.global_position = Vector3(2.0, 0.0, -1.0)
 	player.call("apply_damage", 20)
+	if player_animator.current_animation != "death":
+		_fail("Derrota não acionou a animação death do protagonista.")
+		return
 	if not bool(player.get("is_dead")) or int(SaveManager.state["player"].get("hp", -1)) != 0 or not bool(SaveManager.state["player"].get("death_pending", false)):
 		_fail("derrota não congelou o protagonista ou não persistiu o estado de morte.")
 		return
@@ -298,6 +310,9 @@ func _run() -> void:
 		return
 	if not bool(player.call("revive_at_death")):
 		_fail("reviver no local falhou mesmo com Hypercoins suficientes.")
+		return
+	if player_animator.current_animation != "idle":
+		_fail("Reviver não restaurou a animação idle do protagonista.")
 		return
 	var revived_player: Dictionary = SaveManager.state["player"]
 	if int(revived_player.get("hypercoins", -1)) != 1 or int(revived_player.get("hp", 0)) != int(revived_player.get("max_hp", 100)) or bool(revived_player.get("death_pending", false)):
