@@ -401,9 +401,16 @@ func _defeat() -> void:
 	var current_state: Dictionary = save_manager.get("state")
 	var previous_state: Dictionary = current_state.duplicate(true)
 	var player: Dictionary = current_state.get("player", {}).duplicate(true)
+	var current_credits := int(player.get("credits", 0))
+	var current_kills := int(player.get("kills", 0))
+	if not _can_add_nonnegative(current_credits, credit_reward) or not _can_add_nonnegative(current_kills, 1):
+		health = 1
+		_update_health_label()
+		push_warning("EnemyController: recompensa cancelada para proteger saldos inteiros inválidos ou saturados.")
+		return
 	mission_manager.call("grant_experience", player, xp_reward)
-	player["credits"] = int(player.get("credits", 0)) + credit_reward
-	player["kills"] = int(player.get("kills", 0)) + 1
+	player["credits"] = current_credits + credit_reward
+	player["kills"] = current_kills + 1
 	current_state["player"] = player
 	save_manager.set("state", current_state)
 	mission_manager.call("report_event", "raider_defeated", 1, false)
