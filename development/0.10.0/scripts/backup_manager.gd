@@ -186,8 +186,9 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 			return false
 	var home: Dictionary = payload["home"]
 	var storage: Variant = home.get("storage", null)
-	if not storage is Array:
+	if not storage is Array or storage.size() > 40:
 		return false
+	var storage_ids: Dictionary = {}
 	for stored_item in storage:
 		if not stored_item is Dictionary:
 			return false
@@ -195,6 +196,10 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 			return false
 		if not _is_integer_number(stored_item.get("quantity", null)) or int(stored_item.get("quantity", 0)) <= 0:
 			return false
+		var storage_id := str(stored_item.get("id", "")).strip_edges()
+		if storage_ids.has(storage_id):
+			return false
+		storage_ids[storage_id] = true
 	var world: Dictionary = payload["world"]
 	if not _is_nonempty_string_array(world.get("completed_missions", null)) or not _is_nonempty_string_array(world.get("discovered_locations", null)):
 		return false
