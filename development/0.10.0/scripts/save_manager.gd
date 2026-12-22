@@ -429,7 +429,7 @@ func remove_inventory_item(item_id: String, quantity: int = 1) -> bool:
 		var item = inventory[index]
 		if item is Dictionary and item.get("id", "") == item_id:
 			var available := int(item.get("quantity", 0))
-			if available < quantity:
+			if available <= 0 or available > MAX_ITEM_QUANTITY or available < quantity:
 				return false
 			available -= quantity
 			if available == 0:
