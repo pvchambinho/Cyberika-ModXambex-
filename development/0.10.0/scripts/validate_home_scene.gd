@@ -260,7 +260,7 @@ func _run() -> void:
 	var non_player_body := Node3D.new()
 	kitchen_station.call("_on_body_entered", non_player_body)
 	kitchen_station.call("_process", 0.0)
-	if kitchen_station.get("nearby_player") != null or kitchen_prompt.visible:
+	if kitchen_prompt == null or kitchen_station.get("nearby_player") != null or kitchen_prompt.visible:
 		_fail("Bancada residencial aceitou uma entidade que não é o protagonista.")
 		non_player_body.free()
 		return
