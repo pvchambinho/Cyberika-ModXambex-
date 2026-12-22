@@ -129,11 +129,11 @@ func _build_architectural_details() -> void:
 	details.name = "HomeArchitecturalDetails"
 	details.add_to_group("home_architectural_details")
 	add_child(details)
-	var trim := _material(Color(0.12, 0.15, 0.18))
-	var warm_wood := _material(Color(0.34, 0.22, 0.15))
-	var stone := _material(Color(0.29, 0.31, 0.33))
-	var ceramic := _material(Color(0.38, 0.42, 0.44))
-	var amber := _material(Color(0.72, 0.43, 0.20))
+	var trim := Color(0.12, 0.15, 0.18)
+	var warm_wood := Color(0.34, 0.22, 0.15)
+	var stone := Color(0.29, 0.31, 0.33)
+	var ceramic := Color(0.38, 0.42, 0.44)
+	var amber := Color(0.72, 0.43, 0.20)
 	# Rodapés contínuos nas paredes externas e nas divisórias internas.
 	_block(details, Vector3(17.5, 0.18, 0.10), Vector3(0.0, 0.12, 6.82), trim)
 	_block(details, Vector3(0.10, 0.18, 13.5), Vector3(-8.82, 0.12, 0.0), trim)
