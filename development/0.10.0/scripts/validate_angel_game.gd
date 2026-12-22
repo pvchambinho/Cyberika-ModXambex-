@@ -104,8 +104,55 @@ func _run() -> void:
 	if int(SaveManager.state["player"].get("angel_tokens", 0)) != 27 or SaveManager.get_inventory_quantity("medkit") != 3:
 		_fail("compra exclusiva não atualizou fichas e inventário")
 		return
+	# Balances near signed int64 maximum must reject additions atomically.
+	var original_state: Dictionary = SaveManager.state.duplicate(true)
+	var overflow_state: Dictionary = SaveManager.state.duplicate(true)
+	var overflow_angel: Dictionary = overflow_state.get("angel_game", {}).duplicate(true)
+	overflow_angel["points"] = 9223372036854775807
+	overflow_state["angel_game"] = overflow_angel
+	SaveManager.state = overflow_state.duplicate(true)
+	var before_overflow_points: Dictionary = SaveManager.state.duplicate(true)
+	if AngelGameManager.add_points(1, "int64_overflow") or SaveManager.state != before_overflow_points:
+		_fail("pontuação permitiu overflow int64 ou alterou o estado ao rejeitar")
+		return
+	if AngelGameManager.search_spot("overflow_points_spot", "bin") or SaveManager.state != before_overflow_points:
+		_fail("busca permitiu overflow na pontuação ou deixou mutação parcial")
+		return
+	var credit_overflow_state: Dictionary = original_state.duplicate(true)
+	var credit_player: Dictionary = credit_overflow_state.get("player", {}).duplicate(true)
+	credit_player["credits"] = 9223372036854775807
+	credit_overflow_state["player"] = credit_player
+	SaveManager.state = credit_overflow_state
+	var before_credit_overflow: Dictionary = SaveManager.state.duplicate(true)
+	if AngelGameManager.search_spot("overflow_credits_spot", "container") or SaveManager.state != before_credit_overflow:
+		_fail("busca permitiu overflow de Créditos ou deixou mutação parcial")
+		return
+	var token_overflow_state: Dictionary = original_state.duplicate(true)
+	var token_angel: Dictionary = token_overflow_state.get("angel_game", {}).duplicate(true)
+	token_angel["points"] = 1000
+	token_angel["personal_claimed"] = false
+	token_overflow_state["angel_game"] = token_angel
+	var token_player: Dictionary = token_overflow_state.get("player", {}).duplicate(true)
+	token_player["angel_tokens"] = 9223372036854775807
+	token_overflow_state["player"] = token_player
+	SaveManager.state = token_overflow_state
+	var before_token_overflow: Dictionary = SaveManager.state.duplicate(true)
+	if AngelGameManager.claim_reward("personal") or SaveManager.state != before_token_overflow:
+		_fail("resgate permitiu overflow de Fichas do Arcanjo ou mutação parcial")
+		return
+	var shop_overflow_state: Dictionary = original_state.duplicate(true)
+	var shop_player: Dictionary = shop_overflow_state.get("player", {}).duplicate(true)
+	shop_player["angel_tokens"] = 20
+	shop_player["credits"] = 9223372036854775807
+	shop_overflow_state["player"] = shop_player
+	SaveManager.state = shop_overflow_state
+	var before_shop_overflow: Dictionary = SaveManager.state.duplicate(true)
+	if AngelGameManager.purchase_exclusive_reward("component_crate") or SaveManager.state != before_shop_overflow:
+		_fail("loja exclusiva permitiu overflow de Créditos ou mutação parcial")
+		return
+	SaveManager.state = original_state
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://tobias_city_save.json"))
-	print("ANGEL_GAME_OK: offline score, local ranking, weekly rewards, search and exclusive shop.")
+	print("ANGEL_GAME_OK: offline score, local ranking, weekly rewards, search, exclusive shop and int64 overflow guards.")
 	quit(0)
 
 func _fail(message: String) -> void:
