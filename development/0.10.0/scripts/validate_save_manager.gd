@@ -13,6 +13,42 @@ func _run() -> void:
 	if first.get_inventory_quantity("medkit") != 2 or first.get_inventory_quantity("scrap") != 3:
 		_fail("inventário inicial da campanha não foi configurado")
 		return
+	# Stack arithmetic must reject signed 64-bit overflow without mutating state.
+	var max_item_quantity: int = 9223372036854775807
+	var overflow_player: Dictionary = first.state.get("player", {}).duplicate(true)
+	var overflow_inventory: Array = overflow_player.get("inventory", []).duplicate(true)
+	overflow_inventory[0]["quantity"] = max_item_quantity - 2
+	overflow_player["inventory"] = overflow_inventory
+	first.state["player"] = overflow_player
+	if not first.add_inventory_item("medkit", 2) or first.get_inventory_quantity("medkit") != max_item_quantity:
+		_fail("inventário não aceitou corretamente o limite inteiro válido")
+		return
+	var inventory_at_limit: Dictionary = first.state.duplicate(true)
+	if first.add_inventory_item("medkit", 1) or first.state != inventory_at_limit:
+		_fail("inventário permitiu overflow ou alterou o estado após rejeitar a soma")
+		return
+	var overflow_home: Dictionary = first.state.get("home", {}).duplicate(true)
+	overflow_home["storage"] = [{"id": "overflow_probe", "quantity": max_item_quantity}]
+	first.state["home"] = overflow_home
+	var home_at_limit: Dictionary = first.state.duplicate(true)
+	if first.store_home_item("overflow_probe", 1) or first.state != home_at_limit:
+		_fail("armazenamento residencial permitiu overflow ou alterou o estado após rejeitar a soma")
+		return
+	var corrupt_player: Dictionary = first.state.get("player", {}).duplicate(true)
+	var corrupt_inventory: Array = corrupt_player.get("inventory", []).duplicate(true)
+	corrupt_inventory[0]["quantity"] = -1
+	corrupt_player["inventory"] = corrupt_inventory
+	first.state["player"] = corrupt_player
+	if first.remove_inventory_item("medkit", 1):
+		_fail("inventário permitiu consumir uma pilha com quantidade corrompida")
+		return
+	var corrupt_home: Dictionary = first.state.get("home", {}).duplicate(true)
+	corrupt_home["storage"] = [{"id": "corrupt_probe", "quantity": -1}]
+	first.state["home"] = corrupt_home
+	if first.take_home_item("corrupt_probe", 1):
+		_fail("armazenamento residencial permitiu retirar uma pilha com quantidade corrompida")
+		return
+	first.new_game()
 	# Nested save fields with the wrong JSON type must be reset safely,
 	# while valid sibling progress is preserved.
 	var malformed_save: Dictionary = {
