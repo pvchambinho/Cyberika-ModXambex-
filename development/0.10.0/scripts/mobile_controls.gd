@@ -148,5 +148,5 @@ func _style(color: Color) -> StyleBoxFlat:
 	return style
 
 func _exit_tree() -> void:
-	for action in ["move_left", "move_right", "move_up", "move_down", "interact", "attack"]:
+	for action in ["move_left", "move_right", "move_up", "move_down", "interact", "attack", "run"]:
 		Input.action_release(action)
