@@ -726,6 +726,7 @@ func _run() -> void:
 	if str(hud.call("get_region_name", Vector3.ZERO)) != "CENTRO" or str(hud.call("get_region_name", Vector3(50.0, 0.0, 0.0))) != "ZONA LESTE" or str(hud.call("get_region_name", Vector3(0.0, 0.0, -50.0))) != "ZONA NORTE":
 		_fail("HUD não identifica corretamente o Centro e as zonas cardeais.")
 		return
+	var player := world.get_node_or_null("Player")
 	var contacts := get_tree().get_nodes_in_group("street_contacts")
 	if contacts.size() != 3:
 		_fail("a rua precisa apresentar Maya, Dr. Ícaro e Razor como contatos interativos.")
@@ -801,7 +802,6 @@ func _run() -> void:
 	for patrol in get_tree().get_nodes_in_group("faction_gang_members"):
 		if patrol is Node:
 			patrol.set_physics_process(false)
-	var player := world.get_node_or_null("Player")
 	var raider := world.get_node_or_null("Raider_Street_01")
 	if player == null or raider == null:
 		_fail("Protagonista ou raider não apareceu na rua.")
