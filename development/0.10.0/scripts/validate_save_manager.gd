@@ -326,6 +326,27 @@ func _run() -> void:
 	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
 		_fail("BackupManager aceitou nível de jogador acima do limite")
 		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	var malformed_home: Dictionary = malformed_backup.get("home", {}).duplicate(true)
+	malformed_home["storage"] = [{"id": "medkit", "quantity": 0}]
+	malformed_backup["home"] = malformed_home
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou quantidade inválida no armazenamento residencial")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	var malformed_world: Dictionary = malformed_backup.get("world", {}).duplicate(true)
+	malformed_world["completed_missions"] = ["mission_intro", ""]
+	malformed_backup["world"] = malformed_world
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou identificador vazio no progresso de missões")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	var malformed_angel: Dictionary = malformed_backup.get("angel_game", {}).duplicate(true)
+	malformed_angel["searched_spots"] = ["container_01", 42]
+	malformed_backup["angel_game"] = malformed_angel
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou tipo inválido no histórico de contentores")
+		return
 	save_singleton.call("set_currency", 111, 1, 1)
 	if not bool(backup_manager.call("restore_backup", protected_filename)):
 		_fail("restauração do backup válido falhou: " + str(backup_manager.get("last_error")))
