@@ -215,6 +215,18 @@ def build_residential():
             panel_y = 0.35 + float(row) * 1.05
             cube("LagoaResidential | photovoltaic panel", (panel_x, panel_y, h+0.34), (0.92, 0.82, 0.07), GLASS, 0.025)
             cube("LagoaResidential | photovoltaic cell line", (panel_x, panel_y, h+0.385), (0.78, 0.025, 0.012), CYAN, 0.004)
+    # Utility riser and floor markers make the residential block read as a lived-in building.
+    for z in [0.8, 1.8, 2.8, 3.8, 4.8, 5.8, 6.8, 7.8, 8.8, 9.8]:
+        cylinder("LagoaResidential | rainwater downpipe", (4.38, front-0.34, z), 0.055, 1.0, STEEL)
+    for z in [3.55, 6.65, 9.75]:
+        cube("LagoaResidential | floor number plate", (3.55, front-0.22, z), (0.42, 0.10, 0.26), METAL, 0.018)
+        text_mesh(str(int((z + 0.5) / 3.1)), (3.43, front-0.30, z-0.07), 0.18, AMBER, "LagoaResidential | floor number")
+    # Slim planter ledges add a warm residential cue without changing the footprint.
+    for x in [-2.75, 0.0, 2.75]:
+        cube("LagoaResidential | balcony planter ledge", (x, front-1.08, 4.35), (1.05, 0.22, 0.12), METAL, 0.025)
+        for leaf_x in [-0.32, 0.0, 0.32]:
+            cylinder("LagoaResidential | balcony planter foliage", (x+leaf_x, front-1.08, 4.58), 0.10, 0.38, FABRIC)
+
     export_objects(start, OUT / "lagoa_residential.glb")
 
 
