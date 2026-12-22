@@ -139,8 +139,10 @@ func _read_backup(path: String) -> Dictionary:
 	if not payload is Dictionary or not _valid_save_payload(payload):
 		return {"valid": false}
 	var stored_checksum := str(envelope.get("checksum", ""))
+	if stored_checksum.length() != 64 or not stored_checksum.is_valid_hex_number():
+		return {"valid": false}
 	var calculated_checksum := _checksum(payload)
-	if stored_checksum.is_empty() or calculated_checksum.is_empty() or stored_checksum != calculated_checksum:
+	if calculated_checksum.is_empty() or stored_checksum != calculated_checksum:
 		return {"valid": false}
 	return {
 		"valid": true,
