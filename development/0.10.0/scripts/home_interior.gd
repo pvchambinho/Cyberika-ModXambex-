@@ -47,7 +47,7 @@ func _solid_block(parent: Node3D, size: Vector3, position: Vector3, color: Color
 	collision.position = position
 	parent.add_child(collision)
 
-func _block(parent: Node3D, size: Vector3, position: Vector3, color: Color) -> void:
+func _block(parent: Node3D, size: Vector3, position: Vector3, color: Color) -> MeshInstance3D:
 	var mesh := BoxMesh.new()
 	mesh.size = size
 	var instance := MeshInstance3D.new()
@@ -55,6 +55,7 @@ func _block(parent: Node3D, size: Vector3, position: Vector3, color: Color) -> v
 	instance.position = position
 	instance.material_override = _material(color)
 	parent.add_child(instance)
+	return instance
 
 func _build_shell() -> void:
 	var floor := StaticBody3D.new()
