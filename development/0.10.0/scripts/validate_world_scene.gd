@@ -860,6 +860,17 @@ func _run() -> void:
 		_fail("falha de save na derrota não reverteu recompensas nem preservou o inimigo")
 		return
 	SaveManager.save_write_blocked = false
+	var overflow_state: Dictionary = SaveManager.state.duplicate(true)
+	var overflow_player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
+	overflow_player["credits"] = 9223372036854775807
+	SaveManager.state["player"] = overflow_player
+	var before_overflow_defeat: Dictionary = SaveManager.state.duplicate(true)
+	combat.set("cooldown_left", 0.0)
+	combat.call("_attack")
+	if int(raider.get("health")) != 1 or SaveManager.state != before_overflow_defeat:
+		_fail("derrota permitiu overflow de Créditos ou deixou recompensa parcial")
+		return
+	SaveManager.state = overflow_state
 	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
 	# A derrota agora preserva o corpo durante o clip death; validar a remoção
