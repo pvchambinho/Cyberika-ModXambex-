@@ -1401,6 +1401,31 @@ func _build_transit_shelter() -> void:
 	route_panel.modulate = Color(0.55, 0.88, 1.0)
 	route_panel.outline_size = 5
 	shelter.add_child(route_panel)
+	# Painel de partidas e faixa fotovoltaica ampliam a leitura funcional do abrigo.
+	var board_frame := _mat(Color(0.018, 0.035, 0.055), 0.72, 0.3)
+	var board_glass := _mat(Color(0.025, 0.13, 0.19), 0.42, 0.22, Color(0.02, 0.22, 0.34))
+	var departure_board := Node3D.new()
+	departure_board.name = "TransitDepartureBoard"
+	departure_board.position = Vector3(-1.42, 1.62, -0.78)
+	departure_board.add_to_group("transit_departure_boards")
+	shelter.add_child(departure_board)
+	_box(departure_board, Vector3(0.78, 0.94, 0.12), Vector3.ZERO, board_frame)
+	var display := _box(departure_board, Vector3(0.62, 0.66, 0.035), Vector3(0.0, 0.0, -0.075), board_glass)
+	display.name = "TransitDepartureDisplay"
+	var board_label := Label3D.new()
+	board_label.name = "TransitDepartureText"
+	board_label.text = "LINHA 04\\nCENTRO  →  LAGUS\\nSERVIÇO LOCAL"
+	board_label.font_size = 10
+	board_label.pixel_size = 0.0045
+	board_label.position = Vector3(0.0, 0.0, -0.105)
+	board_label.modulate = Color(0.62, 0.94, 1.0)
+	board_label.outline_size = 3
+	departure_board.add_child(board_label)
+	var solar_strip := _box(shelter, Vector3(2.65, 0.045, 0.62), Vector3(0.0, 2.79, 0.0), board_glass)
+	solar_strip.name = "TransitShelterSolarStrip"
+	for solar_line in range(4):
+		var trace := _box(shelter, Vector3(0.025, 0.012, 0.52), Vector3(-0.95 + float(solar_line) * 0.63, 2.82, 0.0), cyan)
+		trace.name = "TransitSolarTrace_%02d" % (solar_line + 1)
 	var lamp := OmniLight3D.new()
 	lamp.name = "TransitShelterLight"
 	lamp.position = Vector3(0.0, 2.38, 0.0)
