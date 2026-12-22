@@ -224,6 +224,15 @@ func _run() -> void:
 	if civic_plazas.size() != 1 or civic_plazas[0].get_node_or_null("CivicServiceKiosk/CivicServiceDisplay") == null or civic_plazas[0].get_node_or_null("CivicPlazaLight") == null or civic_plazas[0].find_children("CivicPlazaBench_*", "Node3D", true, false).size() != 2:
 		_fail("A praça cívica central precisa de quiosque, iluminação e dois bancos.")
 		return
+	var civic_planters := get_tree().get_nodes_in_group("civic_plaza_planter_instances")
+	var civic_shrubs := get_tree().get_nodes_in_group("civic_plaza_shrubs")
+	if get_tree().get_nodes_in_group("civic_plaza_planters").size() != 1 or civic_planters.size() != 2 or civic_shrubs.size() != 6:
+		_fail("A praça cívica precisa de dois canteiros vegetados com seis arbustos decorativos.")
+		return
+	for planter in civic_planters:
+		if planter.find_children("PlanterShrub_*", "MeshInstance3D", true, false).size() != 3:
+			_fail("Canteiro cívico sem o conjunto completo de vegetação.")
+			return
 	var civic_solar_arrays := get_tree().get_nodes_in_group("civic_solar_arrays")
 	var civic_solar_panels := get_tree().get_nodes_in_group("civic_solar_panels")
 	if civic_solar_arrays.size() != 1 or civic_solar_panels.size() != 6:
