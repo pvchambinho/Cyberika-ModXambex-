@@ -347,6 +347,42 @@ func _run() -> void:
 	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
 		_fail("BackupManager aceitou tipo inválido no histórico de contentores")
 		return
+
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	var malformed_pass: Dictionary = malformed_backup.get("premium_pass", {}).duplicate(true)
+	malformed_pass["xp"] = "xp-invalido"
+	malformed_backup["premium_pass"] = malformed_pass
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou XP inválido no Passe Premium")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_pass = malformed_backup.get("premium_pass", {}).duplicate(true)
+	malformed_pass["claimed_premium"] = [42]
+	malformed_backup["premium_pass"] = malformed_pass
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou tipo inválido nas recompensas Premium resgatadas")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_angel = malformed_backup.get("angel_game", {}).duplicate(true)
+	malformed_angel["points"] = -1
+	malformed_backup["angel_game"] = malformed_angel
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou pontuação negativa no Jogo do Anjo")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_angel = malformed_backup.get("angel_game", {}).duplicate(true)
+	malformed_angel["personal_claimed"] = "true"
+	malformed_backup["angel_game"] = malformed_angel
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou estado de resgate com tipo inválido no Jogo do Anjo")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_angel = malformed_backup.get("angel_game", {}).duplicate(true)
+	malformed_angel["week_history"] = "historico-invalido"
+	malformed_backup["angel_game"] = malformed_angel
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou histórico semanal com tipo inválido")
+		return
 	save_singleton.call("set_currency", 111, 1, 1)
 	if not bool(backup_manager.call("restore_backup", protected_filename)):
 		_fail("restauração do backup válido falhou: " + str(backup_manager.get("last_error")))
