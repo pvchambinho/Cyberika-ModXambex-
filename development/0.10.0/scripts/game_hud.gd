@@ -226,6 +226,8 @@ func _add_service_access_button(parent: HBoxContainer, caption: String, mode: St
 
 func _open_economy_panel(mode: String) -> void:
 	economy_mode = mode
+	inventory_panel.visible = false
+	mission_panel.visible = false
 	economy_panel.visible = true
 	for child in economy_list.get_children():
 		child.queue_free()
@@ -348,6 +350,7 @@ func _add_service_action(caption: String, callback: Callable) -> void:
 
 func _close_economy_panel() -> void:
 	economy_panel.visible = false
+	mission_panel.visible = true
 
 func _service_buy_item(item_id: String) -> void:
 	var success := EconomyManager.buy_item(item_id, 1)
@@ -569,7 +572,11 @@ func get_region_name(position: Vector3) -> String:
 func _toggle_inventory() -> void:
 	inventory_panel.visible = not inventory_panel.visible
 	if inventory_panel.visible:
+		economy_panel.visible = false
+		mission_panel.visible = false
 		_refresh_inventory()
+	else:
+		mission_panel.visible = true
 
 func _refresh_inventory() -> void:
 	for child in inventory_list.get_children():
