@@ -172,5 +172,20 @@ class ExtractCommandTests(unittest.TestCase):
             self.assertFalse(output.exists())
 
 
+    def test_corrupt_archive_fails_without_partial_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "corrupt.zip"
+            archive.write_bytes(b"not a valid ZIP archive")
+            output = root / "build" / "result.geojson"
+            with patch("sys.argv", [
+                "extract_ibge_faces.py", str(archive),
+                "--municipality", "2807402", "--output", str(output),
+            ]):
+                from extract_ibge_faces import main
+                self.assertEqual(main(), 1)
+            self.assertFalse(output.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
