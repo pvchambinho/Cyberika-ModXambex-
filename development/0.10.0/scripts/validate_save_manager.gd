@@ -323,6 +323,22 @@ func _run() -> void:
 		_fail("envelope recém-criado não pôde ser analisado")
 		return
 	var metadata_envelope: Dictionary = envelope_parser.data.duplicate(true)
+	metadata_envelope["backup_version"] = "1"
+	var metadata_file := FileAccess.open("user://backups/metadata_probe.json", FileAccess.WRITE)
+	metadata_file.store_string(JSON.stringify(metadata_envelope))
+	metadata_file.close()
+	if bool(backup_manager.call("verify_backup", "metadata_probe.json")):
+		_fail("BackupManager aceitou versão de schema com tipo inválido")
+		return
+	metadata_envelope = envelope_parser.data.duplicate(true)
+	metadata_envelope["checksum"] = "not-a-sha256"
+	metadata_file = FileAccess.open("user://backups/metadata_probe.json", FileAccess.WRITE)
+	metadata_file.store_string(JSON.stringify(metadata_envelope))
+	metadata_file.close()
+	if bool(backup_manager.call("verify_backup", "metadata_probe.json")):
+		_fail("BackupManager aceitou checksum com formato inválido")
+		return
+	metadata_envelope = envelope_parser.data.duplicate(true)
 	metadata_envelope["created_at_unix"] = "timestamp-invalido"
 	var metadata_file := FileAccess.open("user://backups/metadata_probe.json", FileAccess.WRITE)
 	metadata_file.store_string(JSON.stringify(metadata_envelope))
