@@ -4,6 +4,11 @@ extends Node
 const CONFIG_PATH := "res://data/systems/angel_game.json"
 var config: Dictionary = {}
 
+const MAX_SAFE_BALANCE := 9223372036854775807
+
+func _can_add_nonnegative(current: int, amount: int) -> bool:
+	return current >= 0 and amount >= 0 and amount <= MAX_SAFE_BALANCE - current
+
 func _ready() -> void:
 	var file := FileAccess.open(CONFIG_PATH, FileAccess.READ)
 	if file != null:
@@ -27,8 +32,12 @@ func add_points(points: int, _activity: String = "", save_now: bool = true) -> b
 	if points <= 0:
 		return false
 	var angel := _angel_state()
-	angel["points"] = int(angel.get("points", 0)) + points
-	angel["shared_points"] = int(angel.get("shared_points", 0)) + points
+	var current_points := int(angel.get("points", 0))
+	var current_shared := int(angel.get("shared_points", 0))
+	if not _can_add_nonnegative(current_points, points) or not _can_add_nonnegative(current_shared, points):
+		return false
+	angel["points"] = current_points + points
+	angel["shared_points"] = current_shared + points
 	return _store_angel_state(angel, save_now)
 
 func search_spot(spot_id: String, kind: String, save_now: bool = true) -> bool:
@@ -42,14 +51,21 @@ func search_spot(spot_id: String, kind: String, save_now: bool = true) -> bool:
 	var activity_points := 40 if kind == "container" else 20 if kind == "bin" else 0
 	if activity_points <= 0:
 		return false
+	var current_points := int(angel.get("points", 0))
+	var current_shared := int(angel.get("shared_points", 0))
+	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
+	var current_credits := int(player.get("credits", 0))
+	var credit_reward := randi_range(8, 24)
+	if not _can_add_nonnegative(current_points, activity_points) or not _can_add_nonnegative(current_shared, activity_points) or not _can_add_nonnegative(current_credits, credit_reward):
+		return false
 	searched.append(spot_id)
 	angel["searched_spots"] = searched
-	angel["points"] = int(angel.get("points", 0)) + activity_points
-	angel["shared_points"] = int(angel.get("shared_points", 0)) + activity_points
-	PremiumPassManager.add_progress(activity_points, "angel:" + spot_id, false)
+	angel["points"] = current_points + activity_points
+	angel["shared_points"] = current_shared + activity_points
+	if not PremiumPassManager.add_progress(activity_points, "angel:" + spot_id, false):
+		return false
 	SaveManager.state["angel_game"] = angel
-	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
-	player["credits"] = int(player.get("credits", 0)) + randi_range(8, 24)
+	player["credits"] = current_credits + credit_reward
 	SaveManager.state["player"] = player
 	MissionManager.report_event("street_search_completed", 1, false)
 	if randf() < 0.55 and not SaveManager.add_inventory_item("scrap", 1):
@@ -101,7 +117,10 @@ func claim_reward(goal: String) -> bool:
 		_:
 			return false
 	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
-	player["angel_tokens"] = int(player.get("angel_tokens", 0)) + tokens
+	var current_tokens := int(player.get("angel_tokens", 0))
+	if not _can_add_nonnegative(current_tokens, tokens):
+		return false
+	player["angel_tokens"] = current_tokens + tokens
 	SaveManager.state["player"] = player
 	SaveManager.state["angel_game"] = angel
 	if SaveManager.save_game():
@@ -118,7 +137,7 @@ func purchase_exclusive_reward(item_id: String) -> bool:
 	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
 	var tokens := int(player.get("angel_tokens", 0))
 	var price := int(offer.get("price_tokens", 0))
-	if tokens < price:
+	if price < 0 or tokens < price:
 		return false
 	player["angel_tokens"] = tokens - price
 	SaveManager.state["player"] = player
@@ -128,9 +147,14 @@ func purchase_exclusive_reward(item_id: String) -> bool:
 			return false
 	else:
 		player = SaveManager.state.get("player", {}).duplicate(true)
-		player["credits"] = int(player.get("credits", 0)) + int(offer.get("credits", 0))
-		SaveManager.state["player"] = player
+		var credit_reward := int(offer.get("credits", 0))
+		var current_credits := int(player.get("credits", 0))
 		var scrap_quantity := int(offer.get("scrap", 0))
+		if not _can_add_nonnegative(current_credits, credit_reward) or scrap_quantity < 0:
+			SaveManager.state = previous_state
+			return false
+		player["credits"] = current_credits + credit_reward
+		SaveManager.state["player"] = player
 		if scrap_quantity > 0 and not SaveManager.add_inventory_item("scrap", scrap_quantity):
 			SaveManager.state = previous_state
 			return false
@@ -158,7 +182,7 @@ func reset_week_if_needed() -> void:
 			"shared": int(angel.get("shared_points", 0)),
 			"rank": get_rank()
 		})
-		var limit := int(config.get("weekly_cycle", {}).get("history_limit", 8))
+		var limit := clampi(int(config.get("weekly_cycle", {}).get("history_limit", 8)), 0, 64)
 		while history.size() > limit:
 			history.pop_front()
 		angel["week_history"] = history
