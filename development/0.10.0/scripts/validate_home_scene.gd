@@ -268,12 +268,20 @@ func _run() -> void:
 	if int(SaveManager.state["player"].get("hp", 0)) != 100 or int(SaveManager.state["home"].get("last_rest_unix", 0)) <= 0:
 		_fail("descanso não restaurou vida ou não persistiu o intervalo.")
 		return
+	var persisted_rest_time := int(SaveManager.state["home"].get("last_rest_unix", 0))
 	injured_player = SaveManager.state["player"].duplicate(true)
 	injured_player["hp"] = 25
 	SaveManager.state["player"] = injured_player
 	rest_station.call("_rest")
+	var cooldown_prompt := rest_station.get("prompt") as Label3D
 	if int(SaveManager.state["player"].get("hp", 0)) != 25:
 		_fail("intervalo de descanso permitiu recuperar vida repetidamente.")
+		return
+	if int(SaveManager.state["home"].get("last_rest_unix", 0)) != persisted_rest_time:
+		_fail("tentativa durante o intervalo alterou o horário persistido do último descanso.")
+		return
+	if cooldown_prompt == null or not cooldown_prompt.text.begins_with("DESCANSO EM "):
+		_fail("intervalo de descanso não apresentou a contagem regressiva ao jogador.")
 		return
 	SaveManager.add_inventory_item("scrap", 2)
 	storage.call("_deposit", "scrap", 2)
