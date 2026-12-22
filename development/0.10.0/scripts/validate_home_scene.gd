@@ -251,6 +251,22 @@ func _run() -> void:
 	if game_hud == null:
 		_fail("HUD de campanha não foi instanciado no interior.")
 		return
+	# Garante que a bancada da cozinha abre o painel de fabricação real da campanha.
+	var kitchen_station := home.get_node_or_null("HomeKitchenStation")
+	if kitchen_station == null or not kitchen_station.has_method("_open_workshop"):
+		_fail("Bancada de fabricação residencial não foi instanciada ou perdeu sua integração.")
+		return
+	if not bool(kitchen_station.call("_open_workshop")):
+		_fail("Bancada residencial não encontrou o HUD para abrir a fabricação.")
+		return
+	var economy_panel = game_hud.get("economy_panel")
+	var economy_list = game_hud.get("economy_list")
+	if str(game_hud.get("economy_mode")) != "crafting" or economy_panel == null or not economy_panel.visible:
+		_fail("Bancada residencial não abriu o painel de fabricação no modo correto.")
+		return
+	if economy_list == null or economy_list.get_child_count() < 2 or str(economy_list.get_child(0).text) != "OFICINA // FABRICAÇÃO":
+		_fail("Painel de fabricação não apresentou a oficina e suas receitas.")
+		return
 	SaveManager.new_game()
 	var hud_player: Dictionary = SaveManager.state["player"]
 	hud_player["hp"] = 50
