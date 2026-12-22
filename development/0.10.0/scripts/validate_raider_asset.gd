@@ -46,7 +46,7 @@ func _initialize() -> void:
 	root.add_child(attacker)
 	root.add_child(enemy)
 	await process_frame
-	var health_label := enemy.get_node_or_null("Label3D") as Label3D
+	var health_label := enemy.get_node_or_null("HealthLabel") as Label3D
 	if health_label == null:
 		_fail("Rótulo 3D de vida não foi anexado; filhos: " + str(enemy.get_children().map(func(child): return child.name)))
 		return
