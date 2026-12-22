@@ -6,6 +6,10 @@ const CONFIG_PATH := "res://data/systems/missions.json"
 const MAX_CAMPAIGN_LEVEL := 999
 const MAX_XP_GRANT := 50000000
 const MAX_PLAYER_HP := 1000000000
+const MAX_SAFE_BALANCE := 9223372036854775807
+
+func _can_add_nonnegative(current: int, amount: int) -> bool:
+	return current >= 0 and amount >= 0 and amount <= MAX_SAFE_BALANCE - current
 var config: Dictionary = {}
 
 func _ready() -> void:
@@ -160,9 +164,17 @@ func claim_reward(mission_id: String) -> bool:
 	var previous_state := SaveManager.state.duplicate(true)
 	var rewards: Dictionary = definition.get("rewards", {})
 	var player: Dictionary = SaveManager.state.get("player", {})
-	player["credits"] = maxi(0, int(player.get("credits", 0)) + int(rewards.get("credits", 0)))
-	player["hypercoins"] = maxi(0, int(player.get("hypercoins", 0)) + int(rewards.get("hypercoins", 0)))
-	player["angel_tokens"] = maxi(0, int(player.get("angel_tokens", 0)) + int(rewards.get("angel_tokens", 0)))
+	var current_credits := int(player.get("credits", 0))
+	var current_hypercoins := int(player.get("hypercoins", 0))
+	var current_tokens := int(player.get("angel_tokens", 0))
+	var credit_reward := maxi(0, int(rewards.get("credits", 0)))
+	var hypercoin_reward := maxi(0, int(rewards.get("hypercoins", 0)))
+	var token_reward := maxi(0, int(rewards.get("angel_tokens", 0)))
+	if not _can_add_nonnegative(current_credits, credit_reward) or not _can_add_nonnegative(current_hypercoins, hypercoin_reward) or not _can_add_nonnegative(current_tokens, token_reward):
+		return false
+	player["credits"] = current_credits + credit_reward
+	player["hypercoins"] = current_hypercoins + hypercoin_reward
+	player["angel_tokens"] = current_tokens + token_reward
 	var mission_xp := maxi(0, int(rewards.get("xp", 0)))
 	grant_experience(player, mission_xp)
 	if mission_xp > 0 and not PremiumPassManager.add_progress(mission_xp, "mission:" + mission_id, false):
