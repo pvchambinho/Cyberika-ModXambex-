@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## colisão, física e persistência permanecem independentes da camada visual. Testado no pipeline 0.10.0.
 
 @export var walk_speed: float = 4.2
+@export var run_speed: float = 6.0
 @export var acceleration: float = 18.0
 @export var gravity: float = 18.0
 @export var turn_speed: float = 12.0
@@ -43,7 +44,8 @@ func _physics_process(delta: float) -> void:
 	if direction.length_squared() > 1.0:
 		direction = direction.normalized()
 
-	var target_velocity := direction * walk_speed
+	var movement_speed := run_speed if Input.is_action_pressed("run") else walk_speed
+	var target_velocity := direction * movement_speed
 	velocity.x = move_toward(velocity.x, target_velocity.x, acceleration * delta)
 	velocity.z = move_toward(velocity.z, target_velocity.z, acceleration * delta)
 
