@@ -97,6 +97,10 @@ func _run() -> void:
 	if bodies.size() < 2:
 		_fail("Piso e paredes físicas não foram instanciados.")
 		return
+	var architectural_details := get_tree().get_nodes_in_group("home_architectural_details")
+	if architectural_details.size() != 1 or architectural_details[0].get_child_count() < 25:
+		_fail("Acabamento arquitetônico residencial incompleto ou ausente.")
+		return
 	var room_lights := get_tree().get_nodes_in_group("home_room_lights")
 	if room_lights.size() != 4:
 		_fail("a residência precisa de quatro focos de luz dedicados, um por cômodo.")
