@@ -320,7 +320,7 @@ func _run() -> void:
 		_fail("bancada doméstica não encontrou o HUD para abrir a fabricação.")
 		return
 	await get_tree().process_frame
-	var economy_panel := game_hud.get("economy_panel") as Control
+	economy_panel = game_hud.get("economy_panel") as Control
 	if str(game_hud.get("economy_mode")) != "crafting" or economy_panel == null or not economy_panel.visible:
 		_fail("bancada doméstica não abriu o painel compartilhado da Oficina.")
 		return
