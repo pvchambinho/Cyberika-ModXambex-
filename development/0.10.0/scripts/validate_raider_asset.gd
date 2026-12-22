@@ -46,8 +46,16 @@ func _initialize() -> void:
 	root.add_child(attacker)
 	root.add_child(enemy)
 	await process_frame
+	var health_label := enemy.get_node_or_null("Label3D") as Label3D
+	if health_label == null or health_label.font == null:
+		_fail("Rótulo 3D de vida do raider foi criado sem fonte renderizável.")
+		return
 	var initial_health := int(enemy.get("health"))
 	enemy.call("take_damage", 10, attacker.global_position)
+	var damage_labels := enemy.find_children("DamageNumber", "Label3D", true, false)
+	if damage_labels.size() != 1 or (damage_labels[0] as Label3D).font == null:
+		_fail("Indicador flutuante de dano foi criado sem fonte renderizável.")
+		return
 	if int(enemy.get("health")) != initial_health - 10:
 		_fail("Dano não letal não reduziu a vida do raider corretamente.")
 		return
