@@ -118,6 +118,7 @@ func _run() -> void:
 	if angel_contact.interact_with_contact() != 1:
 		_fail("conversa com o Anjo não avançou a missão de Downtown")
 		return
+	angel_contact.free()
 	if not MissionManager.claim_reward("angel_welcome"):
 		_fail("recompensa do encontro com o Anjo não foi resgatada")
 		return
@@ -148,6 +149,7 @@ func _run() -> void:
 	if maya_contact.interact_with_contact() != 1 or not MissionManager.claim_reward("market_introduction"):
 		_fail("interação com Maya não concluiu a missão do mercado")
 		return
+	maya_contact.free()
 	post_angel_status.clear()
 	for entry in MissionManager.get_mission_snapshot():
 		post_angel_status[str(entry.get("id", ""))] = str(entry.get("status", ""))
@@ -159,6 +161,7 @@ func _run() -> void:
 	if doctor_contact.interact_with_contact() != 1 or not MissionManager.claim_reward("clinic_introduction"):
 		_fail("interação com Dr. Ícaro não concluiu a missão da clínica")
 		return
+	doctor_contact.free()
 	post_angel_status.clear()
 	for entry in MissionManager.get_mission_snapshot():
 		post_angel_status[str(entry.get("id", ""))] = str(entry.get("status", ""))
@@ -170,6 +173,7 @@ func _run() -> void:
 	if razor_contact.interact_with_contact() != 1 or not MissionManager.claim_reward("razor_contract_board"):
 		_fail("interação com Razor não concluiu a missão do quadro de contratos")
 		return
+	razor_contact.free()
 	if int(PremiumPassManager.get_snapshot().get("xp", 0)) != 1280:
 		_fail("as três missões de contato não concederam o XP esperado ao Passe")
 		return
