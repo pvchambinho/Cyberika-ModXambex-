@@ -336,6 +336,25 @@ func _run() -> void:
 	if game_hud == null:
 		_fail("HUD de campanha não foi instanciado no interior.")
 		return
+	# Simula um telefone estreito e confirma que todos os painéis do HUD cabem na largura segura.
+	var original_viewport_size := get_viewport().get_visible_rect().size
+	game_hud.call("_layout_for_viewport", Vector2(360.0, 640.0))
+	var mobile_safe_width := 328.0
+	for hud_control_name in ["", "InventoryPanel", "EconomyServicesPanel", "MissionTracker"]:
+		var hud_control: Control
+		if hud_control_name.is_empty():
+			hud_control = game_hud.get("status_panel") as Control
+		else:
+			hud_control = game_hud.get_node_or_null(hud_control_name) as Control
+		if hud_control == null or hud_control.position.x < 0.0 or hud_control.position.x + hud_control.custom_minimum_size.x > 360.01 or hud_control.custom_minimum_size.x > mobile_safe_width + 0.01:
+			_fail("Painel do HUD ultrapassou a largura segura em viewport móvel: " + hud_control_name)
+			return
+	var mobile_inventory_button := game_hud.get("inventory_button") as Control
+	var mobile_service_row := game_hud.get("service_access_row") as Control
+	if mobile_inventory_button == null or mobile_service_row == null or mobile_inventory_button.position.x + mobile_inventory_button.custom_minimum_size.x > 360.01 or mobile_service_row.position.x + mobile_service_row.custom_minimum_size.x > 360.01:
+		_fail("Controles de inventário ou serviços ultrapassaram a largura do telefone.")
+		return
+	game_hud.call("_layout_for_viewport", original_viewport_size)
 	# Garante que a bancada da cozinha abre o painel de fabricação real da campanha.
 	var kitchen_station := home.get_node_or_null("HomeKitchenStation")
 	if kitchen_station == null or not kitchen_station.has_method("_open_workshop"):
