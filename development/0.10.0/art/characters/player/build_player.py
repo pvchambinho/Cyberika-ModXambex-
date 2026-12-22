@@ -111,11 +111,18 @@ head = ring_body("Head | sculpted silhouette", [
 ], SKIN, 20)
 segment("Hair crown", (0, 2.06, 0), (0, 2.13, 0), 0.11, 0.075, HAIR, 16)
 
-# Face details: brows, eyes and nose bridge oriented toward -Z.
-for side in (-1, 1):
-    segment("Eye", (side * 0.045, 1.955, -0.091), (side * 0.045, 1.955, -0.105), 0.012, 0.012, EYE, 8)
-    segment("Brow", (side * 0.025, 1.982, -0.095), (side * 0.068, 1.978, -0.087), 0.009, 0.007, HAIR, 8)
+# Face details: brows, eyes, ears and mouth oriented toward -Z.
+for side, suffix in ((-1, "L"), (1, "R")):
+    segment("Eye " + suffix, (side * 0.045, 1.955, -0.091), (side * 0.045, 1.955, -0.105), 0.012, 0.012, EYE, 8)
+    segment("Brow " + suffix, (side * 0.025, 1.982, -0.095), (side * 0.068, 1.978, -0.087), 0.009, 0.007, HAIR, 8)
+    segment("Ear " + suffix, (side * 0.105, 1.91, -0.005), (side * 0.125, 1.91, -0.025), 0.027, 0.022, SKIN, 8)
 segment("Nose", (0, 1.94, -0.09), (0, 1.91, -0.125), 0.018, 0.01, SKIN, 8)
+segment("Mouth", (-0.025, 1.875, -0.096), (0.025, 1.875, -0.096), 0.006, 0.006, HAIR, 8)
+
+# Layered hairline and short side locks add a readable head silhouette.
+segment("Hair fringe", (-0.075, 2.035, -0.065), (0.055, 2.025, -0.085), 0.035, 0.028, HAIR, 10)
+for side in (-1, 1):
+    segment("Hair side lock", (side * 0.092, 2.025, -0.005), (side * 0.105, 1.925, -0.015), 0.035, 0.022, HAIR, 10)
 
 # Sleeves, forearms and articulated gloves.
 for side, suffix in ((-1, "L"), (1, "R")):
@@ -129,10 +136,21 @@ for side, suffix in ((-1, "L"), (1, "R")):
     segment("Shoulder guard " + suffix, (side * 0.27, 1.57, 0), (side * 0.39, 1.49, 0), 0.095, 0.07, PANEL)
     segment("Wrist hardware " + suffix, (side * 0.43, 0.94, -0.015), (side * 0.435, 0.91, -0.015), 0.068, 0.068, METAL)
 
-# Jacket front panels, zipper, belt and emissive shoulder marker.
+# Jacket front panels, structured collar, seams, utility pouch and tech markers.
 segment("Jacket zipper", (0, 1.02, -0.14), (0, 1.55, -0.14), 0.009, 0.009, METAL, 8)
+segment("Collar left", (-0.105, 1.61, -0.105), (0, 1.53, -0.155), 0.035, 0.028, PANEL, 10)
+segment("Collar right", (0.105, 1.61, -0.105), (0, 1.53, -0.155), 0.035, 0.028, PANEL, 10)
+segment("Left jacket seam", (-0.205, 1.12, -0.105), (-0.235, 1.43, -0.105), 0.006, 0.006, PANEL, 6)
+segment("Right jacket seam", (0.205, 1.12, -0.105), (0.235, 1.43, -0.105), 0.006, 0.006, PANEL, 6)
 segment("Chest tech strip", (-0.19, 1.45, -0.132), (-0.12, 1.45, -0.14), 0.018, 0.018, GLOW, 8)
 segment("Utility belt", (-0.20, 0.91, -0.01), (0.20, 0.91, -0.01), 0.035, 0.035, METAL, 10)
+segment("Utility pouch", (0.14, 0.91, -0.095), (0.23, 0.91, -0.095), 0.055, 0.045, BOOT, 8)
+segment("Pouch clasp", (0.18, 0.91, -0.14), (0.20, 0.91, -0.14), 0.012, 0.012, METAL, 8)
+
+# Reinforced boot soles and ankle cuffs improve the lower-body read.
+for side in (-1, 1):
+    segment("Boot sole", (side * 0.15, 0.075, 0.105), (side * 0.15, 0.075, -0.015), 0.105, 0.105, METAL, 10)
+    segment("Boot ankle cuff", (side * 0.15, 0.19, 0.0), (side * 0.15, 0.22, 0.0), 0.083, 0.083, PANEL, 10)
 
 # Rig bones in Blender Z-up coordinates; the model is exported Y-up by glTF.
 arm_data = bpy.data.armatures.new("TobiasCityHumanoidRig")
