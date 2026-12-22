@@ -230,6 +230,32 @@ func _build_architectural_details() -> void:
 	var folded_towel := _block(details, Vector3(0.82, 0.10, 0.48), Vector3(7.75, 1.52, 6.70), Color(0.72, 0.78, 0.76))
 	folded_towel.name = "BathroomFoldedTowel"
 
+	# Janela cenográfica da sala: vidro luminoso e caixilho com leitura urbana cyberpunk.
+	# Elementos puramente visuais, sem colisão, preservam a circulação e os pontos interativos.
+	var window_frame := _block(details, Vector3(0.14, 1.82, 2.75), Vector3(-8.66, 2.05, -3.35), Color(0.07, 0.12, 0.18))
+	window_frame.name = "LivingWindowFrame"
+	var window_glass := _block(details, Vector3(0.045, 1.52, 2.43), Vector3(-8.57, 2.05, -3.35), Color(0.035, 0.12, 0.22))
+	window_glass.name = "LivingWindowGlass"
+	var glass_material := StandardMaterial3D.new()
+	glass_material.albedo_color = Color(0.035, 0.12, 0.22)
+	glass_material.emission_enabled = true
+	glass_material.emission = Color(0.035, 0.24, 0.42)
+	glass_material.emission_energy_multiplier = 0.8
+	glass_material.roughness = 0.22
+	window_glass.material_override = glass_material
+	var window_mullion := _block(details, Vector3(0.07, 1.55, 0.08), Vector3(-8.53, 2.05, -3.35), Color(0.18, 0.34, 0.42))
+	window_mullion.name = "LivingWindowMullion"
+	var window_sill := _block(details, Vector3(0.28, 0.12, 2.95), Vector3(-8.54, 1.16, -3.35), Color(0.28, 0.20, 0.17))
+	window_sill.name = "LivingWindowSill"
+	var window_neon := _block(details, Vector3(0.035, 0.055, 2.55), Vector3(-8.51, 2.91, -3.35), Color(0.12, 0.72, 0.92))
+	window_neon.name = "LivingWindowNeon"
+	var neon_material := StandardMaterial3D.new()
+	neon_material.albedo_color = Color(0.12, 0.72, 0.92)
+	neon_material.emission_enabled = true
+	neon_material.emission = Color(0.12, 0.72, 0.92)
+	neon_material.emission_energy_multiplier = 1.6
+	window_neon.material_override = neon_material
+
 func _build_furniture() -> void:
 	# Conjunto original modelado em Blender; malhas visuais e colisões ficam desacopladas.
 	var packed: PackedScene = load("res://art/environment/home/home_furniture.glb")
