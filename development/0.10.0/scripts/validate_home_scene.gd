@@ -411,6 +411,9 @@ func _run() -> void:
 	if not bool(kitchen_station.call("_open_workshop")):
 		_fail("Bancada residencial não encontrou o HUD para abrir a fabricação.")
 		return
+	# Os controles antigos da lista são liberados via queue_free; aguarda
+	# a árvore processar a remoção antes de validar o novo conteúdo da oficina.
+	await get_tree().process_frame
 	var economy_panel = game_hud.get("economy_panel")
 	var economy_list = game_hud.get("economy_list")
 	if str(game_hud.get("economy_mode")) != "crafting" or economy_panel == null or not economy_panel.visible:
