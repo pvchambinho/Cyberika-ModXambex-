@@ -93,12 +93,13 @@ func _ready() -> void:
 	add_child(joystick)
 	_build_action_button("interact", "E", Vector2(-104, -142))
 	_build_action_button("attack", "⚔", Vector2(-104, -230))
+	_build_action_button("run", "RUN", Vector2(-192, -142))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
 		if is_instance_valid(movement_joystick):
 			movement_joystick.cancel_input()
-		for action in ["move_left", "move_right", "move_up", "move_down", "interact", "attack"]:
+		for action in ["move_left", "move_right", "move_up", "move_down", "interact", "attack", "run"]:
 			Input.action_release(action)
 
 func _set_move_vector(value: Vector2) -> void:
