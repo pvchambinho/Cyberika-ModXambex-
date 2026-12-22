@@ -3,6 +3,9 @@ extends Node
 ## O estado é persistido no save; eventos só avançam objetivos ativos e recompensas são resgatáveis uma vez.
 
 const CONFIG_PATH := "res://data/systems/missions.json"
+const MAX_CAMPAIGN_LEVEL := 999
+const MAX_XP_GRANT := 50000000
+const MAX_PLAYER_HP := 1000000000
 var config: Dictionary = {}
 
 func _ready() -> void:
@@ -160,8 +163,11 @@ func claim_reward(mission_id: String) -> bool:
 	player["credits"] = maxi(0, int(player.get("credits", 0)) + int(rewards.get("credits", 0)))
 	player["hypercoins"] = maxi(0, int(player.get("hypercoins", 0)) + int(rewards.get("hypercoins", 0)))
 	player["angel_tokens"] = maxi(0, int(player.get("angel_tokens", 0)) + int(rewards.get("angel_tokens", 0)))
-	_grant_experience(player, maxi(0, int(rewards.get("xp", 0))))
-	PremiumPassManager.add_progress(maxi(0, int(rewards.get("xp", 0))), "mission:" + mission_id, false)
+	var mission_xp := maxi(0, int(rewards.get("xp", 0)))
+	_grant_experience(player, mission_xp)
+	if mission_xp > 0 and not PremiumPassManager.add_progress(mission_xp, "mission:" + mission_id, false):
+		SaveManager.state = previous_state
+		return false
 	SaveManager.state["player"] = player
 	for item in rewards.get("items", []):
 		if item is Dictionary:
@@ -186,14 +192,24 @@ func claim_reward(mission_id: String) -> bool:
 	return true
 
 func _grant_experience(player: Dictionary, amount: int) -> void:
-	var level := clampi(int(player.get("level", 1)), 1, 999)
-	var experience := maxi(0, int(player.get("experience", 0))) + amount
-	while level < 999 and experience >= level * 100:
+	var level := clampi(int(player.get("level", 1)), 1, MAX_CAMPAIGN_LEVEL)
+	var current_threshold := level * 100
+	var experience := clampi(int(player.get("experience", 0)), 0, current_threshold - 1)
+	if level >= MAX_CAMPAIGN_LEVEL:
+		experience = 0
+	else:
+		# O total necessário para alcançar o nível máximo cabe neste teto; limitar
+		# antes da soma protege saves corrompidos e recompensas fora da faixa.
+		var safe_amount := mini(maxi(0, amount), MAX_XP_GRANT)
+		experience = mini(experience + safe_amount, MAX_XP_GRANT)
+	while level < MAX_CAMPAIGN_LEVEL and experience >= level * 100:
 		experience -= level * 100
 		level += 1
-		var new_max_hp := int(player.get("max_hp", 100)) + 10
+		var new_max_hp := mini(clampi(int(player.get("max_hp", 100)), 1, MAX_PLAYER_HP), MAX_PLAYER_HP - 10) + 10
 		player["max_hp"] = new_max_hp
 		player["hp"] = new_max_hp
+	if level >= MAX_CAMPAIGN_LEVEL:
+		experience = 0
 	player["level"] = level
 	player["experience"] = experience
 
