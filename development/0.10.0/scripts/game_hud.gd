@@ -12,8 +12,10 @@ var inventory_panel: PanelContainer
 var service_access_row: HBoxContainer
 var mission_panel: PanelContainer
 var inventory_list: VBoxContainer
+var inventory_scroll: ScrollContainer
 var economy_panel: PanelContainer
 var economy_list: VBoxContainer
+var economy_scroll: ScrollContainer
 var economy_mode := ""
 var catalog: Dictionary = {}
 var refresh_elapsed := 0.0
@@ -57,13 +59,17 @@ func _layout_for_viewport(viewport_size: Vector2) -> void:
 		inventory_button.position = Vector2(16.0, 146.0)
 		inventory_button.custom_minimum_size = Vector2(safe_width, 40.0)
 		inventory_panel.position = Vector2(16.0, 194.0)
-		inventory_panel.custom_minimum_size = Vector2(safe_width, maxf(120.0, minf(390.0, viewport_size.y - 210.0)))
+		var inventory_height := maxf(120.0, minf(390.0, viewport_size.y - 210.0))
+		inventory_panel.custom_minimum_size = Vector2(safe_width, inventory_height)
+		inventory_scroll.custom_minimum_size = Vector2(0.0, maxf(72.0, inventory_height - 105.0))
 		mission_panel.position = Vector2(16.0, 194.0)
 		mission_panel.custom_minimum_size = Vector2(safe_width, 154.0)
 		service_access_row.position = Vector2(16.0, 360.0)
 		service_access_row.custom_minimum_size = Vector2(safe_width, 36.0)
 		economy_panel.position = Vector2(16.0, 402.0)
-		economy_panel.custom_minimum_size = Vector2(safe_width, maxf(160.0, minf(360.0, viewport_size.y - 418.0)))
+		var economy_height := maxf(120.0, minf(360.0, viewport_size.y - 418.0))
+		economy_panel.custom_minimum_size = Vector2(safe_width, economy_height)
+		economy_scroll.custom_minimum_size = Vector2(0.0, maxf(72.0, economy_height - 32.0))
 		death_panel.custom_minimum_size = Vector2(minf(320.0, safe_width), 250.0)
 	else:
 		status_panel.position = Vector2(22.0, 82.0)
@@ -71,13 +77,17 @@ func _layout_for_viewport(viewport_size: Vector2) -> void:
 		inventory_button.position = Vector2(22.0, 214.0)
 		inventory_button.custom_minimum_size = Vector2(300.0, 40.0)
 		inventory_panel.position = Vector2(22.0, 262.0)
-		inventory_panel.custom_minimum_size = Vector2(330.0, 390.0)
+		var inventory_height := maxf(180.0, minf(390.0, viewport_size.y - 278.0))
+		inventory_panel.custom_minimum_size = Vector2(330.0, inventory_height)
+		inventory_scroll.custom_minimum_size = Vector2(0.0, maxf(72.0, inventory_height - 105.0))
 		mission_panel.position = Vector2(370.0, 82.0)
 		mission_panel.custom_minimum_size = Vector2(330.0, 154.0)
 		service_access_row.position = Vector2(370.0, 244.0)
 		service_access_row.custom_minimum_size = Vector2(330.0, 36.0)
 		economy_panel.position = Vector2(370.0, 286.0)
-		economy_panel.custom_minimum_size = Vector2(330.0, 360.0)
+		var economy_height := maxf(160.0, minf(360.0, viewport_size.y - 302.0))
+		economy_panel.custom_minimum_size = Vector2(330.0, economy_height)
+		economy_scroll.custom_minimum_size = Vector2(0.0, maxf(72.0, economy_height - 32.0))
 		death_panel.custom_minimum_size = Vector2(320.0, 250.0)
 
 func _process(delta: float) -> void:
@@ -167,12 +177,13 @@ func _build_hud() -> void:
 	title.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
 	title.add_theme_font_size_override("font_size", 17)
 	inv_stack.add_child(title)
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inv_stack.add_child(scroll)
+	inventory_scroll = ScrollContainer.new()
+	inventory_scroll.name = "InventoryScroll"
+	inventory_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	inv_stack.add_child(inventory_scroll)
 	inventory_list = VBoxContainer.new()
 	inventory_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(inventory_list)
+	inventory_scroll.add_child(inventory_list)
 	var close := Button.new()
 	close.text = "FECHAR"
 	close.pressed.connect(_toggle_inventory)
@@ -206,13 +217,14 @@ func _build_service_access() -> void:
 	margin.add_theme_constant_override("margin_top", 10)
 	margin.add_theme_constant_override("margin_bottom", 10)
 	economy_panel.add_child(margin)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size = Vector2(300, 330)
-	margin.add_child(scroll)
+	economy_scroll = ScrollContainer.new()
+	economy_scroll.name = "EconomyScroll"
+	economy_scroll.custom_minimum_size = Vector2(300, 330)
+	margin.add_child(economy_scroll)
 	economy_list = VBoxContainer.new()
 	economy_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	economy_list.add_theme_constant_override("separation", 6)
-	scroll.add_child(economy_list)
+	economy_scroll.add_child(economy_list)
 	economy_panel.visible = false
 
 func _add_service_access_button(parent: HBoxContainer, caption: String, mode: String) -> void:
