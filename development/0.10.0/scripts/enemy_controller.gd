@@ -374,10 +374,11 @@ func _show_damage_number(amount: int) -> void:
 
 
 func _create_combat_label_font() -> Font:
-	# ThemeDB.fallback_font pode ser nula em ferramentas SceneTree/headless;
-	# SystemFont resolve uma família instalada também em Android sem RID de malha ausente.
+	# A fonte do sistema deve permitir fallback para famílias instaladas no host
+	# (DejaVu Sans no CI/Linux e Roboto no Android), evitando Label3D sem fonte.
 	var system_font := SystemFont.new()
-	system_font.font_names = PackedStringArray(["Roboto", "Arial", "Liberation Sans", "DejaVu Sans"])
+	system_font.font_names = PackedStringArray(["Roboto", "DejaVu Sans", "Arial", "Liberation Sans"])
+	system_font.allow_system_fallback = true
 	return system_font
 
 func _update_health_label() -> void:
