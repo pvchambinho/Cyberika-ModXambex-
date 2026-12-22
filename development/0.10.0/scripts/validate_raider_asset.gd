@@ -13,6 +13,10 @@ func _initialize() -> void:
 	if meshes.is_empty() or skeletons.is_empty() or animators.is_empty():
 		_fail("GLB do invasor sem malha, esqueleto ou AnimationPlayer.")
 		return
+	for mesh_node in meshes:
+		if (mesh_node as MeshInstance3D).mesh == null:
+			_fail("MeshInstance3D sem recurso de malha: " + str(mesh_node.get_path()))
+			return
 	var animator := animators[0] as AnimationPlayer
 	var validated_clips := 0
 	for clip in ["idle", "walk", "run", "attack", "hit", "death"]:
