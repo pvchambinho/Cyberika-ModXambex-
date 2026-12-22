@@ -779,7 +779,7 @@ func _run() -> void:
 			_fail("Contato não ocultou interação ao afastar o protagonista: " + str(contact.get("contact_id")))
 			return
 	non_player_contact_body.free()
-	var economy_panel := hud.get_node_or_null("EconomyServicesPanel")
+	var economy_services_panel_ref := hud.get_node_or_null("EconomyServicesPanel")
 	var maya_node: Node = null
 	for contact in contacts:
 		if str(contact.get("contact_id")) == "maya":
@@ -799,19 +799,19 @@ func _run() -> void:
 		_fail("A interação real com Maya não exibiu a fala definida no contato.")
 		return
 	hud.call("open_contact", "maya")
-	if not economy_panel.visible:
+	if not economy_services_panel_ref.visible:
 		_fail("Maya não abriu o Mercado.")
 		return
 	hud.call("open_contact", "dr_icaro")
-	if not economy_panel.visible:
+	if not economy_services_panel_ref.visible:
 		_fail("Dr. Ícaro não abriu a Clínica.")
 		return
 	hud.call("open_contact", "razor")
-	if not economy_panel.visible:
+	if not economy_services_panel_ref.visible:
 		_fail("Razor não abriu o quadro de contratos.")
 		return
-	hud.call("_open_economy_panel", "angel")
-	if not economy_panel.visible:
+	hud.call("_open_economy_services_panel_ref", "angel")
+	if not economy_services_panel_ref.visible:
 		_fail("HUD não abriu o painel semanal do Jogo do Anjo.")
 		return
 	print("WORLD_TEST_STAGE: world structure validated")
