@@ -46,8 +46,8 @@ func _initialize() -> void:
 	var initial_root_children := root.get_child_count()
 	var camera := Camera3D.new()
 	camera.position = Vector3(0.0, 3.0, 6.0)
-	camera.look_at(Vector3.ZERO)
 	root.add_child(camera)
+	camera.look_at(Vector3.ZERO)
 	camera.current = true
 	var attacker := Node3D.new()
 	attacker.position = Vector3(-2.0, 0.0, 0.0)
@@ -75,12 +75,14 @@ func _initialize() -> void:
 		_fail("HealthLabel não gerou geometria 3D de glifos no renderer ativo.")
 		return
 	enemy.call("_set_melee_telegraph", true)
+	await RenderingServer.frame_post_draw
 	var melee_label := enemy.get_node_or_null("MeleeWindupTelegraph") as Label3D
 	if melee_label == null or not _label_has_rendered_geometry(melee_label):
 		_fail("Telegráfico corpo a corpo não gerou geometria 3D de glifos.")
 		return
 	enemy.call("_set_melee_telegraph", false)
 	enemy.call("_set_ranged_telegraph", true)
+	await RenderingServer.frame_post_draw
 	var ranged_label := enemy.get_node_or_null("RangedWindupTelegraph") as Label3D
 	if ranged_label == null or not _label_has_rendered_geometry(ranged_label):
 		_fail("Telegráfico à distância não gerou geometria 3D de glifos.")
@@ -88,6 +90,7 @@ func _initialize() -> void:
 	enemy.call("_set_ranged_telegraph", false)
 	var initial_health := int(enemy.get("health"))
 	enemy.call("take_damage", 10, attacker.global_position)
+	await RenderingServer.frame_post_draw
 	var damage_labels := enemy.find_children("DamageNumber", "Label3D", true, false)
 	if damage_labels.size() != 1 or not _label_has_rendered_geometry(damage_labels[0] as Label3D):
 		_fail("Indicador flutuante de dano não gerou geometria 3D de glifos.")
