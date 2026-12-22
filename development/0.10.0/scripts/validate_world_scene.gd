@@ -796,9 +796,15 @@ func _run() -> void:
 	SaveManager.save_write_blocked = false
 	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
+	# A derrota agora preserva o corpo durante o clip death; validar a remoção
+	# do alvo/colisão antes de concluir o callback de animação.
+	if not is_instance_valid(raider) or raider.is_in_group("enemies") or bool(raider.is_physics_processing()) or str(raider.get("current_animation")) != "death":
+		_fail("Derrota não iniciou o lifecycle visual de morte do raider.")
+		return
+	raider.call("_on_animation_finished", &"death")
 	await get_tree().process_frame
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
-		_fail("Ataques do protagonista não derrotaram o raider após quatro golpes válidos.")
+		_fail("Raider não foi removido após concluir a animação de morte.")
 		return
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	if int(player_data.get("credits", 0)) != credits_before + 45:
