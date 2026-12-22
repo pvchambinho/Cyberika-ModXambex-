@@ -389,6 +389,23 @@ func _run() -> void:
 		_fail("BackupManager aceitou quantidade inválida no armazenamento residencial")
 		return
 	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_home = malformed_backup.get("home", {}).duplicate(true)
+	malformed_home["storage"] = [{"id": "medkit", "quantity": 1}, {"id": "medkit", "quantity": 2}]
+	malformed_backup["home"] = malformed_home
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou slots residenciais duplicados para o mesmo item")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_home = malformed_backup.get("home", {}).duplicate(true)
+	var oversized_storage: Array = []
+	for storage_index in range(41):
+		oversized_storage.append({"id": "storage_probe_%02d" % storage_index, "quantity": 1})
+	malformed_home["storage"] = oversized_storage
+	malformed_backup["home"] = malformed_home
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou armazenamento acima do limite de 40 slots")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
 	var malformed_world: Dictionary = malformed_backup.get("world", {}).duplicate(true)
 	malformed_world["completed_missions"] = ["mission_intro", ""]
 	malformed_backup["world"] = malformed_world
