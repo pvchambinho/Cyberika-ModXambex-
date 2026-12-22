@@ -406,10 +406,18 @@ func _defeat() -> void:
 	mission_manager.call("report_event", "raider_defeated", 1, false)
 	if not gang_id.is_empty():
 		mission_manager.call("report_event", "gang_defeated_" + gang_id, 1, false)
-	angel_manager.call("add_points", 25, "enemy elimination", false)
-	premium_manager.call("add_progress", xp_reward, "combat", false)
+	# Serviços secundários também fazem parte da transação: uma falha não pode
+	# conceder XP/créditos sem os pontos do Anjo ou o progresso do Passe Premium.
+	var progression_ok := bool(angel_manager.call("add_points", 25, "enemy elimination", false))
+	progression_ok = bool(premium_manager.call("add_progress", xp_reward, "combat", false)) and progression_ok
 	if randf() < 0.55:
-		save_manager.call("add_inventory_item", "scrap", 1)
+		progression_ok = bool(save_manager.call("add_inventory_item", "scrap", 1)) and progression_ok
+	if not progression_ok:
+		save_manager.set("state", previous_state)
+		health = 1
+		_update_health_label()
+		push_warning("EnemyController: recompensa revertida porque um serviço de progressão falhou.")
+		return
 	if save_manager.call("save_game"):
 		# A derrota permanece visível até o clip terminar; a colisão e o alvo
 		# de combate são removidos imediatamente para impedir dano/recompensa duplicados.
