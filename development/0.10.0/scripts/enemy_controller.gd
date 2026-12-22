@@ -129,9 +129,6 @@ func _physics_process(delta: float) -> void:
 			melee_windup_range = 0.0
 		move_and_slide()
 		return
-		velocity = Vector3.ZERO
-		move_and_slide()
-		return
 	# Especialistas anunciam o disparo antes de causar dano. O jogador pode
 	# quebrar linha de visão ou sair do alcance durante essa janela de reação.
 	if ranged_windup_left > 0.0:
