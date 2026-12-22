@@ -372,6 +372,16 @@ func _run() -> void:
 	if bool(game_hud.get("economy_panel").visible) or not bool(game_hud.get("mission_panel").visible):
 		_fail("Fechar serviço não restaurou o rastreador de contratos.")
 		return
+	# Também cobre a direção inversa: inventário aberto a partir de um serviço.
+	game_hud.call("_open_economy_panel", "shop")
+	game_hud.call("_toggle_inventory")
+	if not bool(mobile_inventory_panel.visible) or bool(game_hud.get("economy_panel").visible) or bool(game_hud.get("mission_panel").visible):
+		_fail("Abrir inventário durante um serviço deixou painéis concorrentes visíveis.")
+		return
+	game_hud.call("_toggle_inventory")
+	if bool(mobile_inventory_panel.visible) or bool(game_hud.get("economy_panel").visible) or not bool(game_hud.get("mission_panel").visible):
+		_fail("Fechar inventário não restaurou o rastreador após alternância de serviço.")
+		return
 	# Garante que a bancada da cozinha abre o painel de fabricação real da campanha.
 	var kitchen_station := home.get_node_or_null("HomeKitchenStation")
 	if kitchen_station == null or not kitchen_station.has_method("_open_workshop"):
