@@ -340,7 +340,7 @@ func _run() -> void:
 		return
 	metadata_envelope = envelope_parser.data.duplicate(true)
 	metadata_envelope["created_at_unix"] = "timestamp-invalido"
-	var metadata_file := FileAccess.open("user://backups/metadata_probe.json", FileAccess.WRITE)
+	metadata_file = FileAccess.open("user://backups/metadata_probe.json", FileAccess.WRITE)
 	metadata_file.store_string(JSON.stringify(metadata_envelope))
 	metadata_file.close()
 	if bool(backup_manager.call("verify_backup", "metadata_probe.json")):
