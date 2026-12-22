@@ -69,6 +69,19 @@ func _run() -> void:
 	if storage_probe.get_home_storage().size() != 40:
 		_fail("operação de capacidade alterou a quantidade de slots")
 		return
+	var stacked_before: Array = storage_probe.get_home_storage()
+	if storage_probe.take_home_item("capacity_probe_00", 0) or storage_probe.take_home_item("capacity_probe_00", -1) or storage_probe.take_home_item("missing_capacity_item", 1) or storage_probe.take_home_item("capacity_probe_00", 4):
+		_fail("retirada residencial aceitou quantidade inválida, item ausente ou saldo insuficiente")
+		return
+	if storage_probe.get_home_storage() != stacked_before:
+		_fail("retirada residencial inválida alterou o armazenamento")
+		return
+	if not storage_probe.take_home_item("capacity_probe_00", 2) or int(storage_probe.get_home_storage()[0].get("quantity", 0)) != 1:
+		_fail("retirada parcial não preservou o saldo do slot")
+		return
+	if not storage_probe.take_home_item("capacity_probe_00", 1) or storage_probe.get_home_storage().size() != 39:
+		_fail("retirada integral não removeu o slot vazio")
+		return
 	storage_probe.queue_free()
 	first.set_player_transform("lagoa_da_porta_home", Vector3(12.5, 0.0, -7.25), 1.2)
 	first.set_currency(1250, 3, 9)
