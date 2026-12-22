@@ -64,6 +64,7 @@ func _ready() -> void:
 	_choose_patrol_destination()
 	add_to_group("enemies")
 	health_label = Label3D.new()
+	health_label.name = "HealthLabel"
 	health_label.position = Vector3(0, 2.25, 0)
 	health_label.font = combat_label_font
 	health_label.font_size = 24
