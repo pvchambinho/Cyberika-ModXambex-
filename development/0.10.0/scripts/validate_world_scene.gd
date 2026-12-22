@@ -16,6 +16,10 @@ func _run() -> void:
 		var absolute_path := ProjectSettings.globalize_path(save_path)
 		if FileAccess.file_exists(save_path):
 			DirAccess.remove_absolute(absolute_path)
+	# O autoload pode ter inicializado antes da limpeza e bloqueado gravações
+	# ao encontrar um save corrompido deixado por outra validação; o teste usa
+	# diretório de usuário isolado e recria explicitamente um estado limpo.
+	SaveManager.save_write_blocked = false
 	SaveManager.new_game()
 	if not SaveManager.save_game():
 		_fail("Não foi possível preparar o salvamento limpo do teste de mundo.")
