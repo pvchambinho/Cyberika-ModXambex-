@@ -9,6 +9,7 @@ import unittest
 import zipfile
 from unittest.mock import patch
 
+import extract_ibge_faces
 from extract_ibge_faces import safe_extract
 
 
@@ -89,6 +90,34 @@ class SafeExtractTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "Caminho inseguro"):
                 safe_extract(archive, destination)
 
+
+
+    def test_rejects_excessive_archive_entry_count_before_extraction(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "many_entries.zip"
+            destination = root / "out"
+            destination.mkdir()
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("one.txt", "one")
+                package.writestr("two.txt", "two")
+            with patch.object(extract_ibge_faces, "MAX_ARCHIVE_MEMBERS", 1):
+                with self.assertRaisesRegex(RuntimeError, "excede o limite"):
+                    safe_extract(archive, destination)
+            self.assertEqual(list(destination.iterdir()), [])
+
+    def test_rejects_excessive_uncompressed_size_before_extraction(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "large_entry.zip"
+            destination = root / "out"
+            destination.mkdir()
+            with zipfile.ZipFile(archive, "w") as package:
+                package.writestr("payload.txt", "123456789")
+            with patch.object(extract_ibge_faces, "MAX_UNCOMPRESSED_BYTES", 8):
+                with self.assertRaisesRegex(RuntimeError, "excede o limite descompactado"):
+                    safe_extract(archive, destination)
+            self.assertEqual(list(destination.iterdir()), [])
 
 
 class ExtractCommandTests(unittest.TestCase):
