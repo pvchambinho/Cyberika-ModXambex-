@@ -40,6 +40,15 @@ func _run() -> void:
 	if MissionManager.get_mission_snapshot()[0].get("status", "") != "ready":
 		_fail("objetivo concluído não liberou resgate")
 		return
+	var before_overflow_claim: Dictionary = SaveManager.state.duplicate(true)
+	var overflow_player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
+	overflow_player["credits"] = 9223372036854775807
+	SaveManager.state["player"] = overflow_player
+	var overflow_state: Dictionary = SaveManager.state.duplicate(true)
+	if MissionManager.claim_reward("first_contact") or SaveManager.state != overflow_state:
+		_fail("recompensa de missão permitiu overflow de Créditos ou mutação parcial")
+		return
+	SaveManager.state = before_overflow_claim
 	var credits_before := int(SaveManager.state.get("player", {}).get("credits", 0))
 	var level_before := int(SaveManager.state.get("player", {}).get("level", 1))
 	var max_hp_before := int(SaveManager.state.get("player", {}).get("max_hp", 100))
