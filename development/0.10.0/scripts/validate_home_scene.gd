@@ -101,6 +101,16 @@ func _run() -> void:
 	if architectural_details.size() != 1 or architectural_details[0].get_child_count() < 25:
 		_fail("Acabamento arquitetônico residencial incompleto ou ausente.")
 		return
+
+	var room_finishings := [
+		"LivingTextileRug", "BedroomWovenMat", "KitchenFloorRunner",
+		"BathroomBathMat", "KitchenCeramicBacksplash", "BathroomMirrorFrame",
+		"BathroomMirrorSurface", "LivingCityArtFrame"
+	]
+	for finishing_name in room_finishings:
+		if architectural_details[0].get_node_or_null(finishing_name) == null:
+			_fail("Acabamento visual de cômodo ausente: " + finishing_name)
+			return
 	var room_lights := get_tree().get_nodes_in_group("home_room_lights")
 	if room_lights.size() != 4:
 		_fail("a residência precisa de quatro focos de luz dedicados, um por cômodo.")
