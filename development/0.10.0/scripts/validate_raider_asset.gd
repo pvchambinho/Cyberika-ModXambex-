@@ -47,8 +47,11 @@ func _initialize() -> void:
 	root.add_child(enemy)
 	await process_frame
 	var health_label := enemy.get_node_or_null("Label3D") as Label3D
-	if health_label == null or health_label.font == null:
-		_fail("Rótulo 3D de vida do raider foi criado sem fonte renderizável.")
+	if health_label == null:
+		_fail("Rótulo 3D de vida não foi anexado; filhos: " + str(enemy.get_children().map(func(child): return child.name)))
+		return
+	if health_label.font == null:
+		_fail("Fonte do rótulo de vida é nula; fonte compartilhada: " + str(enemy.get("combat_label_font")))
 		return
 	enemy.call("_set_melee_telegraph", true)
 	var melee_label := enemy.get_node_or_null("MeleeWindupTelegraph") as Label3D
