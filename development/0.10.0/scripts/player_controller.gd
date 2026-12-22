@@ -110,8 +110,10 @@ func apply_damage(amount: int) -> void:
 		push_warning("PlayerController: dano revertido porque não foi possível persistir o estado.")
 		return
 	if hp <= 0:
+		_play_death_animation()
 		_present_pending_death()
 	else:
+		_play_hit_animation()
 		var hud := get_tree().get_first_node_in_group("game_hud")
 		if is_instance_valid(hud) and hud.has_method("show_damage_feedback"):
 			hud.call("show_damage_feedback", amount)
@@ -145,6 +147,7 @@ func revive_at_death() -> bool:
 		velocity = previous_velocity
 		return false
 	is_dead = false
+	_play_idle_animation()
 	return true
 
 func return_home_after_death(transition_scene: bool = true) -> bool:
@@ -172,6 +175,7 @@ func return_home_after_death(transition_scene: bool = true) -> bool:
 	velocity = Vector3.ZERO
 	if not transition_scene:
 		is_dead = false
+		_play_idle_animation()
 		return true
 	var result: Error = home_scene_transition_override.call() if home_scene_transition_override.is_valid() else get_tree().change_scene_to_file(home_scene_path)
 	if result != OK:
@@ -184,3 +188,18 @@ func return_home_after_death(transition_scene: bool = true) -> bool:
 		push_warning("PlayerController: retorno à residência cancelado; estado anterior restaurado.")
 		return false
 	return true
+
+func _play_hit_animation() -> void:
+	var animation_controller := get_node_or_null("AnimationController")
+	if is_instance_valid(animation_controller) and animation_controller.has_method("play_hit"):
+		animation_controller.call("play_hit")
+
+func _play_death_animation() -> void:
+	var animation_controller := get_node_or_null("AnimationController")
+	if is_instance_valid(animation_controller) and animation_controller.has_method("play_death"):
+		animation_controller.call("play_death")
+
+func _play_idle_animation() -> void:
+	var animation_controller := get_node_or_null("AnimationController")
+	if is_instance_valid(animation_controller) and animation_controller.has_method("play_idle"):
+		animation_controller.call("play_idle")
