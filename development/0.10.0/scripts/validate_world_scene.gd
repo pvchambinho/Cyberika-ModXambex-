@@ -810,7 +810,7 @@ func _run() -> void:
 	if not economy_services_panel_ref.visible:
 		_fail("Razor não abriu o quadro de contratos.")
 		return
-	hud.call("_open_economy_services_panel_ref", "angel")
+	hud.call("_open_economy_panel", "angel")
 	if not economy_services_panel_ref.visible:
 		_fail("HUD não abriu o painel semanal do Jogo do Anjo.")
 		return
