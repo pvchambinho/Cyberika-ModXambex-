@@ -591,6 +591,13 @@ func _run() -> void:
 		if transit_shelter.get_node_or_null(detail_name) == null:
 			_fail("Detalhe estrutural ausente no abrigo de transporte: " + detail_name)
 			return
+	var departure_boards := get_tree().get_nodes_in_group("transit_departure_boards")
+	if departure_boards.size() != 1 or departure_boards[0].get_node_or_null("TransitDepartureDisplay") == null or departure_boards[0].get_node_or_null("TransitDepartureText") == null or transit_shelter.get_node_or_null("TransitShelterSolarStrip") == null:
+		_fail("O abrigo precisa de painel de partidas legível e faixa fotovoltaica integrada à cobertura.")
+		return
+	if transit_shelter.find_children("TransitSolarTrace_*", "MeshInstance3D", true, false).size() != 4:
+		_fail("A faixa fotovoltaica do abrigo está sem os quatro traços de células.")
+		return
 	var shelter_collision_shapes := transit_shelter_colliders[0].find_children("*", "CollisionShape3D", true, false)
 	if shelter_collision_shapes.size() != 4:
 		_fail("Os quatro montantes do abrigo precisam de colisões individuais.")
