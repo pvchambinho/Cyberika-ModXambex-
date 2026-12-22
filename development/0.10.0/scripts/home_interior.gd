@@ -8,6 +8,7 @@ var camera: Camera3D
 
 func _ready() -> void:
 	_build_shell()
+	_build_architectural_details()
 	_build_furniture()
 	_build_room_labels()
 	_spawn_player()
@@ -119,6 +120,54 @@ func _build_room_lighting() -> void:
 		material.emission_energy_multiplier = 0.65
 		housing.material_override = material
 		add_child(housing)
+
+
+func _build_architectural_details() -> void:
+	# Camada arquitetônica decorativa: molduras, rodapés e detalhes de piso.
+	# As peças são visuais, sem colisores extras, para preservar a navegação existente.
+	var details := Node3D.new()
+	details.name = "HomeArchitecturalDetails"
+	details.add_to_group("home_architectural_details")
+	add_child(details)
+	var trim := _material(Color(0.12, 0.15, 0.18))
+	var warm_wood := _material(Color(0.34, 0.22, 0.15))
+	var stone := _material(Color(0.29, 0.31, 0.33))
+	var ceramic := _material(Color(0.38, 0.42, 0.44))
+	var amber := _material(Color(0.72, 0.43, 0.20))
+	# Rodapés contínuos nas paredes externas e nas divisórias internas.
+	_block(details, Vector3(17.5, 0.18, 0.10), Vector3(0.0, 0.12, 6.82), trim)
+	_block(details, Vector3(0.10, 0.18, 13.5), Vector3(-8.82, 0.12, 0.0), trim)
+	_block(details, Vector3(0.10, 0.18, 13.5), Vector3(8.82, 0.12, 0.0), trim)
+	_block(details, Vector3(6.8, 0.18, 0.10), Vector3(-5.4, 0.12, -6.82), trim)
+	_block(details, Vector3(6.8, 0.18, 0.10), Vector3(5.4, 0.12, -6.82), trim)
+	_block(details, Vector3(0.10, 0.16, 5.0), Vector3(-2.08, 0.10, -4.3), warm_wood)
+	_block(details, Vector3(0.10, 0.16, 3.8), Vector3(-2.08, 0.10, 4.8), warm_wood)
+	_block(details, Vector3(4.8, 0.16, 0.10), Vector3(4.5, 0.10, 0.10), warm_wood)
+	# Portal de entrada recebe guarnição própria e acabamento de madeira.
+	_block(details, Vector3(0.16, 2.65, 0.20), Vector3(-1.55, 1.32, -6.72), warm_wood)
+	_block(details, Vector3(0.16, 2.65, 0.20), Vector3(1.55, 1.32, -6.72), warm_wood)
+	_block(details, Vector3(3.25, 0.18, 0.20), Vector3(0.0, 2.68, -6.72), warm_wood)
+	# Painéis de piso discretos ajudam a distinguir as quatro áreas sem bloquear circulação.
+	for room_data in [
+		{"position": Vector3(-5.2, 0.018, -3.5), "size": Vector3(4.8, 0.025, 0.10), "material": stone},
+		{"position": Vector3(-5.2, 0.018, 3.5), "size": Vector3(4.8, 0.025, 0.10), "material": warm_wood},
+		{"position": Vector3(5.2, 0.018, -3.5), "size": Vector3(4.8, 0.025, 0.10), "material": ceramic},
+		{"position": Vector3(5.2, 0.018, 3.5), "size": Vector3(4.8, 0.025, 0.10), "material": amber}
+	]:
+		_block(details, room_data["size"], room_data["position"], room_data["material"])
+	# Molduras decorativas de parede, sem simular aberturas ou alterar a planta.
+	for panel_position in [
+		Vector3(-5.2, 2.15, -6.82), Vector3(5.2, 2.15, -6.82),
+		Vector3(-8.82, 2.05, -3.3), Vector3(-8.82, 2.05, 3.4),
+		Vector3(8.82, 2.05, -3.3), Vector3(8.82, 2.05, 3.4)
+	]:
+		var panel := _block(details, Vector3(1.25, 0.78, 0.055), panel_position, trim)
+		panel.name = "WallAccentPanel"
+	# Filetes superiores dão acabamento às divisórias e reforçam a leitura dos cômodos.
+	_block(details, Vector3(7.0, 0.10, 0.12), Vector3(-5.4, 2.42, -6.82), amber)
+	_block(details, Vector3(7.0, 0.10, 0.12), Vector3(5.4, 2.42, -6.82), amber)
+	_block(details, Vector3(0.12, 0.10, 5.2), Vector3(-2.0, 1.58, -4.3), amber)
+	_block(details, Vector3(0.12, 0.10, 4.0), Vector3(-2.0, 1.58, 4.8), amber)
 
 func _build_furniture() -> void:
 	# Conjunto original modelado em Blender; malhas visuais e colisões ficam desacopladas.
