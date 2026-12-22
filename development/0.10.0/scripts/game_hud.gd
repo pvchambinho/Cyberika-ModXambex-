@@ -57,7 +57,7 @@ func _layout_for_viewport(viewport_size: Vector2) -> void:
 		inventory_button.position = Vector2(16.0, 146.0)
 		inventory_button.custom_minimum_size = Vector2(safe_width, 40.0)
 		inventory_panel.position = Vector2(16.0, 194.0)
-		inventory_panel.custom_minimum_size = Vector2(safe_width, maxf(180.0, minf(390.0, viewport_size.y - 210.0)))
+		inventory_panel.custom_minimum_size = Vector2(safe_width, maxf(120.0, minf(390.0, viewport_size.y - 210.0)))
 		mission_panel.position = Vector2(16.0, 194.0)
 		mission_panel.custom_minimum_size = Vector2(safe_width, 154.0)
 		service_access_row.position = Vector2(16.0, 360.0)
@@ -229,6 +229,7 @@ func _open_economy_panel(mode: String) -> void:
 	inventory_panel.visible = false
 	mission_panel.visible = false
 	economy_panel.visible = true
+	service_access_row.visible = false
 	for child in economy_list.get_children():
 		child.queue_free()
 	var heading := Label.new()
@@ -350,6 +351,7 @@ func _add_service_action(caption: String, callback: Callable) -> void:
 
 func _close_economy_panel() -> void:
 	economy_panel.visible = false
+	service_access_row.visible = true
 	mission_panel.visible = true
 
 func _service_buy_item(item_id: String) -> void:
@@ -573,9 +575,11 @@ func _toggle_inventory() -> void:
 	inventory_panel.visible = not inventory_panel.visible
 	if inventory_panel.visible:
 		economy_panel.visible = false
+		service_access_row.visible = false
 		mission_panel.visible = false
 		_refresh_inventory()
 	else:
+		service_access_row.visible = true
 		mission_panel.visible = true
 
 func _refresh_inventory() -> void:
