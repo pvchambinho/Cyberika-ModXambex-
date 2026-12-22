@@ -386,8 +386,9 @@ func _defeat() -> void:
 		health = 1
 		_update_health_label()
 		return
-	var previous_state: Dictionary = save_manager.get("state").duplicate(true)
-	var player: Dictionary = save_manager.get("state").get("player", {}).duplicate(true)
+	var current_state: Dictionary = save_manager.get("state")
+	var previous_state: Dictionary = current_state.duplicate(true)
+	var player: Dictionary = current_state.get("player", {}).duplicate(true)
 	player["experience"] = int(player.get("experience", 0)) + xp_reward
 	player["credits"] = int(player.get("credits", 0)) + credit_reward
 	player["kills"] = int(player.get("kills", 0)) + 1
@@ -400,11 +401,11 @@ func _defeat() -> void:
 		player["hp"] = int(player.get("max_hp", 100))
 	player["experience"] = xp
 	player["level"] = level
-	save_manager.set("state", save_manager.get("state"))
-	save_manager.get("state")["player"] = player
+	current_state["player"] = player
+	save_manager.set("state", current_state)
 	mission_manager.call("report_event", "raider_defeated", 1, false)
 	if not gang_id.is_empty():
-		MissionManager.report_event("gang_defeated_" + gang_id, 1, false)
+		mission_manager.call("report_event", "gang_defeated_" + gang_id, 1, false)
 	angel_manager.call("add_points", 25, "enemy elimination", false)
 	premium_manager.call("add_progress", xp_reward, "combat", false)
 	if randf() < 0.55:
