@@ -770,6 +770,36 @@ func _build_civic_plaza(parent: Node3D) -> void:
 		plaza.add_child(bench)
 		_box(bench, Vector3(2.25, 0.16, 0.58), Vector3(0.0, 0.62, 0.0), warm)
 		_box(bench, Vector3(2.0, 0.48, 0.14), Vector3(0.0, 0.88, -0.22), frame)
+	# Canteiros baixos acrescentam vegetação ao espaço público sem estreitar os percursos.
+	var planting := Node3D.new()
+	planting.name = "CivicPlazaPlanters"
+	planting.add_to_group("civic_plaza_planters")
+	plaza.add_child(planting)
+	var planter_body := _mat(Color(0.22, 0.16, 0.12), 0.04, 0.94)
+	var planter_rim := _mat(Color(0.14, 0.2, 0.2), 0.48, 0.5)
+	var soil := _mat(Color(0.075, 0.055, 0.035), 0.0, 1.0)
+	var foliage_a := _mat(Color(0.12, 0.32, 0.19), 0.0, 0.98)
+	var foliage_b := _mat(Color(0.24, 0.43, 0.22), 0.0, 0.96)
+	for planter_index in range(2):
+		var planter := Node3D.new()
+		planter.name = "CivicPlazaPlanter_%02d" % (planter_index + 1)
+		planter.position = Vector3(-5.25 if planter_index == 0 else 5.25, 0.0, -0.2)
+		planter.add_to_group("civic_plaza_planter_instances")
+		planting.add_child(planter)
+		_box(planter, Vector3(1.65, 0.52, 2.0), Vector3(0.0, 0.26, 0.0), planter_body)
+		_box(planter, Vector3(1.76, 0.09, 2.1), Vector3(0.0, 0.54, 0.0), planter_rim)
+		_box(planter, Vector3(1.48, 0.035, 1.82), Vector3(0.0, 0.595, 0.0), soil)
+		for shrub_index in range(3):
+			var shrub := MeshInstance3D.new()
+			shrub.name = "PlanterShrub_%02d" % (shrub_index + 1)
+			var shrub_mesh := SphereMesh.new()
+			shrub_mesh.radius = 0.34
+			shrub_mesh.height = 0.62
+			shrub.mesh = shrub_mesh
+			shrub.position = Vector3(-0.48 + float(shrub_index) * 0.48, 0.91, 0.0 if shrub_index == 1 else 0.28)
+			shrub.material_override = foliage_a if shrub_index % 2 == 0 else foliage_b
+			shrub.add_to_group("civic_plaza_shrubs")
+			planter.add_child(shrub)
 	var plaza_light := OmniLight3D.new()
 	plaza_light.name = "CivicPlazaLight"
 	plaza_light.position = Vector3(0.0, 3.1, 0.0)
