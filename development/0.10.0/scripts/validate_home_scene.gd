@@ -256,6 +256,20 @@ func _run() -> void:
 	if kitchen_station == null or not kitchen_station.has_method("_open_workshop"):
 		_fail("Bancada de fabricação residencial não foi instanciada ou perdeu sua integração.")
 		return
+	var kitchen_prompt := kitchen_station.get_node_or_null("Label3D") as Label3D
+	if kitchen_prompt == null or kitchen_prompt.text != "E — USAR BANCADA" or kitchen_prompt.visible:
+		_fail("Bancada residencial não inicializou a instrução de interação oculta.")
+		return
+	kitchen_station.call("_on_body_entered", player)
+	kitchen_station.call("_process", 0.0)
+	if kitchen_station.get("nearby_player") != player or not kitchen_prompt.visible:
+		_fail("Proximidade do protagonista não exibiu a instrução da bancada.")
+		return
+	kitchen_station.call("_on_body_exited", player)
+	kitchen_station.call("_process", 0.0)
+	if kitchen_station.get("nearby_player") != null or kitchen_prompt.visible:
+		_fail("Saída do alcance não ocultou a instrução da bancada.")
+		return
 	if not bool(kitchen_station.call("_open_workshop")):
 		_fail("Bancada residencial não encontrou o HUD para abrir a fabricação.")
 		return
