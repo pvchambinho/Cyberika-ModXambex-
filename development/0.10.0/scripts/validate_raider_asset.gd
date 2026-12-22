@@ -43,6 +43,12 @@ func _initialize() -> void:
 	if enemy == null:
 		_fail("Cena do raider não instancia CharacterBody3D.")
 		return
+	var initial_root_children := root.get_child_count()
+	var camera := Camera3D.new()
+	camera.position = Vector3(0.0, 3.0, 6.0)
+	camera.look_at(Vector3.ZERO)
+	root.add_child(camera)
+	camera.current = true
 	var attacker := Node3D.new()
 	attacker.position = Vector3(-2.0, 0.0, 0.0)
 	root.add_child(attacker)
@@ -128,8 +134,12 @@ func _initialize() -> void:
 		_fail("Raider não foi removido após concluir a animação death.")
 		return
 	attacker.queue_free()
+	camera.queue_free()
 	await process_frame
-	print("RAIDER_COMBAT_OK: hit-stun, hit animation, directional knockback and death animation.")
+	if root.get_child_count() != initial_root_children:
+		_fail("Nós temporários do teste Raider permaneceram na SceneTree após a liberação.")
+		return
+	print("RAIDER_COMBAT_OK: rendered glyph geometry, negative missing-font case, hit-stun, death animation and node lifecycle.")
 	quit(0)
 
 func _label_has_rendered_geometry(label: Label3D) -> bool:
