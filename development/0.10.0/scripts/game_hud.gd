@@ -6,7 +6,11 @@ var hp_label: Label
 var progression_label: Label
 var currency_label: Label
 var zone_label: Label
+var status_panel: PanelContainer
+var inventory_button: Button
 var inventory_panel: PanelContainer
+var service_access_row: HBoxContainer
+var mission_panel: PanelContainer
 var inventory_list: VBoxContainer
 var economy_panel: PanelContainer
 var economy_list: VBoxContainer
@@ -36,6 +40,45 @@ func _ready() -> void:
 	_build_mission_tracker()
 	_refresh_stats()
 	_refresh_mission_tracker()
+	get_viewport().size_changed.connect(_on_viewport_size_changed)
+	_layout_for_viewport(get_viewport().get_visible_rect().size)
+
+
+func _on_viewport_size_changed() -> void:
+	_layout_for_viewport(get_viewport().get_visible_rect().size)
+
+func _layout_for_viewport(viewport_size: Vector2) -> void:
+	if not is_instance_valid(status_panel) or not is_instance_valid(inventory_button) or not is_instance_valid(inventory_panel) or not is_instance_valid(service_access_row) or not is_instance_valid(economy_panel) or not is_instance_valid(mission_panel):
+		return
+	if viewport_size.x < 720.0:
+		var safe_width := maxf(1.0, viewport_size.x - 32.0)
+		status_panel.position = Vector2(16.0, 16.0)
+		status_panel.custom_minimum_size = Vector2(safe_width, 122.0)
+		inventory_button.position = Vector2(16.0, 146.0)
+		inventory_button.custom_minimum_size = Vector2(safe_width, 40.0)
+		inventory_panel.position = Vector2(16.0, 194.0)
+		inventory_panel.custom_minimum_size = Vector2(safe_width, maxf(180.0, minf(390.0, viewport_size.y - 210.0)))
+		mission_panel.position = Vector2(16.0, 194.0)
+		mission_panel.custom_minimum_size = Vector2(safe_width, 154.0)
+		service_access_row.position = Vector2(16.0, 360.0)
+		service_access_row.custom_minimum_size = Vector2(safe_width, 36.0)
+		economy_panel.position = Vector2(16.0, 402.0)
+		economy_panel.custom_minimum_size = Vector2(safe_width, maxf(160.0, minf(360.0, viewport_size.y - 418.0)))
+		death_panel.custom_minimum_size = Vector2(minf(320.0, safe_width), 250.0)
+	else:
+		status_panel.position = Vector2(22.0, 82.0)
+		status_panel.custom_minimum_size = Vector2(300.0, 122.0)
+		inventory_button.position = Vector2(22.0, 214.0)
+		inventory_button.custom_minimum_size = Vector2(300.0, 40.0)
+		inventory_panel.position = Vector2(22.0, 262.0)
+		inventory_panel.custom_minimum_size = Vector2(330.0, 390.0)
+		mission_panel.position = Vector2(370.0, 82.0)
+		mission_panel.custom_minimum_size = Vector2(330.0, 154.0)
+		service_access_row.position = Vector2(370.0, 244.0)
+		service_access_row.custom_minimum_size = Vector2(330.0, 36.0)
+		economy_panel.position = Vector2(370.0, 286.0)
+		economy_panel.custom_minimum_size = Vector2(330.0, 360.0)
+		death_panel.custom_minimum_size = Vector2(320.0, 250.0)
 
 func _process(delta: float) -> void:
 	refresh_elapsed += delta
@@ -64,7 +107,8 @@ func _build_hud() -> void:
 	damage_flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	damage_flash.z_index = 20
 	add_child(damage_flash)
-	var panel := PanelContainer.new()
+	status_panel = PanelContainer.new()
+	var panel := status_panel
 	panel.position = Vector2(22, 82)
 	panel.custom_minimum_size = Vector2(300, 122)
 	panel.add_theme_stylebox_override("panel", _panel_style())
@@ -96,7 +140,7 @@ func _build_hud() -> void:
 	zone_label.add_theme_color_override("font_color", Color(0.58, 0.9, 1.0))
 	stack.add_child(zone_label)
 
-	var inventory_button := Button.new()
+	inventory_button = Button.new()
 	inventory_button.text = "INVENTÁRIO  //  EQUIPAMENTOS"
 	inventory_button.position = Vector2(22, 214)
 	inventory_button.custom_minimum_size = Vector2(300, 40)
@@ -138,7 +182,8 @@ func _build_hud() -> void:
 	_build_death_choices()
 
 func _build_service_access() -> void:
-	var row := HBoxContainer.new()
+	service_access_row = HBoxContainer.new()
+	var row := service_access_row
 	row.position = Vector2(370, 244)
 	row.custom_minimum_size = Vector2(330, 36)
 	row.add_theme_constant_override("separation", 6)
@@ -399,7 +444,8 @@ func _board_claim_mission(mission_id: String) -> void:
 	_open_economy_panel("missions")
 
 func _build_mission_tracker() -> void:
-	var panel := PanelContainer.new()
+	mission_panel = PanelContainer.new()
+	var panel := mission_panel
 	panel.name = "MissionTracker"
 	panel.position = Vector2(370, 82)
 	panel.custom_minimum_size = Vector2(330, 154)
