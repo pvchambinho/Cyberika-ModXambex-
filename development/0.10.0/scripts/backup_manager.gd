@@ -198,7 +198,25 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 	var world: Dictionary = payload["world"]
 	if not _is_nonempty_string_array(world.get("completed_missions", null)) or not _is_nonempty_string_array(world.get("discovered_locations", null)):
 		return false
+	var premium_pass: Dictionary = payload["premium_pass"]
+	if not premium_pass.get("season_id", null) is String or str(premium_pass.get("season_id", "")).strip_edges().is_empty():
+		return false
+	for numeric_field in ["xp", "level"]:
+		if not _is_integer_number(premium_pass.get(numeric_field, null)) or int(premium_pass.get(numeric_field, -1)) < 0:
+			return false
+	if typeof(premium_pass.get("premium_unlocked", null)) != TYPE_BOOL:
+		return false
+	if not _is_nonempty_string_array(premium_pass.get("claimed_free", null)) or not _is_nonempty_string_array(premium_pass.get("claimed_premium", null)):
+		return false
 	var angel_game: Dictionary = payload["angel_game"]
+	for numeric_field in ["points", "shared_points"]:
+		if not _is_integer_number(angel_game.get(numeric_field, null)) or int(angel_game.get(numeric_field, -1)) < 0:
+			return false
+	for boolean_field in ["personal_claimed", "shared_claimed", "rank_reward_claimed"]:
+		if typeof(angel_game.get(boolean_field, null)) != TYPE_BOOL:
+			return false
+	if not angel_game.get("week_id", null) is String or not angel_game.get("week_history", null) is Array:
+		return false
 	if not _is_nonempty_string_array(angel_game.get("searched_spots", null)):
 		return false
 	return true
