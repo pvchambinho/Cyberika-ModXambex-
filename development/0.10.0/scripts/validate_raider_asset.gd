@@ -58,10 +58,26 @@ func _initialize() -> void:
 	if int(enemy.get("health")) <= 0 or not enemy.is_in_group("enemies"):
 		_fail("A reação de impacto removeu ou derrotou indevidamente o inimigo.")
 		return
-	enemy.queue_free()
+	# A derrota toca o clip completo antes de remover o inimigo da cena.
+	SaveManager.new_game()
+	enemy.call("take_damage", int(enemy.get("health")))
+	if not is_instance_valid(enemy) or str(enemy.get("current_animation")) != "death":
+		_fail("Derrota não manteve o raider visível durante a animação death.")
+		return
+	if enemy.is_in_group("enemies") or enemy.is_physics_processing():
+		_fail("Raider derrotado permaneceu como alvo ou continuou executando IA.")
+		return
+	if hit_animator.current_animation != "death" or not hit_animator.is_playing():
+		_fail("AnimationPlayer não reproduziu efetivamente o clip death.")
+		return
+	hit_animator.animation_finished.emit(&"death")
+	await process_frame
+	if is_instance_valid(enemy):
+		_fail("Raider não foi removido após concluir a animação death.")
+		return
 	attacker.queue_free()
 	await process_frame
-	print("RAIDER_COMBAT_OK: hit-stun, hit animation and directional knockback.")
+	print("RAIDER_COMBAT_OK: hit-stun, hit animation, directional knockback and death animation.")
 	quit(0)
 
 func _fail(message: String) -> void:
