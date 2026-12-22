@@ -17,6 +17,9 @@ import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
 
+MAX_ARCHIVE_MEMBERS = 100_000
+MAX_UNCOMPRESSED_BYTES = 2 * 1024 * 1024 * 1024
+
 REQUIRED_FIELDS = {
     "CD_SETOR", "CD_QUADRA", "CD_FACE", "NM_TIP_LOG",
     "NM_TIT_LOG", "NM_LOG", "TOT_RES", "TOT_GERAL",
@@ -37,7 +40,13 @@ def run(command: list[str]) -> str:
 def safe_extract(archive: Path, destination: Path) -> None:
     root = destination.resolve()
     with zipfile.ZipFile(archive) as package:
-        for member in package.infolist():
+        members = package.infolist()
+        if len(members) > MAX_ARCHIVE_MEMBERS:
+            raise RuntimeError(f"ZIP excede o limite de {MAX_ARCHIVE_MEMBERS} entradas.")
+        total_size = sum(member.file_size for member in members)
+        if total_size > MAX_UNCOMPRESSED_BYTES:
+            raise RuntimeError(f"ZIP excede o limite descompactado de {MAX_UNCOMPRESSED_BYTES} bytes.")
+        for member in members:
             # ZIP paths may be interpreted with Windows separators even when
             # extraction runs on POSIX; reject both forms before resolving.
             windows_path = PureWindowsPath(member.filename)
