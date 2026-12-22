@@ -119,7 +119,8 @@ func _run() -> void:
 	var room_finishings := [
 		"LivingTextileRug", "BedroomWovenMat", "KitchenFloorRunner",
 		"BathroomBathMat", "KitchenCeramicBacksplash", "BathroomMirrorFrame",
-		"BathroomMirrorSurface", "LivingCityArtFrame"
+		"BathroomMirrorSurface", "LivingCityArtFrame", "LivingPlantPot",
+		"LivingPlantStem", "LivingPlantFoliage", "BathroomTowelRail", "BathroomFoldedTowel"
 	]
 	for finishing_name in room_finishings:
 		if architectural_details[0].get_node_or_null(finishing_name) == null:
