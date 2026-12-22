@@ -50,6 +50,18 @@ func _initialize() -> void:
 	if health_label == null or health_label.font == null:
 		_fail("Rótulo 3D de vida do raider foi criado sem fonte renderizável.")
 		return
+	enemy.call("_set_melee_telegraph", true)
+	var melee_label := enemy.get_node_or_null("MeleeWindupTelegraph") as Label3D
+	if melee_label == null or melee_label.font == null:
+		_fail("Telegráfico corpo a corpo foi criado sem fonte renderizável.")
+		return
+	enemy.call("_set_melee_telegraph", false)
+	enemy.call("_set_ranged_telegraph", true)
+	var ranged_label := enemy.get_node_or_null("RangedWindupTelegraph") as Label3D
+	if ranged_label == null or ranged_label.font == null:
+		_fail("Telegráfico à distância foi criado sem fonte renderizável.")
+		return
+	enemy.call("_set_ranged_telegraph", false)
 	var initial_health := int(enemy.get("health"))
 	enemy.call("take_damage", 10, attacker.global_position)
 	var damage_labels := enemy.find_children("DamageNumber", "Label3D", true, false)
@@ -104,4 +116,6 @@ func _initialize() -> void:
 
 func _fail(message: String) -> void:
 	push_error("RAIDER_ASSET_VALIDATION_FAILED: " + message)
+	for child in root.get_children():
+		child.free()
 	quit(1)
