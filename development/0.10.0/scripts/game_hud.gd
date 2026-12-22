@@ -124,6 +124,7 @@ func _build_hud() -> void:
 	panel.add_theme_stylebox_override("panel", _panel_style())
 	add_child(panel)
 	var margin := MarginContainer.new()
+	margin.name = "EconomyMargin"
 	margin.add_theme_constant_override("margin_left", 12)
 	margin.add_theme_constant_override("margin_right", 12)
 	margin.add_theme_constant_override("margin_top", 9)
@@ -159,11 +160,13 @@ func _build_hud() -> void:
 	add_child(inventory_button)
 
 	inventory_panel = PanelContainer.new()
+	inventory_panel.name = "InventoryPanel"
 	inventory_panel.position = Vector2(22, 262)
 	inventory_panel.custom_minimum_size = Vector2(330, 390)
 	inventory_panel.add_theme_stylebox_override("panel", _panel_style())
 	add_child(inventory_panel)
 	var inv_margin := MarginContainer.new()
+	inv_margin.name = "InventoryMargin"
 	inv_margin.add_theme_constant_override("margin_left", 14)
 	inv_margin.add_theme_constant_override("margin_right", 14)
 	inv_margin.add_theme_constant_override("margin_top", 12)
