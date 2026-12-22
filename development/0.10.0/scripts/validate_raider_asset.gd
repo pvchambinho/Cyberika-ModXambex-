@@ -14,11 +14,17 @@ func _initialize() -> void:
 		_fail("GLB do invasor sem malha, esqueleto ou AnimationPlayer.")
 		return
 	var animator := animators[0] as AnimationPlayer
+	var validated_clips := 0
 	for clip in ["idle", "walk", "run", "attack", "hit", "death"]:
 		if not animator.has_animation(clip):
 			_fail("Clip ausente no invasor: " + clip)
 			return
-	print("RAIDER_ASSET_OK: %d meshes, rig and idle/walk/attack." % meshes.size())
+		var animation: Animation = animator.get_animation(clip)
+		if animation == null or animation.length <= 0.0 or animation.get_track_count() == 0:
+			_fail("Clip do invasor sem duração ou trilhas animadas válidas: " + clip)
+			return
+		validated_clips += 1
+	print("RAIDER_ASSET_OK: %d meshes, rig and %d clips with duration and tracks." % [meshes.size(), validated_clips])
 	model.queue_free()
 	await process_frame
 
