@@ -195,6 +195,26 @@ def build_residential():
     text_mesh("LAGOA  //  RESIDENCIAL", (-0.95, front-0.29, 1.05), 0.28, CYAN, "LagoaResidential | entry sign")
     cube("LagoaResidential | rooftop parapet", (0, front-0.05, h+0.25), (w+0.2, 0.35, 0.5), METAL)
     cylinder("LagoaResidential | water tank", (2.6, 0.6, h+1.0), 0.72, 1.7, STEEL)
+
+    # Residential entrance receives a shaded threshold, readable address plaque,
+    # low-maintenance planting and visible utility details at pedestrian height.
+    cube("LagoaResidential | entrance canopy", (-2.9, front-0.82, 2.72), (2.35, 1.25, 0.16), FABRIC)
+    for x in [-3.85, -1.95]:
+        cube("LagoaResidential | canopy bracket", (x, front-0.78, 2.35), (0.09, 0.12, 0.72), STEEL)
+    cube("LagoaResidential | address plaque", (0.65, front-0.31, 2.05), (2.25, 0.10, 0.52), CONCRETE_LIGHT)
+    text_mesh("LAGOA DA PORTA", (-0.30, front-0.39, 1.91), 0.25, CYAN, "LagoaResidential | address plaque lettering")
+    for x in [-4.0, -1.75]:
+        cube("LagoaResidential | planter", (x, front-0.72, 0.48), (0.82, 0.62, 0.78), METAL)
+        cylinder("LagoaResidential | planter foliage", (x, front-0.72, 1.10), 0.34, 0.72, FABRIC)
+    cube("LagoaResidential | utility meter housing", (4.15, front-0.18, 1.55), (0.42, 0.22, 0.68), STEEL)
+    cube("LagoaResidential | utility meter display", (4.15, front-0.31, 1.62), (0.25, 0.035, 0.18), CYAN, 0.012)
+    # Compact rooftop photovoltaic array; kept within the parapet footprint.
+    for row in range(2):
+        for column in range(3):
+            panel_x = -2.6 + float(column) * 1.05
+            panel_y = 0.35 + float(row) * 1.05
+            cube("LagoaResidential | photovoltaic panel", (panel_x, panel_y, h+0.34), (0.92, 0.82, 0.07), GLASS, 0.025)
+            cube("LagoaResidential | photovoltaic cell line", (panel_x, panel_y, h+0.385), (0.78, 0.025, 0.012), CYAN, 0.004)
     export_objects(start, OUT / "lagoa_residential.glb")
 
 
