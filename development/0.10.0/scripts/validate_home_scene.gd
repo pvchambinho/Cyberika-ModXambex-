@@ -359,6 +359,19 @@ func _run() -> void:
 		_fail("Controles de inventário ou serviços ultrapassaram a largura do telefone.")
 		return
 	game_hud.call("_layout_for_viewport", original_viewport_size)
+	# Alternância dos painéis evita sobreposição no HUD de uma única coluna.
+	game_hud.call("_toggle_inventory")
+	if not bool(mobile_inventory_panel.visible) or bool(game_hud.get("mission_panel").visible) or bool(game_hud.get("economy_panel").visible):
+		_fail("Abrir inventário não ocultou os painéis concorrentes do HUD.")
+		return
+	game_hud.call("_open_economy_panel", "clinic")
+	if bool(mobile_inventory_panel.visible) or bool(game_hud.get("mission_panel").visible) or not bool(game_hud.get("economy_panel").visible):
+		_fail("Abrir serviço não alternou corretamente os painéis do HUD.")
+		return
+	game_hud.call("_close_economy_panel")
+	if bool(game_hud.get("economy_panel").visible) or not bool(game_hud.get("mission_panel").visible):
+		_fail("Fechar serviço não restaurou o rastreador de contratos.")
+		return
 	# Garante que a bancada da cozinha abre o painel de fabricação real da campanha.
 	var kitchen_station := home.get_node_or_null("HomeKitchenStation")
 	if kitchen_station == null or not kitchen_station.has_method("_open_workshop"):
