@@ -356,11 +356,40 @@ func _run() -> void:
 		_fail("BackupManager aceitou XP inválido no Passe Premium")
 		return
 	malformed_backup = save_singleton.get("state").duplicate(true)
+	var valid_claim_pass: Dictionary = malformed_backup.get("premium_pass", {}).duplicate(true)
+	valid_claim_pass["claimed_free"] = [1, 2, 50]
+	valid_claim_pass["claimed_premium"] = [1, 25, 50]
+	malformed_backup["premium_pass"] = valid_claim_pass
+	if not bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager rejeitou níveis inteiros válidos de recompensas resgatadas")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
 	malformed_pass = malformed_backup.get("premium_pass", {}).duplicate(true)
-	malformed_pass["claimed_premium"] = [42]
+	malformed_pass["claimed_premium"] = [51]
 	malformed_backup["premium_pass"] = malformed_pass
 	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
-		_fail("BackupManager aceitou tipo inválido nas recompensas Premium resgatadas")
+		_fail("BackupManager aceitou nível fora do Passe Premium nas recompensas resgatadas")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_pass = malformed_backup.get("premium_pass", {}).duplicate(true)
+	malformed_pass["claimed_free"] = [1, 1]
+	malformed_backup["premium_pass"] = malformed_pass
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou nível duplicado nas recompensas resgatadas")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_pass = malformed_backup.get("premium_pass", {}).duplicate(true)
+	malformed_pass["xp"] = 5001
+	malformed_backup["premium_pass"] = malformed_pass
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou XP acima do limite de 5.000")
+		return
+	malformed_backup = save_singleton.get("state").duplicate(true)
+	malformed_pass = malformed_backup.get("premium_pass", {}).duplicate(true)
+	malformed_pass["level"] = 51
+	malformed_backup["premium_pass"] = malformed_pass
+	if bool(backup_manager.call("_valid_save_payload", malformed_backup)):
+		_fail("BackupManager aceitou nível acima do limite 50 do Passe Premium")
 		return
 	malformed_backup = save_singleton.get("state").duplicate(true)
 	malformed_angel = malformed_backup.get("angel_game", {}).duplicate(true)
