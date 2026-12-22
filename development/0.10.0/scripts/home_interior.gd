@@ -161,8 +161,7 @@ func _build_architectural_details() -> void:
 		Vector3(-8.82, 2.05, -3.3), Vector3(-8.82, 2.05, 3.4),
 		Vector3(8.82, 2.05, -3.3), Vector3(8.82, 2.05, 3.4)
 	]:
-		var panel := _block(details, Vector3(1.25, 0.78, 0.055), panel_position, trim)
-		panel.name = "WallAccentPanel"
+		_block(details, Vector3(1.25, 0.78, 0.055), panel_position, trim)
 	# Filetes superiores dão acabamento às divisórias e reforçam a leitura dos cômodos.
 	_block(details, Vector3(7.0, 0.10, 0.12), Vector3(-5.4, 2.42, -6.82), amber)
 	_block(details, Vector3(7.0, 0.10, 0.12), Vector3(5.4, 2.42, -6.82), amber)
