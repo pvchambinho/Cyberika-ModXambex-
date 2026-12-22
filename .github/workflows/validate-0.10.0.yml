@@ -6,6 +6,7 @@ on:
     paths:
       - 'development/0.10.0/project.godot'
       - 'development/0.10.0/README.md'
+      - 'docs/0.10.1-finalization-gates.md'
       - 'development/0.10.0/**/*.gd'
       - 'development/0.10.0/**/*.tscn'
       - 'development/0.10.0/**/*.tres'
@@ -20,6 +21,8 @@ on:
     branches: [ main ]
     paths:
       - 'development/0.10.0/project.godot'
+      - 'development/0.10.0/README.md'
+      - 'docs/0.10.1-finalization-gates.md'
       - 'development/0.10.0/**/*.gd'
       - 'development/0.10.0/**/*.tscn'
       - 'development/0.10.0/**/*.tres'
@@ -45,6 +48,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check finalization evidence gates
+        run: |
+          test -s docs/0.10.1-finalization-gates.md
+          grep -Fq 'Portão A — regressão automatizada' docs/0.10.1-finalization-gates.md
+          grep -Fq 'Portão B — Android em dispositivo físico' docs/0.10.1-finalization-gates.md
+          grep -Fq 'Portão C — áudio e apresentação' docs/0.10.1-finalization-gates.md
+          grep -Fq 'Portão D — conteúdo e dados' docs/0.10.1-finalization-gates.md
+          grep -Fq 'A aprovação de CI não substitui teste físico' docs/0.10.1-finalization-gates.md
 
       - name: Check required project files
         run: |
