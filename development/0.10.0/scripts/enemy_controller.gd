@@ -63,6 +63,7 @@ func _ready() -> void:
 	add_to_group("enemies")
 	health_label = Label3D.new()
 	health_label.position = Vector3(0, 2.25, 0)
+	health_label.font = ThemeDB.fallback_font
 	health_label.font_size = 24
 	health_label.pixel_size = 0.006
 	health_label.modulate = gang_color
@@ -226,6 +227,7 @@ func _set_ranged_telegraph(active: bool) -> void:
 	ranged_telegraph.name = "RangedWindupTelegraph"
 	ranged_telegraph.text = "!"
 	ranged_telegraph.position = Vector3(0.0, 2.65, 0.0)
+	ranged_telegraph.font = ThemeDB.fallback_font
 	ranged_telegraph.font_size = 72
 	ranged_telegraph.pixel_size = 0.008
 	ranged_telegraph.outline_size = 10
@@ -269,6 +271,7 @@ func _set_melee_telegraph(active: bool) -> void:
 	melee_telegraph.name = "MeleeWindupTelegraph"
 	melee_telegraph.text = "!"
 	melee_telegraph.position = Vector3(0.0, 2.65, 0.0)
+	melee_telegraph.font = ThemeDB.fallback_font
 	melee_telegraph.font_size = 72
 	melee_telegraph.pixel_size = 0.008
 	melee_telegraph.outline_size = 10
@@ -353,6 +356,7 @@ func _show_damage_number(amount: int) -> void:
 	popup.name = "DamageNumber"
 	popup.text = "-%d" % amount
 	popup.position = Vector3(randf_range(-0.18, 0.18), 2.8, randf_range(-0.12, 0.12))
+	popup.font = ThemeDB.fallback_font
 	popup.font_size = 36
 	popup.pixel_size = 0.007
 	popup.outline_size = 8
