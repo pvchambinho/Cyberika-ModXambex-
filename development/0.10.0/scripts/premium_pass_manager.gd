@@ -4,6 +4,10 @@ extends Node
 const MAX_LEVEL := 50
 const XP_PER_LEVEL := 100
 const PREMIUM_UNLOCK_COST := 8000
+const MAX_SAFE_BALANCE := 9223372036854775807
+
+func _can_add_nonnegative(current: int, amount: int) -> bool:
+	return current >= 0 and amount >= 0 and amount <= MAX_SAFE_BALANCE - current
 
 func _state() -> Dictionary:
 	if SaveManager.state.is_empty():
@@ -84,8 +88,14 @@ func claim_reward(track: String, level: int) -> bool:
 	if reward.is_empty():
 		return false
 	var player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
-	player["credits"] = int(player.get("credits", 0)) + int(reward.get("credits", 0))
-	player["hypercoins"] = int(player.get("hypercoins", 0)) + int(reward.get("hypercoins", 0))
+	var current_credits := int(player.get("credits", 0))
+	var current_hypercoins := int(player.get("hypercoins", 0))
+	var credit_reward := int(reward.get("credits", 0))
+	var hypercoin_reward := int(reward.get("hypercoins", 0))
+	if not _can_add_nonnegative(current_credits, credit_reward) or not _can_add_nonnegative(current_hypercoins, hypercoin_reward):
+		return false
+	player["credits"] = current_credits + credit_reward
+	player["hypercoins"] = current_hypercoins + hypercoin_reward
 	SaveManager.state["player"] = player
 	for item in reward.get("items", []):
 		if item is Dictionary and not SaveManager.add_inventory_item(str(item.get("id", "")), int(item.get("quantity", 0))):
