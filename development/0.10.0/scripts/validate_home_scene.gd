@@ -51,6 +51,11 @@ func _run() -> void:
 	if player_animator.current_animation != "walk":
 		_fail("Movimento do protagonista não acionou a animação walk.")
 		return
+	player.velocity = Vector3(float(player.get("walk_speed")) * 1.2, 0.0, 0.0)
+	animation_controller.call("_physics_process", 0.016)
+	if player_animator.current_animation != "run":
+		_fail("Movimento rápido do protagonista não acionou a animação run.")
+		return
 	player.velocity = Vector3.ZERO
 	animation_controller.call("_physics_process", 0.016)
 	if player_animator.current_animation != "idle":
