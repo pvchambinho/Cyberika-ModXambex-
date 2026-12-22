@@ -184,9 +184,31 @@ func _valid_save_payload(payload: Dictionary) -> bool:
 	for item in player["inventory"]:
 		if not item is Dictionary or not item.get("id", null) is String or str(item.get("id", "")).strip_edges().is_empty() or not _is_integer_number(item.get("quantity", null)) or int(item.get("quantity", 0)) <= 0:
 			return false
-	var world: Dictionary = payload["world"]
-	if not world.get("completed_missions", null) is Array or not world.get("discovered_locations", null) is Array:
+	var home: Dictionary = payload["home"]
+	var storage: Variant = home.get("storage", null)
+	if not storage is Array:
 		return false
+	for stored_item in storage:
+		if not stored_item is Dictionary:
+			return false
+		if not stored_item.get("id", null) is String or str(stored_item.get("id", "")).strip_edges().is_empty():
+			return false
+		if not _is_integer_number(stored_item.get("quantity", null)) or int(stored_item.get("quantity", 0)) <= 0:
+			return false
+	var world: Dictionary = payload["world"]
+	if not _is_nonempty_string_array(world.get("completed_missions", null)) or not _is_nonempty_string_array(world.get("discovered_locations", null)):
+		return false
+	var angel_game: Dictionary = payload["angel_game"]
+	if not _is_nonempty_string_array(angel_game.get("searched_spots", null)):
+		return false
+	return true
+
+func _is_nonempty_string_array(value: Variant) -> bool:
+	if not value is Array:
+		return false
+	for entry in value:
+		if not entry is String or str(entry).strip_edges().is_empty():
+			return false
 	return true
 
 func _is_number(value: Variant) -> bool:
