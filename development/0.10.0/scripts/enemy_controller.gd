@@ -399,18 +399,9 @@ func _defeat() -> void:
 	var current_state: Dictionary = save_manager.get("state")
 	var previous_state: Dictionary = current_state.duplicate(true)
 	var player: Dictionary = current_state.get("player", {}).duplicate(true)
-	player["experience"] = int(player.get("experience", 0)) + xp_reward
+	mission_manager.call("grant_experience", player, xp_reward)
 	player["credits"] = int(player.get("credits", 0)) + credit_reward
 	player["kills"] = int(player.get("kills", 0)) + 1
-	var level := int(player.get("level", 1))
-	var xp := int(player.get("experience", 0))
-	while xp >= level * 100 and level < 999:
-		xp -= level * 100
-		level += 1
-		player["max_hp"] = int(player.get("max_hp", 100)) + 10
-		player["hp"] = int(player.get("max_hp", 100))
-	player["experience"] = xp
-	player["level"] = level
 	current_state["player"] = player
 	save_manager.set("state", current_state)
 	mission_manager.call("report_event", "raider_defeated", 1, false)
