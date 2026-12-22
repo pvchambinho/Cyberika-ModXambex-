@@ -52,8 +52,8 @@ func _initialize() -> void:
 		return
 
 	var core: Dictionary = world.get("central_core", {})
-	if core.get("id", "") != "centro" or core.get("name", "") != "Centro":
-		_fail("O Centro precisa permanecer como núcleo central da cidade.")
+	if core.get("id", "") != "centro" or core.get("name", "") != "Centro" or core.get("role", "") != "central_commercial_narrative_hub":
+		_fail("O Centro precisa preservar identidade e função de núcleo comercial e narrativo da cidade.")
 		return
 
 	var zone_ids: Dictionary = {}
