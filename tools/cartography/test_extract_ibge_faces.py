@@ -7,6 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 
 from extract_ibge_faces import safe_extract
 
@@ -87,6 +88,59 @@ class SafeExtractTests(unittest.TestCase):
                 package.writestr("/tmp/escaped.txt", "must not be written")
             with self.assertRaisesRegex(RuntimeError, "Caminho inseguro"):
                 safe_extract(archive, destination)
+
+
+
+class ExtractCommandTests(unittest.TestCase):
+    def test_rejects_invalid_municipality_code_before_processing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "source.zip"
+            with zipfile.ZipFile(archive, "w"):
+                pass
+            output = root / "result.geojson"
+            with patch("sys.argv", [
+                "extract_ibge_faces.py", str(archive),
+                "--municipality", "123", "--output", str(output),
+            ]):
+                with self.assertRaises(SystemExit) as raised:
+                    from extract_ibge_faces import main
+                    main()
+            self.assertEqual(raised.exception.code, 2)
+            self.assertFalse(output.exists())
+
+    def test_refuses_to_overwrite_existing_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "source.zip"
+            with zipfile.ZipFile(archive, "w"):
+                pass
+            output = root / "result.geojson"
+            output.write_text('{"preserve": true}', encoding="utf-8")
+            with patch("sys.argv", [
+                "extract_ibge_faces.py", str(archive),
+                "--municipality", "2807402", "--output", str(output),
+            ]):
+                with self.assertRaises(SystemExit) as raised:
+                    from extract_ibge_faces import main
+                    main()
+            self.assertEqual(raised.exception.code, 2)
+            self.assertEqual(output.read_text(encoding="utf-8"), '{"preserve": true}')
+
+    def test_empty_archive_fails_without_leaving_partial_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            archive = root / "empty.zip"
+            with zipfile.ZipFile(archive, "w"):
+                pass
+            output = root / "build" / "result.geojson"
+            with patch("sys.argv", [
+                "extract_ibge_faces.py", str(archive),
+                "--municipality", "2807402", "--output", str(output),
+            ]):
+                from extract_ibge_faces import main
+                self.assertEqual(main(), 1)
+            self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":
