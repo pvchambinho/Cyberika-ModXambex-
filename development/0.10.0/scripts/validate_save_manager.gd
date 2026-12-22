@@ -311,6 +311,34 @@ func _run() -> void:
 	if not bool(backup_manager.call("verify_backup", protected_filename)):
 		_fail("checksum SHA-256 rejeitou um backup recém-criado")
 		return
+	# Envelope metadata is part of backup integrity, not merely display information.
+	var envelope_probe := FileAccess.open("user://backups/" + protected_filename, FileAccess.READ)
+	if envelope_probe == null:
+		_fail("não foi possível abrir o envelope para validar metadados")
+		return
+	var envelope_parser := JSON.new()
+	var envelope_parse_result := envelope_parser.parse(envelope_probe.get_as_text())
+	envelope_probe.close()
+	if envelope_parse_result != OK or not envelope_parser.data is Dictionary:
+		_fail("envelope recém-criado não pôde ser analisado")
+		return
+	var metadata_envelope: Dictionary = envelope_parser.data.duplicate(true)
+	metadata_envelope["created_at_unix"] = "timestamp-invalido"
+	var metadata_file := FileAccess.open("user://backups/metadata_probe.json", FileAccess.WRITE)
+	metadata_file.store_string(JSON.stringify(metadata_envelope))
+	metadata_file.close()
+	if bool(backup_manager.call("verify_backup", "metadata_probe.json")):
+		_fail("BackupManager aceitou timestamp inválido no envelope")
+		return
+	metadata_envelope = envelope_parser.data.duplicate(true)
+	metadata_envelope["reason"] = "   "
+	metadata_file = FileAccess.open("user://backups/metadata_probe.json", FileAccess.WRITE)
+	metadata_file.store_string(JSON.stringify(metadata_envelope))
+	metadata_file.close()
+	if bool(backup_manager.call("verify_backup", "metadata_probe.json")):
+		_fail("BackupManager aceitou motivo vazio no envelope")
+		return
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://backups/metadata_probe.json"))
 	var malformed_backup: Dictionary = save_singleton.get("state").duplicate(true)
 	var malformed_player: Dictionary = malformed_backup.get("player", {}).duplicate(true)
 	malformed_player["hp"] = "vida-invalida"
