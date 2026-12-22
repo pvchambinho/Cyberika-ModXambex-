@@ -231,6 +231,20 @@ func _run() -> void:
 	if storage == null:
 		_fail("Armário de armazenamento interativo não foi instanciado.")
 		return
+	var storage_panel := storage.get("panel") as PanelContainer
+	if storage_panel == null:
+		_fail("Interface do armazenamento residencial não foi instanciada.")
+		return
+	storage.call("_fit_panel_to_viewport")
+	var viewport_size := get_viewport().get_visible_rect().size
+	var expected_panel_width := maxf(1.0, minf(460.0, viewport_size.x - 32.0))
+	var expected_panel_height := maxf(1.0, minf(440.0, viewport_size.y - 64.0))
+	if not is_equal_approx(storage_panel.custom_minimum_size.x, expected_panel_width) or not is_equal_approx(storage_panel.custom_minimum_size.y, expected_panel_height):
+		_fail("Painel de armazenamento não respeitou os limites responsivos do viewport.")
+		return
+	if storage_panel.position.distance_to(-storage_panel.custom_minimum_size * 0.5) > 0.01:
+		_fail("Painel de armazenamento não permaneceu centralizado após ajuste responsivo.")
+		return
 	var rest_station := home.get_node_or_null("HomeRestStation")
 	if rest_station == null:
 		_fail("Ponto de descanso junto à cama não foi instanciado.")
