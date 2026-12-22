@@ -40,6 +40,7 @@ var target: CharacterBody3D
 var animator: AnimationPlayer
 var current_animation := ""
 var health_label: Label3D
+var combat_label_font: Font
 
 @onready var visual_root: Node3D = $VisualRoot
 
@@ -58,12 +59,13 @@ func _ready() -> void:
 	patrol_pause_min = maxf(0.0, patrol_pause_min)
 	patrol_pause_max = maxf(patrol_pause_min, patrol_pause_max)
 	health = max_health
+	combat_label_font = _create_combat_label_font()
 	patrol_origin = global_position
 	_choose_patrol_destination()
 	add_to_group("enemies")
 	health_label = Label3D.new()
 	health_label.position = Vector3(0, 2.25, 0)
-	health_label.font = ThemeDB.fallback_font
+	health_label.font = combat_label_font
 	health_label.font_size = 24
 	health_label.pixel_size = 0.006
 	health_label.modulate = gang_color
@@ -227,7 +229,7 @@ func _set_ranged_telegraph(active: bool) -> void:
 	ranged_telegraph.name = "RangedWindupTelegraph"
 	ranged_telegraph.text = "!"
 	ranged_telegraph.position = Vector3(0.0, 2.65, 0.0)
-	ranged_telegraph.font = ThemeDB.fallback_font
+	ranged_telegraph.font = combat_label_font
 	ranged_telegraph.font_size = 72
 	ranged_telegraph.pixel_size = 0.008
 	ranged_telegraph.outline_size = 10
@@ -271,7 +273,7 @@ func _set_melee_telegraph(active: bool) -> void:
 	melee_telegraph.name = "MeleeWindupTelegraph"
 	melee_telegraph.text = "!"
 	melee_telegraph.position = Vector3(0.0, 2.65, 0.0)
-	melee_telegraph.font = ThemeDB.fallback_font
+	melee_telegraph.font = combat_label_font
 	melee_telegraph.font_size = 72
 	melee_telegraph.pixel_size = 0.008
 	melee_telegraph.outline_size = 10
@@ -356,7 +358,7 @@ func _show_damage_number(amount: int) -> void:
 	popup.name = "DamageNumber"
 	popup.text = "-%d" % amount
 	popup.position = Vector3(randf_range(-0.18, 0.18), 2.8, randf_range(-0.12, 0.12))
-	popup.font = ThemeDB.fallback_font
+	popup.font = combat_label_font
 	popup.font_size = 36
 	popup.pixel_size = 0.007
 	popup.outline_size = 8
@@ -369,6 +371,13 @@ func _show_damage_number(amount: int) -> void:
 	tween.tween_property(popup, "modulate:a", 0.0, 0.6)
 	tween.chain().tween_callback(popup.queue_free)
 
+
+func _create_combat_label_font() -> Font:
+	# ThemeDB.fallback_font pode ser nula em ferramentas SceneTree/headless;
+	# SystemFont resolve uma família instalada também em Android sem RID de malha ausente.
+	var system_font := SystemFont.new()
+	system_font.font_names = PackedStringArray(["Roboto", "Arial", "Liberation Sans", "DejaVu Sans"])
+	return system_font
 
 func _update_health_label() -> void:
 	if is_instance_valid(health_label):
