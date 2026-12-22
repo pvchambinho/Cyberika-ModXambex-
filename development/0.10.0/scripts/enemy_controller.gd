@@ -75,6 +75,9 @@ func _ready() -> void:
 	if not players.is_empty():
 		animator = players[0] as AnimationPlayer
 		animator.animation_finished.connect(_on_animation_finished)
+		for one_shot in ["attack", "hit", "death"]:
+			if animator.has_animation(one_shot):
+				animator.get_animation(one_shot).loop_mode = Animation.LOOP_NONE
 		if animator.has_animation("idle"):
 			animator.play("idle")
 			current_animation = "idle"
@@ -310,7 +313,9 @@ func _play(clip: String) -> void:
 	animator.play(clip, 0.12)
 
 func _on_animation_finished(clip: StringName) -> void:
-	if clip == &"attack":
+	if clip == &"death":
+		queue_free()
+	elif clip == &"attack":
 		current_animation = ""
 		if is_instance_valid(animator) and animator.has_animation("idle"):
 			animator.play("idle", 0.12)
@@ -395,7 +400,19 @@ func _defeat() -> void:
 	if randf() < 0.55:
 		SaveManager.add_inventory_item("scrap", 1)
 	if SaveManager.save_game():
-		queue_free()
+		# A derrota permanece visível até o clip terminar; a colisão e o alvo
+		# de combate são removidos imediatamente para impedir dano/recompensa duplicados.
+		remove_from_group("enemies")
+		set_physics_process(false)
+		velocity = Vector3.ZERO
+		if is_instance_valid(health_label):
+			health_label.visible = false
+		for collider in find_children("*", "CollisionShape3D", true, false):
+			(collider as CollisionShape3D).set_deferred("disabled", true)
+		if is_instance_valid(animator) and animator.has_animation("death"):
+			_play("death")
+		else:
+			queue_free()
 		return
 	SaveManager.state = previous_state
 	health = 1
