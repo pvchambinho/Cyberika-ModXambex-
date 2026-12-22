@@ -203,7 +203,7 @@ func _run() -> void:
 		return
 	# XP e HP corrompidos próximos ao limite de int64 não podem transbordar durante o level-up.
 	var extreme_player := {"level": 1, "experience": 9223372036854775807, "max_hp": 9223372036854775807, "hp": 9223372036854775807}
-	MissionManager._grant_experience(extreme_player, 9223372036854775807)
+	MissionManager.grant_experience(extreme_player, 9223372036854775807)
 	if int(extreme_player.get("level", 0)) != 999 or int(extreme_player.get("experience", -1)) != 0 or int(extreme_player.get("max_hp", 0)) > MissionManager.MAX_PLAYER_HP:
 		_fail("recompensa extrema de XP ou HP ultrapassou os limites seguros da campanha")
 		return
