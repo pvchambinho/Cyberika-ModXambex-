@@ -771,22 +771,26 @@ func _run() -> void:
 		return
 	print("WORLD_TEST_STAGE: combat target prepared")
 	var initial_raider_health := int(raider.get("health"))
+	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
 	if int(raider.get("health")) != initial_raider_health - 28:
 		_fail("Pistola inicial não acertou um alvo a oito metros.")
 		return
 	for _hit in range(2):
+		combat.set("cooldown_left", 0.0)
 		combat.call("_attack")
 	if int(raider.get("health")) != 6:
 		_fail("Pistola não manteve dano consistente antes do golpe final.")
 		return
 	var before_failed_defeat: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
+	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
 	if int(raider.get("health")) != 1 or SaveManager.state != before_failed_defeat:
 		_fail("falha de save na derrota não reverteu recompensas nem preservou o inimigo")
 		return
 	SaveManager.save_write_blocked = false
+	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
 	await get_tree().process_frame
 	if is_instance_valid(world.get_node_or_null("Raider_Street_01")):
