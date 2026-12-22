@@ -31,6 +31,15 @@ func _run() -> void:
 	if int(PremiumPassManager.get_snapshot().get("level", -1)) != 1:
 		_fail("100 XP não avançaram para o nível 1")
 		return
+	var before_overflow_claim: Dictionary = SaveManager.state.duplicate(true)
+	var overflow_player: Dictionary = SaveManager.state.get("player", {}).duplicate(true)
+	overflow_player["credits"] = 9223372036854775807
+	SaveManager.state["player"] = overflow_player
+	var overflow_state: Dictionary = SaveManager.state.duplicate(true)
+	if PremiumPassManager.claim_reward("free", 1) or SaveManager.state != overflow_state:
+		_fail("resgate do Passe permitiu overflow de Créditos ou mutação parcial")
+		return
+	SaveManager.state = before_overflow_claim
 	if not PremiumPassManager.claim_reward("free", 1):
 		_fail("recompensa gratuita do nível 1 não foi resgatada")
 		return
