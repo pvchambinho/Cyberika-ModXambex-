@@ -126,7 +126,8 @@ func _read_backup(path: String) -> Dictionary:
 	if parsed.parse(raw) != OK or not parsed.data is Dictionary:
 		return {"valid": false}
 	var envelope: Dictionary = parsed.data
-	if int(envelope.get("backup_version", -1)) != BACKUP_VERSION:
+	var backup_version: Variant = envelope.get("backup_version", null)
+	if not _is_integer_number(backup_version) or int(backup_version) != BACKUP_VERSION:
 		return {"valid": false}
 	var created_at: Variant = envelope.get("created_at_unix", null)
 	var reason: Variant = envelope.get("reason", null)
