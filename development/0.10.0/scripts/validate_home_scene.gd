@@ -160,12 +160,24 @@ func _run() -> void:
 		"LivingTextileRug", "BedroomWovenMat", "KitchenFloorRunner",
 		"BathroomBathMat", "KitchenCeramicBacksplash", "BathroomMirrorFrame",
 		"BathroomMirrorSurface", "LivingCityArtFrame", "LivingPlantPot",
-		"LivingPlantStem", "LivingPlantFoliage", "BathroomTowelRail", "BathroomFoldedTowel"
+		"LivingPlantStem", "LivingPlantFoliage", "BathroomTowelRail", "BathroomFoldedTowel",
+		"LivingWindowFrame", "LivingWindowGlass", "LivingWindowMullion", "LivingWindowSill", "LivingWindowNeon"
 	]
 	for finishing_name in room_finishings:
 		if architectural_details[0].get_node_or_null(finishing_name) == null:
 			_fail("Acabamento visual de cômodo ausente: " + finishing_name)
 			return
+	var window_glass := architectural_details[0].get_node("LivingWindowGlass") as MeshInstance3D
+	var window_neon := architectural_details[0].get_node("LivingWindowNeon") as MeshInstance3D
+	if window_glass.material_override == null or window_neon.material_override == null:
+		_fail("Janela residencial não possui materiais luminosos próprios.")
+		return
+	if not (window_glass.material_override is StandardMaterial3D) or not (window_neon.material_override is StandardMaterial3D):
+		_fail("Materiais da janela residencial não usam shader padrão compatível.")
+		return
+	if not (window_glass.material_override as StandardMaterial3D).emission_enabled or not (window_neon.material_override as StandardMaterial3D).emission_enabled:
+		_fail("Vidro urbano e filete neon precisam manter emissão visual ativa.")
+		return
 	var room_lights := get_tree().get_nodes_in_group("home_room_lights")
 	if room_lights.size() != 4:
 		_fail("a residência precisa de quatro focos de luz dedicados, um por cômodo.")
