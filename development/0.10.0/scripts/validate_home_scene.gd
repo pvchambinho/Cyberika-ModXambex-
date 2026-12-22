@@ -340,7 +340,7 @@ func _run() -> void:
 	var original_viewport_size := get_viewport().get_visible_rect().size
 	game_hud.call("_layout_for_viewport", Vector2(360.0, 640.0))
 	var mobile_safe_width := 328.0
-	for hud_control_name in ["", "InventoryPanel", "EconomyServicesPanel", "MissionTracker"]:
+	for hud_control_name in ["", "EconomyServicesPanel", "MissionTracker"]:
 		var hud_control: Control
 		if hud_control_name.is_empty():
 			hud_control = game_hud.get("status_panel") as Control
@@ -349,6 +349,10 @@ func _run() -> void:
 		if hud_control == null or hud_control.position.x < 0.0 or hud_control.position.x + hud_control.custom_minimum_size.x > 360.01 or hud_control.custom_minimum_size.x > mobile_safe_width + 0.01:
 			_fail("Painel do HUD ultrapassou a largura segura em viewport móvel: " + hud_control_name)
 			return
+	var mobile_inventory_panel := game_hud.get("inventory_panel") as Control
+	if mobile_inventory_panel == null or mobile_inventory_panel.position.x + mobile_inventory_panel.custom_minimum_size.x > 360.01 or mobile_inventory_panel.custom_minimum_size.x > mobile_safe_width + 0.01:
+		_fail("Painel do inventário ultrapassou a largura segura em viewport móvel.")
+		return
 	var mobile_inventory_button := game_hud.get("inventory_button") as Control
 	var mobile_service_row := game_hud.get("service_access_row") as Control
 	if mobile_inventory_button == null or mobile_service_row == null or mobile_inventory_button.position.x + mobile_inventory_button.custom_minimum_size.x > 360.01 or mobile_service_row.position.x + mobile_service_row.custom_minimum_size.x > 360.01:
