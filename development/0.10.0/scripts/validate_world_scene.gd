@@ -598,6 +598,10 @@ func _run() -> void:
 	if transit_shelter.find_children("TransitSolarTrace_*", "MeshInstance3D", true, false).size() != 4:
 		_fail("A faixa fotovoltaica do abrigo está sem os quatro traços de células.")
 		return
+	var departure_text := str(departure_boards[0].get_node("TransitDepartureText").text)
+	if not departure_text.contains("LINHA 04") or not departure_text.contains("CENTRO") or not departure_text.contains("SERVIÇO LOCAL"):
+		_fail("O painel de partidas precisa identificar a linha, o destino e o tipo de serviço.")
+		return
 	var shelter_collision_shapes := transit_shelter_colliders[0].find_children("*", "CollisionShape3D", true, false)
 	if shelter_collision_shapes.size() != 4:
 		_fail("Os quatro montantes do abrigo precisam de colisões individuais.")
