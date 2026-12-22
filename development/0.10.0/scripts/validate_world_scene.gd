@@ -723,6 +723,24 @@ func _run() -> void:
 	if hud.find_child("ZoneLabel", true, false) == null:
 		_fail("HUD não exibe a zona atual do protagonista.")
 		return
+	# Painéis roláveis devem caber em paisagem 960x540 e retrato 360x640.
+	var inventory_panel := hud.get_node_or_null("InventoryPanel") as PanelContainer
+	var economy_panel := hud.get_node_or_null("EconomyServicesPanel") as PanelContainer
+	var inventory_scroll := hud.get_node_or_null("InventoryPanel/InventoryMargin/InventoryScroll") as ScrollContainer
+	var economy_scroll := hud.get_node_or_null("EconomyServicesPanel/EconomyMargin/EconomyScroll") as ScrollContainer
+	if inventory_panel == null or economy_panel == null or inventory_scroll == null or economy_scroll == null:
+		_fail("HUD não expõe painéis e áreas de rolagem para validação responsiva.")
+		return
+	for viewport_size in [Vector2(960.0, 540.0), Vector2(360.0, 640.0)]:
+		hud.call("_layout_for_viewport", viewport_size)
+		for panel in [inventory_panel, economy_panel]:
+			if panel.position.y + panel.custom_minimum_size.y > viewport_size.y - 8.0:
+				_fail("Painel do HUD ultrapassa o limite inferior em %s: %s" % [str(viewport_size), panel.name])
+				return
+		if inventory_scroll.custom_minimum_size.y <= 0.0 or economy_scroll.custom_minimum_size.y <= 0.0:
+			_fail("Painéis responsivos perderam suas áreas roláveis.")
+			return
+	hud.call("_layout_for_viewport", get_viewport().get_visible_rect().size)
 	if str(hud.call("get_region_name", Vector3.ZERO)) != "CENTRO" or str(hud.call("get_region_name", Vector3(50.0, 0.0, 0.0))) != "ZONA LESTE" or str(hud.call("get_region_name", Vector3(0.0, 0.0, -50.0))) != "ZONA NORTE":
 		_fail("HUD não identifica corretamente o Centro e as zonas cardeais.")
 		return
