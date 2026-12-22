@@ -124,7 +124,6 @@ func _build_hud() -> void:
 	panel.add_theme_stylebox_override("panel", _panel_style())
 	add_child(panel)
 	var margin := MarginContainer.new()
-	margin.name = "EconomyMargin"
 	margin.add_theme_constant_override("margin_left", 12)
 	margin.add_theme_constant_override("margin_right", 12)
 	margin.add_theme_constant_override("margin_top", 9)
@@ -215,6 +214,7 @@ func _build_service_access() -> void:
 	economy_panel.add_theme_stylebox_override("panel", _panel_style())
 	add_child(economy_panel)
 	var margin := MarginContainer.new()
+	margin.name = "EconomyMargin"
 	margin.add_theme_constant_override("margin_left", 12)
 	margin.add_theme_constant_override("margin_right", 12)
 	margin.add_theme_constant_override("margin_top", 10)
