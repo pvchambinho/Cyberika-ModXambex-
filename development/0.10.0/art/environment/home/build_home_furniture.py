@@ -123,6 +123,24 @@ cube("Bathroom vanity", (4.4, 0.62, 2.5), (1.5, 1.15, 0.7), wood)
 cube("Bathroom sink", (4.4, 1.25, 2.5), (1.25, 0.12, 0.55), ceramic, 0.12)
 cube("Bathroom mirror", (4.4, 1.9, 2.1), (1.3, 1.05, 0.07), black, 0.025)
 
+# PERSONAL TECH: a compact slate and a cup on the living-room coffee table.
+# These props reinforce the lived-in cyberpunk setting without adding gameplay
+# dependencies or changing furniture placement and collision.
+slate_frame = material("Personal slate graphite", (0.025, 0.045, 0.06), 0.58, 0.24)
+slate_glass = material("Personal slate display", (0.025, 0.16, 0.2), 0.32, 0.2)
+slate_glass.use_nodes = True
+slate_bsdf = slate_glass.node_tree.nodes.get("Principled BSDF")
+slate_bsdf.inputs["Emission Color"].default_value = (0.015, 0.16, 0.22, 1.0)
+slate_bsdf.inputs["Emission Strength"].default_value = 0.65
+cup_mat = material("Ceramic coffee cup", (0.72, 0.68, 0.58), 0.0, 0.28)
+coffee_mat = material("Coffee surface", (0.095, 0.045, 0.025), 0.0, 0.22)
+
+cube("Living personal data slate", (-4.12, 0.66, -3.42), (0.52, 0.035, 0.34), slate_frame, 0.025)
+cube("Living personal data slate screen", (-4.12, 0.681, -3.42), (0.46, 0.009, 0.28), slate_glass, 0.012)
+cyl("Living coffee cup", (-3.48, 0.72, -3.55), 0.105, 0.18, cup_mat, 20)
+cyl("Living coffee surface", (-3.48, 0.815, -3.55), 0.082, 0.012, coffee_mat, 20)
+cyl("Living cup saucer", (-3.48, 0.645, -3.55), 0.15, 0.025, ceramic, 24)
+
 # Decorative plant in the living room, made of simple but modeled geometry.
 cyl("Plant pot", (-3.2, 0.32, -1.1), 0.25, 0.55, soil)
 for i in range(7):
