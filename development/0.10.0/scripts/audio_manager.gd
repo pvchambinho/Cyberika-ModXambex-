@@ -90,10 +90,16 @@ func _set_bus_level(bus_name: String, linear_level: float) -> void:
 
 func set_volume(bus_name: String, linear_level: float) -> void:
 	var key := bus_name.to_lower()
-	if not _settings.has(key) or key == "muted":
+	var canonical_buses := {
+		"master": BUS_MASTER,
+		"music": BUS_MUSIC,
+		"sfx": BUS_SFX,
+		"ui": BUS_UI
+	}
+	if not canonical_buses.has(key):
 		return
 	_settings[key] = clampf(linear_level, 0.0, 1.0)
-	_set_bus_level(bus_name, float(_settings[key]))
+	_set_bus_level(str(canonical_buses[key]), float(_settings[key]))
 	_save_settings()
 
 
