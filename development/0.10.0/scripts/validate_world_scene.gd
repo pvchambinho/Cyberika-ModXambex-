@@ -765,6 +765,12 @@ func _run() -> void:
 		if contact_legs.size() != 2 or contact_arms.size() != 2 or contact_boots.size() != 2:
 			_fail("Contato sem silhueta humana completa de braços, pernas e botas: " + str(contact.get("contact_id")))
 			return
+		# Cada rosto e uniforme precisa conter os detalhes visuais essenciais da nova camada.
+		for detail_name in ["ContactHairCap", "ContactHairBack", "ContactEyeLeft", "ContactEyeRight", "ContactCollar", "ContactWaistBelt"]:
+			var detail_mesh := contact.get_node_or_null(detail_name) as MeshInstance3D
+			if detail_mesh == null or detail_mesh.mesh == null:
+				_fail("Contato sem detalhe facial ou de vestuário: " + str(contact.get("contact_id")) + " / " + detail_name)
+				return
 		var contact_prompt := contact.get("prompt") as Label3D
 		if contact_prompt == null:
 			_fail("Contato sem instrução visual de interação: " + str(contact.get("contact_id")))
