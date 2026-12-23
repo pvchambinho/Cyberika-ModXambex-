@@ -21,6 +21,16 @@ func _run() -> void:
 	if not is_equal_approx(float(manager.call("get_volume", "Music")), 0.4):
 		_fail("volume de música não foi atualizado")
 		return
+	manager.call("set_volume", "Music", 1.5)
+	if not is_equal_approx(float(manager.call("get_volume", "Music")), 1.0):
+		_fail("volume acima do limite não foi restringido")
+		return
+	manager.call("set_volume", "Music", -0.5)
+	if not is_equal_approx(float(manager.call("get_volume", "Music")), 0.0):
+		_fail("volume abaixo do limite não foi restringido")
+		return
+	manager.call("set_volume", "Music", 0.4)
+	manager.call("set_volume", "UnknownBus", 0.9)
 	manager.call("set_volume", "SFX", 0.6)
 	if not is_equal_approx(float(manager.call("get_volume", "SFX")), 0.6):
 		_fail("volume de efeitos não foi atualizado")
