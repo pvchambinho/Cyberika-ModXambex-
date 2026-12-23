@@ -381,6 +381,7 @@ func _build_continuous_world() -> void:
 		_add_region_label(region, str(zone["name"]), str(zone["faction"]) + "\n" + str(zone["gangs"]), zone["color"])
 		_build_zone_gate(region, str(zone["faction"]), zone["color"])
 		_build_zone_landmark(region, str(zone["id"]), str(zone["name"]), zone["color"])
+		_build_zone_block_buildings(region, str(zone["id"]), zone["color"])
 		_build_zone_faction_banners(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
@@ -468,6 +469,66 @@ func _spawn_zone_gangs() -> void:
 		patrol.set_meta("zone_id", zone_id)
 		patrol.set_meta("faction_id", faction_id)
 		add_child(patrol)
+
+
+func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -> void:
+	# Pequenas quadras habitadas ampliam a densidade arquitetônica para além dos
+	# dois marcos centrais de cada território, preservando o corredor de entrada.
+	var shell := _mat(Color(0.075, 0.09, 0.12), 0.12, 0.88)
+	var trim := _mat(Color(0.19, 0.23, 0.27), 0.68, 0.38)
+	var glass := _mat(Color(0.018, 0.11, 0.15), 0.58, 0.2, tint * 0.16)
+	var glow := _mat(tint.lightened(0.12), 0.24, 0.28, tint * 0.78)
+	var warm := _mat(Color(0.82, 0.48, 0.22), 0.12, 0.42, Color(0.42, 0.16, 0.035))
+	var positions := [
+		Vector3(-12.0, 0.0, -13.0),
+		Vector3(12.0, 0.0, -13.0),
+		Vector3(-12.0, 0.0, 13.0),
+		Vector3(12.0, 0.0, 13.0)
+	]
+	for index in range(positions.size()):
+		var building := Node3D.new()
+		building.name = "ZoneBlockBuilding_%s_%02d" % [zone_id, index + 1]
+		building.position = positions[index]
+		building.add_to_group("zone_block_buildings")
+		building.set_meta("zone_id", zone_id)
+		building.set_meta("block_index", index + 1)
+		parent.add_child(building)
+		var width := 4.6 + float(index % 2) * 0.5
+		var depth := 3.6
+		var height := 4.8 + float((index + (1 if zone_id == "zone_c" else 0)) % 3) * 0.85
+		_box(building, Vector3(width, height, depth), Vector3(0.0, height * 0.5, 0.0), shell)
+		_box(building, Vector3(width + 0.22, 0.16, depth + 0.22), Vector3(0.0, height + 0.08, 0.0), trim)
+		_box(building, Vector3(width * 0.82, 0.10, 0.12), Vector3(0.0, height * 0.48, depth * 0.5 + 0.075), glow)
+		for window_index in range(2):
+			var window_x := -width * 0.27 if window_index == 0 else width * 0.27
+			_box(building, Vector3(0.92, 1.05, 0.08), Vector3(window_x, height * 0.68, depth * 0.5 + 0.055), glass)
+			_box(building, Vector3(1.02, 0.075, 0.12), Vector3(window_x, height * 0.68 - 0.56, depth * 0.5 + 0.10), trim)
+		var entrance := _box(building, Vector3(0.82, 1.72, 0.09), Vector3(0.0, 0.88, depth * 0.5 + 0.06), trim)
+		entrance.name = "BlockEntranceFrame"
+		_box(building, Vector3(0.62, 1.48, 0.055), Vector3(0.0, 0.84, depth * 0.5 + 0.12), glass)
+		_box(building, Vector3(width * 0.72, 0.08, 0.24), Vector3(0.0, height + 0.25, 0.0), glow)
+		var sign := Label3D.new()
+		sign.name = "BlockFacadeSign"
+		sign.text = ["MÓDULO 01", "SERVIÇOS", "MORADIA", "OFICINA"][index]
+		sign.font_size = 11
+		sign.pixel_size = 0.006
+		sign.position = Vector3(0.0, height - 0.45, depth * 0.5 + 0.14)
+		sign.modulate = tint.lightened(0.28)
+		sign.outline_size = 4
+		building.add_child(sign)
+		# Caixas técnicas e dutos curtos variam a silhueta dos telhados.
+		_box(building, Vector3(0.82, 0.52, 0.72), Vector3(width * 0.28, height + 0.40, -0.55), trim)
+		_box(building, Vector3(0.12, 0.68, 0.12), Vector3(-width * 0.30, height + 0.40, -0.55), warm)
+		var collision_body := StaticBody3D.new()
+		collision_body.name = building.name + "_Collision"
+		collision_body.position = Vector3(0.0, height * 0.5, 0.0)
+		collision_body.add_to_group("zone_block_building_colliders")
+		var collision_shape := BoxShape3D.new()
+		collision_shape.size = Vector3(width, height, depth)
+		var collision := CollisionShape3D.new()
+		collision.shape = collision_shape
+		collision_body.add_child(collision)
+		building.add_child(collision_body)
 
 
 func _build_zone_wayfinding(parent: Node3D, zone_id: String, zone_name: String, faction_name: String, tint: Color) -> void:
