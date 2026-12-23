@@ -209,6 +209,14 @@ def build_residential():
     cube("LagoaResidential | utility meter housing", (4.15, front-0.18, 1.55), (0.42, 0.22, 0.68), STEEL)
     cube("LagoaResidential | utility meter display", (4.15, front-0.31, 1.62), (0.25, 0.035, 0.18), CYAN, 0.012)
 
+    # Entrance lighting: a shielded wall sconce and two warm canopy downlights.
+    # These are visual-only fixtures and do not change collision or interaction layout.
+    cube("LagoaResidential | entrance sconce housing", (-1.88, front-0.30, 3.08), (0.34, 0.16, 0.42), METAL, 0.035)
+    cube("LagoaResidential | entrance sconce diffuser", (-1.88, front-0.395, 3.08), (0.22, 0.035, 0.27), AMBER, 0.025)
+    for x in [-3.55, -2.35]:
+        cylinder("LagoaResidential | canopy downlight bezel", (x, front-0.78, 2.61), 0.095, 0.055, METAL)
+        cylinder("LagoaResidential | canopy downlight lens", (x, front-0.78, 2.575), 0.062, 0.025, AMBER)
+
     # Everyday entrance details: a resident intercom and a secure parcel box.
     # They remain visual-only so the established interaction/collision layout is unchanged.
     cube("LagoaResidential | intercom housing", (-1.72, front-0.24, 1.78), (0.34, 0.16, 0.62), METAL, 0.025)
