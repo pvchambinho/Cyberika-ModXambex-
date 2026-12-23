@@ -79,6 +79,7 @@ func _add_audio_controls(parent: VBoxContainer) -> void:
 	_add_audio_slider(parent, "EFEITOS", "SFX")
 	_add_audio_slider(parent, "INTERFACE", "UI")
 	mute_button = Button.new()
+	mute_button.name = "AudioMuteToggle"
 	mute_button.custom_minimum_size = Vector2(0, 34)
 	mute_button.add_theme_font_size_override("font_size", 12)
 	mute_button.pressed.connect(_toggle_audio_mute)
