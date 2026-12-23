@@ -208,6 +208,19 @@ def build_residential():
         cylinder("LagoaResidential | planter foliage", (x, front-0.72, 1.10), 0.34, 0.72, FABRIC)
     cube("LagoaResidential | utility meter housing", (4.15, front-0.18, 1.55), (0.42, 0.22, 0.68), STEEL)
     cube("LagoaResidential | utility meter display", (4.15, front-0.31, 1.62), (0.25, 0.035, 0.18), CYAN, 0.012)
+
+    # Everyday entrance details: a resident intercom and a secure parcel box.
+    # They remain visual-only so the established interaction/collision layout is unchanged.
+    cube("LagoaResidential | intercom housing", (-1.72, front-0.24, 1.78), (0.34, 0.16, 0.62), METAL, 0.025)
+    cube("LagoaResidential | intercom display", (-1.72, front-0.335, 1.94), (0.22, 0.035, 0.13), CYAN, 0.012)
+    for button_z in [1.78, 1.66]:
+        cylinder("LagoaResidential | intercom call button", (-1.72, front-0.35, button_z), 0.035, 0.035, AMBER, (math.radians(90), 0, 0))
+    cube("LagoaResidential | intercom speaker", (-1.72, front-0.34, 1.53), (0.18, 0.025, 0.055), STEEL, 0.008)
+    cube("LagoaResidential | parcel box", (2.45, front-0.20, 1.15), (0.78, 0.28, 0.92), METAL, 0.035)
+    cube("LagoaResidential | parcel box door", (2.45, front-0.36, 1.18), (0.62, 0.045, 0.62), STEEL, 0.018)
+    cube("LagoaResidential | parcel box status light", (2.45, front-0.39, 1.52), (0.12, 0.025, 0.035), CYAN, 0.008)
+    text_mesh("ENCOMENDAS", (2.08, front-0.405, 0.99), 0.13, AMBER, "LagoaResidential | parcel box label")
+
     # Compact rooftop photovoltaic array; kept within the parapet footprint.
     for row in range(2):
         for column in range(3):
