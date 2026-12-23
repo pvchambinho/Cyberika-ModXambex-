@@ -37,6 +37,17 @@ func _build_visual() -> void:
 	body.position = Vector3(0.0, 0.95, 0.0)
 	body.material_override = outfit
 	add_child(body)
+	# Silhueta humana completa para substituir a leitura de manequim cilíndrico.
+	var trousers := StandardMaterial3D.new()
+	trousers.albedo_color = Color(0.075, 0.095, 0.12)
+	trousers.roughness = 0.9
+	var footwear := StandardMaterial3D.new()
+	footwear.albedo_color = Color(0.035, 0.045, 0.055)
+	footwear.roughness = 0.82
+	for side in [-1.0, 1.0]:
+		_add_contact_capsule("ContactLeg", 0.105, 0.72, Vector3(side * 0.14, 0.39, 0.0), Vector3.ZERO, trousers)
+		_add_contact_capsule("ContactArm", 0.085, 0.68, Vector3(side * 0.37, 1.03, 0.015), Vector3(0.0, 0.0, -side * 0.42), skin)
+		_add_contact_box("ContactBoot", Vector3(0.22, 0.13, 0.34), Vector3(side * 0.14, 0.105, 0.065), footwear.albedo_color)
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.23
@@ -105,6 +116,19 @@ func _add_contact_box(node_name: String, box_size: Vector3, local_position: Vect
 	material.roughness = 0.68
 	visual.material_override = material
 	add_child(visual)
+
+
+func _add_contact_capsule(node_name: String, radius: float, height: float, local_position: Vector3, local_rotation: Vector3, material: StandardMaterial3D) -> void:
+	var limb := MeshInstance3D.new()
+	limb.name = node_name
+	var capsule := CapsuleMesh.new()
+	capsule.radius = radius
+	capsule.height = height
+	limb.mesh = capsule
+	limb.position = local_position
+	limb.rotation = local_rotation
+	limb.material_override = material
+	add_child(limb)
 
 
 func _process(_delta: float) -> void:
