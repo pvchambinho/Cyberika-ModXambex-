@@ -7,9 +7,11 @@ const BUS_MUSIC := "Music"
 const BUS_SFX := "SFX"
 const BUS_UI := "UI"
 const SAMPLE_RATE := 22050
+const SFX_POOL_SIZE := 8
 
 var _music_player: AudioStreamPlayer
-var _sfx_player: AudioStreamPlayer
+var _sfx_players: Array[AudioStreamPlayer] = []
+var _sfx_next_player := 0
 var _ui_player: AudioStreamPlayer
 var _music_tween: Tween
 var _settings := {
@@ -24,7 +26,8 @@ func _ready() -> void:
 	_ensure_buses()
 	_load_settings()
 	_music_player = _make_player("MusicPlayer", BUS_MUSIC)
-	_sfx_player = _make_player("SfxPlayer", BUS_SFX)
+	for player_index in range(SFX_POOL_SIZE):
+		_sfx_players.append(_make_player("SfxPlayer_%02d" % (player_index + 1), BUS_SFX))
 	_ui_player = _make_player("UiPlayer", BUS_UI)
 
 
@@ -134,11 +137,23 @@ func stop_music(fade_seconds: float = 0.8) -> void:
 
 
 func play_sfx(stream: AudioStream, volume_db: float = 0.0) -> void:
-	if stream == null or not is_instance_valid(_sfx_player):
+	if stream == null or _sfx_players.is_empty():
 		return
-	_sfx_player.stream = stream
-	_sfx_player.volume_db = volume_db
-	_sfx_player.play()
+	# Usa primeiro um canal livre; em picos, recicla canais em round-robin.
+	var selected_player: AudioStreamPlayer
+	for offset in range(_sfx_players.size()):
+		var index := (_sfx_next_player + offset) % _sfx_players.size()
+		var candidate := _sfx_players[index]
+		if is_instance_valid(candidate) and not candidate.playing:
+			selected_player = candidate
+			_sfx_next_player = (index + 1) % _sfx_players.size()
+			break
+	if selected_player == null:
+		selected_player = _sfx_players[_sfx_next_player]
+		_sfx_next_player = (_sfx_next_player + 1) % _sfx_players.size()
+	selected_player.stream = stream
+	selected_player.volume_db = volume_db
+	selected_player.play()
 
 
 func play_ui_feedback() -> void:
