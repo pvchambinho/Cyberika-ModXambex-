@@ -79,6 +79,7 @@ class VirtualJoystick extends Control:
 		queue_redraw()
 
 var movement_joystick: VirtualJoystick
+var action_buttons: Dictionary = {}
 
 func _ready() -> void:
 	var joystick := VirtualJoystick.new()
@@ -88,12 +89,35 @@ func _ready() -> void:
 	joystick.anchor_top = 1.0
 	joystick.anchor_right = 0.0
 	joystick.anchor_bottom = 1.0
-	joystick.position = Vector2(24, -184)
 	joystick.vector_changed.connect(_set_move_vector)
 	add_child(joystick)
-	_build_action_button("interact", "E", Vector2(-104, -142))
-	_build_action_button("attack", "⚔", Vector2(-104, -230))
-	_build_action_button("run", "RUN", Vector2(-192, -142))
+	_build_action_button("interact", "E", Vector2.ZERO)
+	_build_action_button("attack", "⚔", Vector2.ZERO)
+	_build_action_button("run", "RUN", Vector2.ZERO)
+	get_viewport().size_changed.connect(_layout_controls)
+	_layout_controls()
+
+func _layout_controls() -> void:
+	if not is_instance_valid(movement_joystick):
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var joystick_size := clampf(viewport_size.x * 0.40, 112.0, 154.0)
+	var button_size := clampf(viewport_size.x * 0.20, 56.0, 76.0)
+	movement_joystick.custom_minimum_size = Vector2.ONE * joystick_size
+	movement_joystick.size = movement_joystick.custom_minimum_size
+	movement_joystick.radius = joystick_size * 0.5 - 10.0
+	movement_joystick.position = Vector2(20.0, -joystick_size - 20.0)
+	var button_offsets := {
+		"interact": Vector2(-button_size - 20.0, -button_size - 24.0),
+		"attack": Vector2(-button_size - 20.0, -button_size * 2.0 - 34.0),
+		"run": Vector2(-button_size * 2.0 - 32.0, -button_size - 24.0)
+	}
+	for action in button_offsets:
+		var button: Button = action_buttons.get(action)
+		if is_instance_valid(button):
+			button.custom_minimum_size = Vector2.ONE * button_size
+			button.size = button.custom_minimum_size
+			button.position = button_offsets[action]
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
@@ -120,6 +144,7 @@ func _build_action_button(action: String, caption: String, offset: Vector2) -> v
 	button.text = caption
 	button.custom_minimum_size = BUTTON_SIZE
 	button.size = BUTTON_SIZE
+	action_buttons[action] = button
 	button.anchor_left = 1.0
 	button.anchor_top = 1.0
 	button.anchor_right = 1.0
