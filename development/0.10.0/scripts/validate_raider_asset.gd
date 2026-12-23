@@ -61,6 +61,12 @@ func _initialize() -> void:
 	if health_label.font == null:
 		_fail("Fonte do rótulo de vida é nula; fonte compartilhada: " + str(enemy.get("combat_label_font")))
 		return
+	if health_label.outline_size < 6 or health_label.outline_modulate.a < 0.9:
+		_fail("HealthLabel sem contorno escuro suficiente para contraste no cenário.")
+		return
+	if health_label.billboard != BaseMaterial3D.BILLBOARD_ENABLED:
+		_fail("HealthLabel não acompanha a câmera em billboard.")
+		return
 	await RenderingServer.frame_post_draw
 	var shared_font: Font = health_label.font
 	if _label_has_rendered_geometry(health_label):
