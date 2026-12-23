@@ -74,6 +74,8 @@ jobs:
           test -s development/0.10.0/project.godot
           test -s development/0.10.0/scenes/visual_foundation.tscn
           test -s development/0.10.0/scripts/visual_foundation.gd
+          test -s development/0.10.0/scripts/audio_manager.gd
+          test -s development/0.10.0/scripts/validate_audio_manager.gd
           test -s development/0.10.0/scripts/premium_pass_manager.gd
           test -s development/0.10.0/scripts/validate_premium_pass.gd
           test -s development/0.10.0/scenes/validate_premium_pass.tscn
@@ -115,6 +117,10 @@ jobs:
             echo "GDScript parse errors detected during project import."
             exit 1
           fi
+
+      - name: Validate audio buses, controls, persistence and original UI cue
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_audio_manager.gd
 
       - name: Validate modular street architecture assets
         run: |
