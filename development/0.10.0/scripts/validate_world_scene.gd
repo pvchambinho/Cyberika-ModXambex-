@@ -686,6 +686,10 @@ func _run() -> void:
 		var stop_lamp := signal_node.get_node_or_null("StopLamp") as MeshInstance3D
 		var walk_lamp := signal_node.get_node_or_null("WalkLamp") as MeshInstance3D
 		var phase_label := signal_node.get_node_or_null("PhaseLabel") as Label3D
+		var signal_asset := signal_node.get_node_or_null("PedestrianSignalAsset") as Node3D
+		if signal_asset == null or signal_asset.find_children("*", "MeshInstance3D", true, false).size() < 10:
+			_fail("Sinalizador sem o módulo GLB original de três aspectos e botão tátil: " + signal_node.name)
+			return
 		if signal_node.find_children("*", "MeshInstance3D", true, false).size() < 4 or stop_lamp == null or walk_lamp == null or phase_label == null:
 			_fail("Sinalizador de pedestres sem poste, luzes ou indicação de fase: " + signal_node.name)
 			return
