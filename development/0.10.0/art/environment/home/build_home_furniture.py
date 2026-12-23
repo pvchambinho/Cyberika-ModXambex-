@@ -60,6 +60,11 @@ for x in (-6.85, -5.15):
     cube("Sofa arm", (x, 0.72, -3.4), (0.22, 0.68, 1.0), fabric_light)
 for x in (-6.65, -5.85, -5.05):
     cube("Sofa seat cushion", (x, 0.7, -3.48), (0.72, 0.16, 0.78), fabric_light, 0.06)
+# Two soft back cushions and restrained piping finish the living-room seating.
+sofa_piping = material("Sofa cushion piping", (0.58, 0.43, 0.27), 0.0, 0.88)
+for x in (-6.58, -5.42):
+    cube("Sofa back cushion", (x, 0.88, -2.79), (0.82, 0.56, 0.16), fabric_light, 0.075)
+    cube("Sofa cushion piping", (x, 0.88, -2.704), (0.70, 0.018, 0.012), sofa_piping, 0.006)
 cube("Coffee table top", (-3.9, 0.55, -3.5), (1.5, 0.12, 0.9), wood_light)
 for x in (-4.5, -3.3):
     for z in (-3.85, -3.15):
