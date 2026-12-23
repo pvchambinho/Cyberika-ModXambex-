@@ -10,6 +10,7 @@ func _ready() -> void:
 	_build_room()
 	_build_dance_floor()
 	_build_bar_and_stage()
+	_build_club_dressing()
 	_spawn_player()
 	_build_exit()
 	_spawn_angel_owner()
@@ -101,6 +102,66 @@ func _build_bar_and_stage() -> void:
 	for x in [-9.0, -5.0, -1.0]:
 		_block(self, Vector3(1.1, 0.8, 1.1), Vector3(float(x), 0.4, 6.0), bar, true)
 		_block(self, Vector3(1.5, 0.12, 1.5), Vector3(float(x), 0.84, 6.0), metal)
+
+func _build_club_dressing() -> void:
+	# Camada de ambientação da boate: estrutura de teto, painéis neon, áudio cenográfico
+	# e áreas lounge. Os elementos são visuais e não alteram rotas ou colisões existentes.
+	var dressing := Node3D.new()
+	dressing.name = "AngelClubVisualDressing"
+	dressing.add_to_group("angel_club_visual_dressing")
+	add_child(dressing)
+	var graphite := _material(Color(0.025, 0.035, 0.055), Color(0.0, 0.025, 0.045), 0.62)
+	var cyan := _material(Color(0.035, 0.22, 0.29), Color(0.025, 0.72, 1.0), 0.35)
+	var magenta := _material(Color(0.28, 0.035, 0.19), Color(0.95, 0.035, 0.42), 0.3)
+	var warm := _material(Color(0.34, 0.16, 0.055), Color(1.0, 0.28, 0.055), 0.2)
+	# Treliças e luminárias suspensas dão escala e identidade ao salão.
+	_block(dressing, Vector3(22.0, 0.18, 0.22), Vector3(0.0, 4.35, 0.0), graphite)
+	_block(dressing, Vector3(0.22, 0.18, 17.0), Vector3(-10.5, 4.35, 0.0), graphite)
+	_block(dressing, Vector3(0.22, 0.18, 17.0), Vector3(10.5, 4.35, 0.0), graphite)
+	for x in [-9.0, -4.5, 0.0, 4.5, 9.0]:
+		_block(dressing, Vector3(0.075, 0.045, 0.55), Vector3(float(x), 4.22, 0.0), cyan)
+	# Painéis verticais de luz quebram a leitura de paredes lisas.
+	for z in [-7.5, -3.0, 2.0, 7.0]:
+		_block(dressing, Vector3(0.10, 2.8, 0.16), Vector3(-13.72, 2.25, float(z)), cyan if int(z) % 2 == 0 else magenta)
+		_block(dressing, Vector3(0.10, 2.8, 0.16), Vector3(13.72, 2.25, float(z)), magenta if int(z) % 2 == 0 else cyan)
+	# Torres de caixas acústicas cenográficas ao lado do palco.
+	for side in [-1.0, 1.0]:
+		var speaker_x := -10.8 if side < 0.0 else 3.0
+		_block(dressing, Vector3(1.15, 2.3, 0.72), Vector3(speaker_x, 1.3, -7.9), graphite)
+		for driver_y in [0.72, 1.42, 1.95]:
+			_block(dressing, Vector3(0.58, 0.055, 0.035), Vector3(speaker_x, driver_y, -7.51), cyan)
+	# Consola do DJ e letreiro dedicado ao proprietário.
+	_block(dressing, Vector3(3.8, 0.16, 0.75), Vector3(-5.0, 1.82, -9.35), graphite)
+	_block(dressing, Vector3(2.7, 0.035, 0.48), Vector3(-5.0, 1.92, -9.28), magenta)
+	var owner_sign := Label3D.new()
+	owner_sign.name = "AngelOwnerNeonSign"
+	owner_sign.text = "O ANJO  //  NIGHTLIFE"
+	owner_sign.font_size = 30
+	owner_sign.pixel_size = 0.009
+	owner_sign.position = Vector3(8.5, 3.0, -10.72)
+	owner_sign.modulate = Color(1.0, 0.42, 0.72)
+	owner_sign.outline_size = 7
+	owner_sign.add_to_group("angel_club_visual_dressing")
+	add_child(owner_sign)
+	# Lounge lateral com assentos, mesas baixas e luz quente, fora do eixo de circulação.
+	for lounge_x in [5.0, 10.5]:
+		_block(dressing, Vector3(2.8, 0.48, 0.9), Vector3(lounge_x, 0.42, 6.8), graphite)
+		_block(dressing, Vector3(2.8, 0.12, 0.18), Vector3(lounge_x, 0.72, 6.35), magenta)
+		_block(dressing, Vector3(1.0, 0.48, 0.72), Vector3(lounge_x - 1.9, 0.24, 5.1), warm)
+		_block(dressing, Vector3(1.0, 0.48, 0.72), Vector3(lounge_x + 1.9, 0.24, 5.1), warm)
+	# Balizadores de piso e filetes no perímetro reforçam a orientação do espaço.
+	_block(dressing, Vector3(0.12, 0.035, 15.0), Vector3(-12.8, 0.035, 0.0), cyan)
+	_block(dressing, Vector3(0.12, 0.035, 15.0), Vector3(12.8, 0.035, 0.0), magenta)
+	var dance_label := Label3D.new()
+	dance_label.name = "DanceFloorLabel"
+	dance_label.text = "DANCE  //  DOWNTOWN"
+	dance_label.font_size = 22
+	dance_label.pixel_size = 0.008
+	dance_label.position = Vector3(-1.0, 0.24, 3.9)
+	dance_label.modulate = Color(0.25, 0.82, 1.0)
+	dance_label.add_to_group("angel_club_visual_dressing")
+	add_child(dance_label)
+
 
 func _spawn_player() -> void:
 	var packed: PackedScene = load(PLAYER_SCENE)
