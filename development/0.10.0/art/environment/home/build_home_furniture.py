@@ -182,6 +182,32 @@ book_green = material("Book cover muted green", (0.12, 0.25, 0.18))
 for x, mat in ((-7.5, book_red), (-7.5, book_green)):
     cube("Bedside book", (x, 0.98, 1.95), (0.38, 0.07, 0.28), mat, 0.012)
 cyl("Bedside lamp base", (-3.6, 0.98, 1.95), 0.13, 0.08, metal)
+
+# Bedroom routine details: a ventilated laundry hamper and house slippers.
+# These props stay clear of the bed, wardrobe doors and existing interaction areas.
+hamper_mat = material("Laundry hamper woven charcoal", (0.12, 0.16, 0.17), 0.08, 0.88)
+hamper_linen = material("Laundry hamper linen", (0.58, 0.54, 0.46), 0.0, 0.9)
+cube("Bedroom laundry hamper body", (-7.05, 0.48, 3.65), (0.72, 0.82, 0.72), hamper_mat, 0.07)
+cube("Bedroom laundry hamper rim", (-7.05, 0.91, 3.65), (0.78, 0.08, 0.78), wood_light, 0.035)
+for side in range(4):
+    for band in range(4):
+        if side == 0:
+            loc = (-7.05, 0.36 + band * 0.16, 3.275)
+            dims = (0.52, 0.035, 0.018)
+        elif side == 1:
+            loc = (-7.05, 0.36 + band * 0.16, 4.025)
+            dims = (0.52, 0.035, 0.018)
+        elif side == 2:
+            loc = (-7.425, 0.36 + band * 0.16, 3.65)
+            dims = (0.018, 0.035, 0.52)
+        else:
+            loc = (-6.675, 0.36 + band * 0.16, 3.65)
+            dims = (0.018, 0.035, 0.52)
+        cube("Bedroom hamper ventilation weave", loc, dims, hamper_linen, 0.008)
+slipper_mat = material("House slippers muted blue", (0.08, 0.22, 0.28), 0.0, 0.82)
+for x in (-5.95, -5.25):
+    cube("Bedroom house slipper sole", (x, 0.10, 4.22), (0.30, 0.08, 0.58), metal, 0.045)
+    cube("Bedroom house slipper upper", (x, 0.17, 4.22), (0.28, 0.11, 0.34), slipper_mat, 0.06)
 cyl("Bedside lamp stem", (-3.6, 1.16, 1.95), 0.025, 0.32, metal, 12)
 cyl("Bedside lamp shade", (-3.6, 1.38, 1.95), 0.16, 0.22, ceramic, 16)
 
