@@ -894,6 +894,11 @@ func _run() -> void:
 		_fail("Pistola inicial não acertou um alvo a oito metros.")
 		return
 	for _hit in range(2):
+		# O teste mede consistência do dano da pistola, não o deslocamento de
+		# reação do inimigo; reposicione o alvo e encerre o hit-stun entre tiros.
+		raider.global_position = player.global_position + Vector3(0.0, 0.0, -8.0)
+		raider.velocity = Vector3.ZERO
+		raider.set("hit_stun_left", 0.0)
 		combat.set("cooldown_left", 0.0)
 		combat.call("_attack")
 	if int(raider.get("health")) != 6:
