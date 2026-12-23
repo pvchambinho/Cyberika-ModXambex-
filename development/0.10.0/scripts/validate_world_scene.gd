@@ -58,6 +58,30 @@ func _run() -> void:
 			_fail("Poste urbano sem o módulo GLB original ou iluminação LED.")
 			return
 	# Cada território deve apresentar marcações de entrada no piso, sem colisores.
+	# Cada uma das quatro zonas recebe quatro módulos de quadra com fachadas,
+	# letreiros, cobertura técnica e colisão física independente.
+	var zone_block_buildings := get_tree().get_nodes_in_group("zone_block_buildings")
+	var zone_block_colliders := get_tree().get_nodes_in_group("zone_block_building_colliders")
+	if zone_block_buildings.size() != 16 or zone_block_colliders.size() != 16:
+		_fail("As quatro zonas precisam de quatro edifícios de quadra, cada um com colisão própria.")
+		return
+	var block_counts: Dictionary = {}
+	for block_building in zone_block_buildings:
+		var block_zone := str(block_building.get_meta("zone_id", ""))
+		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(block_zone):
+			_fail("Edifício de quadra associado a território desconhecido: " + block_zone)
+			return
+		if block_building.get_node_or_null("BlockEntranceFrame") == null or block_building.get_node_or_null("BlockFacadeSign") == null or block_building.get_node_or_null(block_building.name + "_Collision") == null:
+			_fail("Módulo de quadra sem entrada, identificação ou colisão: " + block_building.name)
+			return
+		if block_building.find_children("*", "MeshInstance3D", true, false).size() < 9:
+			_fail("Fachada de quadra sem densidade mínima de detalhes: " + block_building.name)
+			return
+		block_counts[block_zone] = int(block_counts.get(block_zone, 0)) + 1
+	for expected_block_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		if int(block_counts.get(expected_block_zone, 0)) != 4:
+			_fail("Cada zona precisa de quatro módulos arquitetônicos distintos: " + expected_block_zone)
+			return
 	var entry_markings := get_tree().get_nodes_in_group("zone_entry_markings")
 	var entry_marking_zones: Dictionary = {}
 	if entry_markings.size() != 4:
