@@ -259,11 +259,18 @@ def build_residential():
     for z in [3.55, 6.65, 9.75]:
         cube("LagoaResidential | floor number plate", (3.55, front-0.22, z), (0.42, 0.10, 0.26), METAL, 0.018)
         text_mesh(str(int((z + 0.5) / 3.1)), (3.43, front-0.30, z-0.07), 0.18, AMBER, "LagoaResidential | floor number")
-    # Slim planter ledges add a warm residential cue without changing the footprint.
+    # Slim balcony planters use a compact trough and individually modeled leaves.
+    # Their shallow profile stays within the existing balcony projection.
     for x in [-2.75, 0.0, 2.75]:
         cube("LagoaResidential | balcony planter ledge", (x, front-1.08, 4.35), (1.05, 0.22, 0.12), METAL, 0.025)
-        for leaf_x in [-0.32, 0.0, 0.32]:
-            cylinder("LagoaResidential | balcony planter foliage", (x+leaf_x, front-1.08, 4.58), 0.10, 0.38, FABRIC)
+        cube("LagoaResidential | balcony planter trough", (x, front-1.08, 4.49), (0.92, 0.18, 0.16), STEEL, 0.025)
+        for leaf_index, (leaf_x, leaf_z, tilt) in enumerate([
+            (-0.32, 4.70, -28), (-0.16, 4.78, -12), (0.0, 4.73, 0),
+            (0.16, 4.79, 14), (0.32, 4.70, 28)
+        ]):
+            leaf = cube("LagoaResidential | balcony planter leaf %02d" % leaf_index,
+                        (x+leaf_x, front-1.08, leaf_z), (0.11, 0.10, 0.34), FOLIAGE, 0.035)
+            leaf.rotation_euler[1] = math.radians(tilt)
 
     export_objects(start, OUT / "lagoa_residential.glb")
 
