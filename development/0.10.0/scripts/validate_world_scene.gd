@@ -222,7 +222,6 @@ func _run() -> void:
 		return
 	mod_toggle.pressed.emit()
 	var audio_sliders := modxambex_menu.find_children("Audio*Volume", "HSlider", true, false)
-	var audio_mute_button := modxambex_menu.find_child("Button", true, false) as Button
 	if audio_sliders.size() != 4:
 		_fail("O menu ModXambex precisa expor os quatro controles independentes de áudio.")
 		return
@@ -230,6 +229,24 @@ func _run() -> void:
 		if bus_slider.min_value != 0.0 or bus_slider.max_value != 1.0 or bus_slider.step != 0.01:
 			_fail("Controle de volume com faixa ou precisão incorreta: " + bus_slider.name)
 			return
+	var music_slider := modxambex_menu.find_child("AudioMusicVolume", true, false) as HSlider
+	music_slider.value = 0.37
+	if not is_equal_approx(AudioManager.get_volume("Music"), 0.37):
+		_fail("O controle de música não atualiza o volume persistente.")
+		return
+	music_slider.value = 0.72
+	var mute_toggle := modxambex_menu.find_child("AudioMuteToggle", true, false) as Button
+	if mute_toggle == null:
+		_fail("Botão de mute do áudio não foi encontrado.")
+		return
+	mute_toggle.pressed.emit()
+	if not AudioManager.is_muted():
+		_fail("O controle de mute não silenciou o áudio.")
+		return
+	mute_toggle.pressed.emit()
+	if AudioManager.is_muted():
+		_fail("O controle de mute não restaurou o áudio.")
+		return
 	if modxambex_menu.find_child("AudioMasterVolume", true, false) == null or modxambex_menu.find_child("AudioMusicVolume", true, false) == null or modxambex_menu.find_child("AudioSFXVolume", true, false) == null or modxambex_menu.find_child("AudioUIVolume", true, false) == null:
 		_fail("Controles de volume de áudio incompletos.")
 		return
