@@ -45,9 +45,10 @@ func _build_visual() -> void:
 	footwear.albedo_color = Color(0.035, 0.045, 0.055)
 	footwear.roughness = 0.82
 	for side in [-1.0, 1.0]:
-		_add_contact_capsule("ContactLeg", 0.105, 0.72, Vector3(side * 0.14, 0.39, 0.0), Vector3.ZERO, trousers)
-		_add_contact_capsule("ContactArm", 0.085, 0.68, Vector3(side * 0.37, 1.03, 0.015), Vector3(0.0, 0.0, -side * 0.42), skin)
-		_add_contact_box("ContactBoot", Vector3(0.22, 0.13, 0.34), Vector3(side * 0.14, 0.105, 0.065), footwear.albedo_color)
+		var side_suffix := "Left" if side < 0.0 else "Right"
+		_add_contact_capsule("ContactLeg" + side_suffix, 0.105, 0.72, Vector3(side * 0.14, 0.39, 0.0), Vector3.ZERO, trousers)
+		_add_contact_capsule("ContactArm" + side_suffix, 0.085, 0.68, Vector3(side * 0.37, 1.03, 0.015), Vector3(0.0, 0.0, -side * 0.42), skin)
+		_add_contact_box("ContactBoot" + side_suffix, Vector3(0.22, 0.13, 0.34), Vector3(side * 0.14, 0.105, 0.065), footwear.albedo_color)
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.23
