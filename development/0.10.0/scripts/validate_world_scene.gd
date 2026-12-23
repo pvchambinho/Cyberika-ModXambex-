@@ -683,7 +683,7 @@ func _run() -> void:
 			var stripe := stripes[stripe_index] as MeshInstance3D
 			var stripe_mesh := stripe.mesh as BoxMesh
 			var expected_offset := float(stripe_index - 3) * 0.82
-			if stripe_mesh == null or not stripe_mesh.size.is_equal_approx(Vector3(0.34, 0.035, 16.2)) or not is_equal_approx(stripe.position.x, expected_offset):
+			if stripe_mesh == null or not stripe_mesh.size.is_equal_approx(Vector3(0.34, 0.035, 18.4)) or not is_equal_approx(stripe.position.x, expected_offset):
 				_fail("Geometria ou espaçamento incorreto na faixa de pedestres: " + crossing.name)
 				return
 	if world.get_node_or_null("HomeEntryPortal") == null or world.get_node_or_null("HomeEntryFacade") == null:
