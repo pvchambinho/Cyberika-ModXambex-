@@ -110,7 +110,10 @@ func _build_visual() -> void:
 		_add_contact_box("ClinicBadgeCrossVertical", Vector3(0.025, 0.09, 0.012), Vector3(0.13, 1.18, 0.362), Color(0.92, 1.0, 0.94))
 		_add_contact_box("ClinicPatientTablet", Vector3(0.22, 0.30, 0.045), Vector3(0.34, 0.86, 0.20), Color(0.035, 0.09, 0.12))
 	var nameplate := Label3D.new()
+	nameplate.name = "ContactNameplate"
 	nameplate.text = display_name
+	nameplate.outline_size = 8
+	nameplate.outline_modulate = Color(0.012, 0.018, 0.03, 0.96)
 	nameplate.position = Vector3(0.0, 2.15, 0.0)
 	nameplate.font_size = 25
 	nameplate.pixel_size = 0.007
@@ -118,7 +121,10 @@ func _build_visual() -> void:
 	nameplate.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(nameplate)
 	prompt = Label3D.new()
+	prompt.name = "ContactInteractionPrompt"
 	prompt.text = "E  •  CONVERSAR"
+	prompt.outline_size = 6
+	prompt.outline_modulate = Color(0.012, 0.025, 0.04, 0.96)
 	prompt.position = Vector3(0.0, 2.55, 0.0)
 	prompt.font_size = 22
 	prompt.pixel_size = 0.008
