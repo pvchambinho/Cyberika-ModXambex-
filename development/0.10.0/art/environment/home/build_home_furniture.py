@@ -211,6 +211,18 @@ for x in (-5.95, -5.25):
 cyl("Bedside lamp stem", (-3.6, 1.16, 1.95), 0.025, 0.32, metal, 12)
 cyl("Bedside lamp shade", (-3.6, 1.38, 1.95), 0.16, 0.22, ceramic, 16)
 
+# Bedroom floor textile: a compact woven runner at the foot of the bed.
+# It adds a quiet domestic detail while staying outside the furniture footprint.
+bedroom_rug = material("Bedroom runner warm cotton", (0.28, 0.17, 0.12), 0.0, 0.94)
+bedroom_rug_light = material("Bedroom runner woven thread", (0.68, 0.49, 0.30), 0.0, 0.92)
+bedroom_rug_dark = material("Bedroom runner indigo thread", (0.09, 0.19, 0.25), 0.0, 0.9)
+cube("Bedroom woven runner", (-5.55, 0.055, 4.92), (2.35, 0.06, 0.72), bedroom_rug, 0.025)
+for index in range(9):
+    x = -6.55 + index * 0.25
+    cube("Bedroom runner woven stripe", (x, 0.09, 4.92), (0.035, 0.012, 0.62), bedroom_rug_light if index % 2 == 0 else bedroom_rug_dark, 0.003)
+for z in (4.59, 5.25):
+    cube("Bedroom runner border stitch", (-5.55, 0.091, z), (2.18, 0.012, 0.025), bedroom_rug_light, 0.003)
+
 # Small kitchen storage jars and a fruit bowl on the dining surface.
 jar_glass = material("Kitchen jar glass", (0.38, 0.55, 0.58), 0.18, 0.22)
 jar_lid = material("Kitchen jar lids", (0.24, 0.27, 0.28), 0.65, 0.3)
