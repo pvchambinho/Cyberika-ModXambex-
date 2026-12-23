@@ -758,6 +758,13 @@ func _run() -> void:
 	# Os três contatos devem responder somente à proximidade do protagonista.
 	var non_player_contact_body := Node3D.new()
 	for contact in contacts:
+		# A silhueta dos contatos deve incluir membros e calçados, não apenas tronco/cabeça.
+		var contact_legs := contact.find_children("ContactLeg*", "MeshInstance3D", true, false)
+		var contact_arms := contact.find_children("ContactArm*", "MeshInstance3D", true, false)
+		var contact_boots := contact.find_children("ContactBoot*", "MeshInstance3D", true, false)
+		if contact_legs.size() != 2 or contact_arms.size() != 2 or contact_boots.size() != 2:
+			_fail("Contato sem silhueta humana completa de braços, pernas e botas: " + str(contact.get("contact_id")))
+			return
 		var contact_prompt := contact.get("prompt") as Label3D
 		if contact_prompt == null:
 			_fail("Contato sem instrução visual de interação: " + str(contact.get("contact_id")))
