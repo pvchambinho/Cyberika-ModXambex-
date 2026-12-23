@@ -43,7 +43,11 @@ func _attack() -> void:
 			best_distance = distance
 			best_target = enemy
 	if is_instance_valid(best_target):
+		if OS.has_feature("editor") or OS.has_feature("debug"):
+			print("COMBAT_DIAGNOSTIC: attack instance=", get_instance_id(), " damage=", damage, " target=", best_target.get_path(), " health_before=", best_target.get("health"))
 		best_target.call("take_damage", damage, actor.global_position)
+		if OS.has_feature("editor") or OS.has_feature("debug"):
+			print("COMBAT_DIAGNOSTIC: health_after=", best_target.get("health"))
 
 
 func _has_line_of_sight(enemy: Node3D) -> bool:
