@@ -893,14 +893,16 @@ func _run() -> void:
 	if int(raider.get("health")) != initial_raider_health - 28:
 		_fail("Pistola inicial não acertou um alvo a oito metros.")
 		return
+	# Congela a IA durante a medição para que perseguição, rotação e knockback
+	# não alterem a geometria do alvo entre disparos determinísticos.
+	raider.set_physics_process(false)
 	for _hit in range(2):
-		# O teste mede consistência do dano da pistola, não o deslocamento de
-		# reação do inimigo; reposicione o alvo e encerre o hit-stun entre tiros.
+		# O teste mede consistência do dano da pistola, não a reação física;
+		# reposiciona o alvo e limpa o hit-stun antes de cada disparo.
 		raider.global_position = player.global_position + Vector3(0.0, 0.0, -8.0)
 		raider.velocity = Vector3.ZERO
 		raider.set("hit_stun_left", 0.0)
 		(player.get_node("VisualRoot") as Node3D).rotation.y = 0.0
-		# Aguarda o servidor físico sincronizar o collider após o reposicionamento.
 		await get_tree().physics_frame
 		combat.set("cooldown_left", 0.0)
 		combat.call("_attack")
