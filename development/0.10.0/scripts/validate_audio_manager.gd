@@ -21,6 +21,13 @@ func _run() -> void:
 	if not is_equal_approx(float(manager.call("get_volume", "Music")), 0.4):
 		_fail("volume de música não foi atualizado")
 		return
+	# A API aceita nomes de buses sem distinção entre maiúsculas e minúsculas.
+	manager.call("set_volume", "music", 0.3)
+	var music_bus_index := AudioServer.get_bus_index("Music")
+	if music_bus_index < 0 or not is_equal_approx(db_to_linear(AudioServer.get_bus_volume_db(music_bus_index)), 0.3):
+		_fail("nome de bus em minúsculas não aplicou o volume ao bus real")
+		return
+	manager.call("set_volume", "Music", 0.4)
 	manager.call("set_volume", "Music", 1.5)
 	if not is_equal_approx(float(manager.call("get_volume", "Music")), 1.0):
 		_fail("volume acima do limite não foi restringido")
