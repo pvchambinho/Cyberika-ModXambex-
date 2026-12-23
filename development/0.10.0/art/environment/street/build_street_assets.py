@@ -107,7 +107,7 @@ def window(name, x, z, width, height, front_y, neon=None):
         cube(name + " | light strip", (x, front_y - 0.17, z + height/2 + 0.17), (width * 0.75, 0.035, 0.035), neon, 0.012)
 
 
-def build_street_lamp()\nbuild_pedestrian_signal():
+def build_street_lamp():
     start = set(bpy.context.scene.objects)
     # Original modular LED streetlight: grounded base, service hatch, tapered pole,
     # outreach arm, shielded luminaire and restrained cyan identity lighting.
@@ -502,4 +502,4 @@ build_street_bin()
 build_street_bench()
 build_public_terminal()
 build_street_lamp()
-\n
+build_pedestrian_signal()
