@@ -45,6 +45,19 @@ func _build_visual() -> void:
 	head.position = Vector3(0.0, 1.72, 0.0)
 	head.material_override = skin
 	add_child(head)
+	# Cada contato recebe acessórios de leitura imediata, sem alterar interação ou colisões.
+	if contact_id == "maya":
+		_add_contact_box("MarketApron", Vector3(0.54, 0.48, 0.12), Vector3(0.0, 0.78, 0.19), Color(0.28, 0.18, 0.11))
+		_add_contact_box("MarketUtilityPouch", Vector3(0.24, 0.22, 0.16), Vector3(-0.29, 0.72, 0.10), Color(0.12, 0.19, 0.22))
+		_add_contact_box("MarketDataSlate", Vector3(0.19, 0.28, 0.045), Vector3(0.34, 0.88, 0.22), Color(0.035, 0.12, 0.16))
+	elif contact_id == "razor":
+		_add_contact_box("RazorShoulderArmor", Vector3(0.38, 0.22, 0.34), Vector3(-0.29, 1.42, 0.0), Color(0.16, 0.08, 0.22))
+		_add_contact_box("RazorChestHarness", Vector3(0.12, 0.62, 0.07), Vector3(0.08, 0.98, 0.19), Color(0.12, 0.08, 0.17))
+		_add_contact_box("RazorFactionMark", Vector3(0.17, 0.17, 0.045), Vector3(0.22, 1.18, 0.25), Color(0.88, 0.28, 0.72))
+	elif contact_id == "angel_owner":
+		_add_contact_box("AngelOwnerVest", Vector3(0.52, 0.62, 0.12), Vector3(0.0, 1.02, 0.17), Color(0.055, 0.075, 0.14))
+		_add_contact_box("AngelOwnerTie", Vector3(0.09, 0.42, 0.045), Vector3(0.0, 1.05, 0.255), Color(0.12, 0.78, 0.94))
+		_add_contact_box("AngelOwnerLapels", Vector3(0.12, 0.42, 0.055), Vector3(-0.18, 1.1, 0.245), Color(0.24, 0.32, 0.48))
 	# Dr. Ícaro recebe silhueta clínica própria, distinta dos contatos genéricos.
 	if contact_id == "dr_icaro":
 		_add_contact_box("ClinicUniform", Vector3(0.48, 0.68, 0.22), Vector3(0.0, 0.98, 0.20), Color(0.82, 0.91, 0.86))
