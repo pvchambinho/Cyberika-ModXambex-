@@ -38,7 +38,7 @@ func _build_ui() -> void:
 	panel.anchor_top = 0.0
 	panel.anchor_bottom = 0.0
 	panel.position = Vector2(-326, 84)
-	panel.custom_minimum_size = Vector2(306, 490)
+	panel.custom_minimum_size = Vector2(306, 520)
 	panel.add_theme_stylebox_override("panel", _style(Color(0.018, 0.035, 0.065, 0.96)))
 	add_child(panel)
 
@@ -101,14 +101,25 @@ func _add_audio_slider(parent: VBoxContainer, caption: String, bus_name: String)
 	slider.min_value = 0.0
 	slider.max_value = 1.0
 	slider.step = 0.01
+	slider.custom_minimum_size = Vector2(0.0, 28.0)
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.value = AudioManager.get_volume(bus_name)
-	slider.value_changed.connect(_set_audio_volume.bind(bus_name))
+	row.custom_minimum_size.y = 30.0
 	row.add_child(slider)
+	var value_label := Label.new()
+	value_label.name = "Audio" + bus_name + "Value"
+	value_label.custom_minimum_size = Vector2(40.0, 0.0)
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.add_theme_font_size_override("font_size", 11)
+	value_label.text = "%d%%" % roundi(slider.value * 100.0)
+	row.add_child(value_label)
+	slider.value_changed.connect(_set_audio_volume.bind(bus_name, value_label))
 
 
-func _set_audio_volume(value: float, bus_name: String) -> void:
+func _set_audio_volume(value: float, bus_name: String, value_label: Label) -> void:
 	AudioManager.set_volume(bus_name, value)
+	if is_instance_valid(value_label):
+		value_label.text = "%d%%" % roundi(value * 100.0)
 
 
 func _toggle_audio_mute() -> void:
