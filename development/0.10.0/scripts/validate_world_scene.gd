@@ -761,7 +761,7 @@ func _run() -> void:
 		# A silhueta dos contatos deve incluir membros e calçados, não apenas tronco/cabeça.
 		var contact_legs := contact.find_children("ContactLeg*", "MeshInstance3D", true, false)
 		var contact_arms := contact.find_children("ContactArm*", "MeshInstance3D", true, false)
-		var contact_boots := contact.find_children("ContactBoot*", "MeshInstance3D", true, false)
+		var contact_boots := [contact.get_node_or_null("ContactBootLeft"), contact.get_node_or_null("ContactBootRight")].filter(func(node): return node is MeshInstance3D)
 		if contact_legs.size() != 2 or contact_arms.size() != 2 or contact_boots.size() != 2:
 			_fail("Contato sem silhueta humana completa de braços, pernas e botas: " + str(contact.get("contact_id")))
 			return
