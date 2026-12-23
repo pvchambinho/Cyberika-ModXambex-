@@ -8,6 +8,10 @@ extends Area3D
 
 var nearby_player := false
 var prompt: Label3D
+var _contact_idle_time := 0.0
+var _contact_arm_left: MeshInstance3D
+var _contact_arm_right: MeshInstance3D
+var _contact_torso: MeshInstance3D
 
 func _ready() -> void:
 	add_to_group("street_contacts")
@@ -49,6 +53,9 @@ func _build_visual() -> void:
 		_add_contact_capsule("ContactLeg" + side_suffix, 0.105, 0.72, Vector3(side * 0.14, 0.39, 0.0), Vector3.ZERO, trousers)
 		_add_contact_capsule("ContactArm" + side_suffix, 0.085, 0.68, Vector3(side * 0.37, 1.03, 0.015), Vector3(0.0, 0.0, -side * 0.42), skin)
 		_add_contact_box("ContactBoot" + side_suffix, Vector3(0.22, 0.13, 0.34), Vector3(side * 0.14, 0.105, 0.065), footwear.albedo_color)
+	_contact_arm_left = get_node_or_null("ContactArmLeft") as MeshInstance3D
+	_contact_arm_right = get_node_or_null("ContactArmRight") as MeshInstance3D
+	_contact_torso = body
 	var head := MeshInstance3D.new()
 	var head_mesh := SphereMesh.new()
 	head_mesh.radius = 0.23
@@ -182,6 +189,15 @@ func interact_with_contact() -> int:
 	elif not contact_id.is_empty():
 		# Contatos de serviços também avançam a campanha quando a missão está ativa.
 		changed = MissionManager.report_event("contact_" + contact_id, 1)
+	_contact_idle_time += _delta
+	# Movimento de repouso discreto: respiração e balanço dos braços dão vida aos contatos
+	# sem deslocar o nó físico, alterar colisões ou interferir na interação.
+	if is_instance_valid(_contact_torso):
+		_contact_torso.scale.y = 1.0 + sin(_contact_idle_time * 2.0) * 0.008
+	if is_instance_valid(_contact_arm_left):
+		_contact_arm_left.rotation.z = -0.42 + sin(_contact_idle_time * 1.35) * 0.025
+	if is_instance_valid(_contact_arm_right):
+		_contact_arm_right.rotation.z = 0.42 - sin(_contact_idle_time * 1.35 + 0.35) * 0.025
 	var hud: Node = null
 	if is_inside_tree():
 		hud = get_tree().get_first_node_in_group("game_hud")
