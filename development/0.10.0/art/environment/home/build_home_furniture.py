@@ -246,6 +246,27 @@ cube("Bathroom hanging towel", (5.35, 1.48, 2.02), (0.62, 0.52, 0.07), towel, 0.
 for y in (1.32, 1.4):
     cube("Bathroom towel hem", (5.35, y, 1.98), (0.58, 0.025, 0.012), tile, 0.003)
 
+# Bathroom finishing details: framed mirror, tap, controls and daily-use toiletries.
+mirror_frame = material("Bathroom mirror dark walnut frame", (0.12, 0.075, 0.045), 0.35, 0.42)
+mirror_edge = material("Bathroom mirror bevel", (0.48, 0.58, 0.61), 0.72, 0.18)
+chrome = material("Bathroom polished chrome", (0.58, 0.66, 0.69), 0.88, 0.2)
+soap = material("Bathroom soap bottle sea glass", (0.12, 0.34, 0.36), 0.12, 0.3)
+cube("Bathroom mirror top frame", (4.4, 2.45, 2.1), (1.42, 0.09, 0.09), mirror_frame, 0.025)
+cube("Bathroom mirror bottom frame", (4.4, 1.35, 2.1), (1.42, 0.09, 0.09), mirror_frame, 0.025)
+for x in (3.77, 5.03):
+    cube("Bathroom mirror side frame", (x, 1.9, 2.1), (0.09, 1.0, 0.09), mirror_frame, 0.025)
+# Compact mixer tap and two tactile controls sit on the vanity basin.
+cyl("Bathroom faucet base", (4.4, 1.34, 2.83), 0.09, 0.07, chrome, 16)
+cyl("Bathroom faucet stem", (4.4, 1.48, 2.83), 0.035, 0.24, chrome, 12)
+cube("Bathroom faucet spout", (4.4, 1.58, 2.98), (0.28, 0.055, 0.055), chrome, 0.025)
+for x in (4.12, 4.68):
+    cyl("Bathroom mixer control", (x, 1.34, 2.83), 0.055, 0.06, chrome, 16)
+cyl("Bathroom soap dispenser", (3.92, 1.39, 2.52), 0.085, 0.28, soap, 20)
+cyl("Bathroom soap pump", (3.92, 1.55, 2.52), 0.025, 0.08, chrome, 12)
+cube("Bathroom soap pump nozzle", (3.99, 1.59, 2.52), (0.12, 0.025, 0.035), chrome, 0.01)
+# A small wall hook and folded hand cloth complete the wash area.
+cyl("Bathroom hand towel hook", (5.9, 1.82, 2.55), 0.045, 0.12, chrome, 12)
+
 # Furniture dimensions above are authored in the game's Y-up convention.
 # Convert the whole scene to Blender Z-up before glTF's standard Y-up export conversion.
 axis_to_blender_z_up = Matrix.Rotation(math.radians(90.0), 4, "X")
