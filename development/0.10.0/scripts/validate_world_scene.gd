@@ -887,6 +887,11 @@ func _run() -> void:
 		_fail("Componente de combate do protagonista ausente.")
 		return
 	print("WORLD_TEST_STAGE: combat target prepared")
+	# Esta seção invoca _attack() diretamente para medir dano e recompensas.
+	# Desativa apenas o polling de Input do componente durante a medição, evitando
+	# que um just_pressed residual dos testes de controles táteis gere um segundo
+	# disparo concorrente no mesmo alvo. O acionamento tátil já foi validado acima.
+	combat.set_physics_process(false)
 	var initial_raider_health := int(raider.get("health"))
 	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
