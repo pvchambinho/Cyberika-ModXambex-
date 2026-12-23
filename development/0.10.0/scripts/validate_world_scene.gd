@@ -899,6 +899,9 @@ func _run() -> void:
 		raider.global_position = player.global_position + Vector3(0.0, 0.0, -8.0)
 		raider.velocity = Vector3.ZERO
 		raider.set("hit_stun_left", 0.0)
+		(player.get_node("VisualRoot") as Node3D).rotation.y = 0.0
+		# Aguarda o servidor físico sincronizar o collider após o reposicionamento.
+		await get_tree().physics_frame
 		combat.set("cooldown_left", 0.0)
 		combat.call("_attack")
 	if int(raider.get("health")) != 6:
