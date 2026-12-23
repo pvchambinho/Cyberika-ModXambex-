@@ -389,6 +389,10 @@ def build_street_bench():
         cube("StreetBench | side support", (x, 0.05, 0.30), (0.12, 0.72, 0.58), METAL)
         cube("StreetBench | back upright", (x, 0.32, 0.75), (0.10, 0.12, 0.95), STEEL)
         cube("StreetBench | foot", (x, -0.02, 0.08), (0.38, 0.78, 0.12), METAL)
+        # Short, rounded armrests and exposed mounting bolts add a finished public-furniture detail.
+        cube("StreetBench | armrest", (x, -0.015, 0.91), (0.17, 0.58, 0.075), STEEL, 0.035)
+        for bolt_z in [0.22, 0.43]:
+            cylinder("StreetBench | support fixing", (x, -0.335, bolt_z), 0.035, 0.025, AMBER, (math.radians(90), 0, 0))
     cube("StreetBench | cyan end cap", (-0.96, 0.0, 0.5), (0.07, 0.72, 0.12), CYAN, 0.015)
     export_objects(start, OUT / "street_bench.glb")
 
