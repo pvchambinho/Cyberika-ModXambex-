@@ -234,7 +234,14 @@ func _run() -> void:
 	if not is_equal_approx(AudioManager.get_volume("Music"), 0.37):
 		_fail("O controle de música não atualiza o volume persistente.")
 		return
+	var music_value_label := modxambex_menu.find_child("AudioMusicValue", true, false) as Label
+	if music_value_label == null or music_value_label.text != "37%":
+		_fail("O indicador percentual do volume não acompanha o slider em tempo real.")
+		return
 	music_slider.value = 0.72
+	if music_value_label.text != "72%":
+		_fail("O indicador percentual não atualiza ao restaurar o volume.")
+		return
 	var mute_toggle := modxambex_menu.find_child("AudioMuteToggle", true, false) as Button
 	if mute_toggle == null:
 		_fail("Botão de mute do áudio não foi encontrado.")
