@@ -10,7 +10,8 @@ func _initialize() -> void:
 		"res://art/environment/street/street_bin.glb",
 		"res://art/environment/street/street_bench.glb",
 		"res://art/environment/street/public_terminal.glb",
-		"res://art/environment/street/street_lamp.glb"
+		"res://art/environment/street/street_lamp.glb",
+		"res://art/environment/street/pedestrian_signal.glb"
 	]
 	for asset_path in paths:
 		var packed: PackedScene = load(asset_path)
