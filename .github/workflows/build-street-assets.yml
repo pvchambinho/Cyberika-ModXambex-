@@ -45,6 +45,7 @@ jobs:
               Path("development/0.10.0/art/environment/street/street_bin.glb"),
               Path("development/0.10.0/art/environment/street/street_bench.glb"),
               Path("development/0.10.0/art/environment/street/public_terminal.glb"),
+              Path("development/0.10.0/art/environment/street/street_lamp.glb"),
           ]:
               data = asset.read_bytes()
               assert data[:4] == b"glTF", f"Invalid GLB header: {asset}"
