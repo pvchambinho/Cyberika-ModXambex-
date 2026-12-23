@@ -50,8 +50,11 @@ func _load_settings() -> void:
 	if config.load(SETTINGS_PATH) != OK:
 		_apply_settings()
 		return
-	for key in _settings.keys():
-		_settings[key] = config.get_value("audio", key, _settings[key])
+	for key in ["master", "music", "sfx", "ui"]:
+		var stored_value = config.get_value("audio", key, _settings[key])
+		_settings[key] = clampf(float(stored_value), 0.0, 1.0) if stored_value is int or stored_value is float else _settings[key]
+	var stored_mute = config.get_value("audio", "muted", _settings.muted)
+	_settings.muted = stored_mute if stored_mute is bool else false
 	_apply_settings()
 
 
@@ -59,7 +62,9 @@ func _save_settings() -> void:
 	var config := ConfigFile.new()
 	for key in _settings.keys():
 		config.set_value("audio", key, _settings[key])
-	config.save(SETTINGS_PATH)
+	var save_error := config.save(SETTINGS_PATH)
+	if save_error != OK:
+		push_warning("AudioManager: não foi possível salvar as preferências de áudio (%s)." % error_string(save_error))
 
 
 func _apply_settings() -> void:
@@ -67,7 +72,9 @@ func _apply_settings() -> void:
 	_set_bus_level(BUS_MUSIC, float(_settings.music))
 	_set_bus_level(BUS_SFX, float(_settings.sfx))
 	_set_bus_level(BUS_UI, float(_settings.ui))
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MASTER), bool(_settings.muted))
+	var master_index := AudioServer.get_bus_index(BUS_MASTER)
+	if master_index >= 0:
+		AudioServer.set_bus_mute(master_index, bool(_settings.muted))
 
 
 func _set_bus_level(bus_name: String, linear_level: float) -> void:
@@ -94,7 +101,9 @@ func get_volume(bus_name: String) -> float:
 
 func set_muted(is_muted: bool) -> void:
 	_settings.muted = is_muted
-	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MASTER), is_muted)
+	var master_index := AudioServer.get_bus_index(BUS_MASTER)
+	if master_index >= 0:
+		AudioServer.set_bus_mute(master_index, is_muted)
 	_save_settings()
 
 
