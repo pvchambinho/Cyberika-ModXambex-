@@ -771,6 +771,18 @@ func _run() -> void:
 			if detail_mesh == null or detail_mesh.mesh == null:
 				_fail("Contato sem detalhe facial ou de vestuário: " + str(contact.get("contact_id")) + " / " + detail_name)
 				return
+		# Confirma que os novos relevos faciais estão posicionados à frente e nas laterais da cabeça.
+		var nose_detail := contact.get_node("ContactNose") as MeshInstance3D
+		var left_ear_detail := contact.get_node("ContactEarLeft") as MeshInstance3D
+		var right_ear_detail := contact.get_node("ContactEarRight") as MeshInstance3D
+		if nose_detail.position.z <= 0.20 or left_ear_detail.position.x >= 0.0 or right_ear_detail.position.x <= 0.0:
+			_fail("Relevos do nariz ou das orelhas estão orientados incorretamente: " + str(contact.get("contact_id")))
+			return
+		for highlight_name in ["ContactEyeHighlightLeft", "ContactEyeHighlightRight"]:
+			var eye_highlight := contact.get_node(highlight_name) as MeshInstance3D
+			if eye_highlight.position.z <= 0.20:
+				_fail("Realce ocular não está voltado para a câmera frontal do contato: " + str(contact.get("contact_id")))
+				return
 		var contact_prompt := contact.get("prompt") as Label3D
 		if contact_prompt == null:
 			_fail("Contato sem instrução visual de interação: " + str(contact.get("contact_id")))
