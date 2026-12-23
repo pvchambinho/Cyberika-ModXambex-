@@ -96,6 +96,18 @@ func _build_visual() -> void:
 	_add_contact_box("ContactCuffRight", Vector3(0.20, 0.12, 0.20), Vector3(0.37, 0.72, 0.015), outfit_color.darkened(0.24))
 	_add_contact_box("ContactTrouserStripeLeft", Vector3(0.035, 0.54, 0.13), Vector3(-0.235, 0.40, 0.0), outfit_color.lightened(0.12))
 	_add_contact_box("ContactTrouserStripeRight", Vector3(0.035, 0.54, 0.13), Vector3(0.235, 0.40, 0.0), outfit_color.lightened(0.12))
+	# Acabamento adicional de volume: gola interna, ombreiras, costura frontal,
+	# fecho técnico, joelheiras e solas reforçadas. Tudo permanece visual-only.
+	_add_contact_capsule("ContactNeck", 0.095, 0.22, Vector3(0.0, 1.57, 0.0), Vector3.ZERO, skin)
+	_add_contact_box("ContactShoulderPadLeft", Vector3(0.25, 0.17, 0.29), Vector3(-0.27, 1.48, 0.015), outfit_color.darkened(0.16))
+	_add_contact_box("ContactShoulderPadRight", Vector3(0.25, 0.17, 0.29), Vector3(0.27, 1.48, 0.015), outfit_color.darkened(0.16))
+	_add_contact_box("ContactFrontSeam", Vector3(0.025, 0.48, 0.025), Vector3(0.0, 1.12, 0.17), outfit_color.lightened(0.3))
+	_add_contact_box("ContactBeltBuckle", Vector3(0.12, 0.105, 0.035), Vector3(0.0, 0.55, 0.18), Color(0.24, 0.72, 0.82))
+	_add_contact_box("ContactKneeGuardLeft", Vector3(0.19, 0.16, 0.16), Vector3(-0.14, 0.34, 0.105), outfit_color.darkened(0.12))
+	_add_contact_box("ContactKneeGuardRight", Vector3(0.19, 0.16, 0.16), Vector3(0.14, 0.34, 0.105), outfit_color.darkened(0.12))
+	_add_contact_box("ContactBootSoleLeft", Vector3(0.23, 0.045, 0.36), Vector3(-0.14, 0.045, 0.075), Color(0.018, 0.025, 0.032))
+	_add_contact_box("ContactBootSoleRight", Vector3(0.23, 0.045, 0.36), Vector3(0.14, 0.045, 0.075), Color(0.018, 0.025, 0.032))
+	_add_contact_box("ContactHairFringe", Vector3(0.31, 0.12, 0.17), Vector3(0.0, 1.84, 0.145), hair_color)
 	# Cada contato recebe acessórios de leitura imediata, sem alterar interação ou colisões.
 	if contact_id == "maya":
 		_add_contact_box("MarketApron", Vector3(0.54, 0.48, 0.12), Vector3(0.0, 0.78, 0.19), Color(0.28, 0.18, 0.11))
