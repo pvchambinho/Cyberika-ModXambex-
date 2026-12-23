@@ -783,9 +783,13 @@ func _run() -> void:
 			if eye_highlight.position.z <= 0.20:
 				_fail("Realce ocular não está voltado para a câmera frontal do contato: " + str(contact.get("contact_id")))
 				return
+		var contact_nameplate := contact.get_node_or_null("ContactNameplate") as Label3D
+		if contact_nameplate == null or contact_nameplate.text != str(contact.get("display_name")) or contact_nameplate.outline_size < 6:
+			_fail("Identificação do contato sem texto ou contorno de contraste legível: " + str(contact.get("contact_id")))
+			return
 		var contact_prompt := contact.get("prompt") as Label3D
-		if contact_prompt == null:
-			_fail("Contato sem instrução visual de interação: " + str(contact.get("contact_id")))
+		if contact_prompt == null or contact_prompt.name != "ContactInteractionPrompt" or contact_prompt.outline_size < 5:
+			_fail("Contato sem instrução visual de interação com contorno legível: " + str(contact.get("contact_id")))
 			return
 		contact.call("_on_body_exited", player)
 		if bool(contact.get("nearby_player")) or contact_prompt.visible:
