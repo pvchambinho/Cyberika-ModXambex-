@@ -138,6 +138,17 @@ def build_market():
     # Small hanging sign.
     cube("LagusMarket | hanging sign", (4.0, front-0.75, 3.8), (1.15, 0.2, 0.85), MAGENTA)
     text_mesh("24H", (3.68, front-0.88, 3.62), 0.35, CONCRETE_LIGHT, "LagusMarket | 24H sign")
+    # Customer-facing entrance hardware and a clear, grounded threshold.
+    cube("LagusMarket | door pull handle", (-3.12, front-0.235, 1.55), (0.055, 0.07, 0.62), STEEL, 0.018)
+    cube("LagusMarket | door lock plate", (-3.12, front-0.225, 1.82), (0.17, 0.045, 0.20), METAL, 0.018)
+    cylinder("LagusMarket | door lock cylinder", (-3.12, front-0.255, 1.82), 0.032, 0.025, AMBER, (math.radians(90), 0, 0))
+    cube("LagusMarket | entry threshold", (-3.55, front-0.38, 0.12), (1.62, 0.62, 0.12), STEEL, 0.025)
+    # Compact payment pad beside the entrance, clear of the door opening.
+    cube("LagusMarket | payment terminal housing", (-2.62, front-0.24, 1.28), (0.24, 0.10, 0.38), METAL, 0.025)
+    cube("LagusMarket | payment terminal display", (-2.62, front-0.30, 1.34), (0.16, 0.025, 0.12), CYAN, 0.012)
+    for key_x in (-2.68, -2.56):
+        for key_z in (1.20, 1.25):
+            cylinder("LagusMarket | payment keypad", (key_x, front-0.31, key_z), 0.018, 0.018, AMBER, (math.radians(90), 0, 0))
     export_objects(start, OUT / "lagus_market.glb")
 
 def build_workshop():
