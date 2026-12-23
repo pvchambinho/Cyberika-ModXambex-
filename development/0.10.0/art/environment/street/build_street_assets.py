@@ -151,6 +151,11 @@ def build_pedestrian_signal():
     cube("PedSignal | rear access cover", (0, 0.16, 2.78), (0.38, 0.035, 0.72), STEEL, 0.025)
     for z in [2.50, 2.62, 2.74, 2.86, 2.98]:
         cube("PedSignal | rear cooling slot", (0, 0.185, z), (0.22, 0.018, 0.025), METAL, 0.005)
+    # Small service fasteners and a legible request label finish the public-facing unit.
+    for x in [-0.17, 0.17]:
+        for z in [2.48, 3.08]:
+            cylinder("PedSignal | housing fastener", (x, -0.24, z), 0.022, 0.018, AMBER, (math.radians(90), 0, 0))
+    text_mesh("APERTE", (0.17, -0.26, 2.02), 0.095, METAL, "PedSignal | request label")
     export_objects(start, OUT / "pedestrian_signal.glb")
 
 def build_market():
