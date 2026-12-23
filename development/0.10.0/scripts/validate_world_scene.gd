@@ -49,6 +49,14 @@ func _run() -> void:
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	print("WORLD_TEST_STAGE: world instantiated")
+	var street_lamps := get_tree().get_nodes_in_group("street_lamps")
+	if street_lamps.size() != 4:
+		_fail("A avenida precisa instanciar os quatro postes modulares originais.")
+		return
+	for street_lamp in street_lamps:
+		if street_lamp.get_node_or_null("StreetLampAsset") == null or not street_lamp.get_node_or_null("StreetLampLED") is OmniLight3D:
+			_fail("Poste urbano sem o módulo GLB original ou iluminação LED.")
+			return
 	# Cada território deve apresentar marcações de entrada no piso, sem colisores.
 	var entry_markings := get_tree().get_nodes_in_group("zone_entry_markings")
 	var entry_marking_zones: Dictionary = {}
@@ -211,6 +219,19 @@ func _run() -> void:
 	mod_toggle.pressed.emit()
 	if mod_panel.visible:
 		_fail("Botão flutuante ModXambex não fecha o painel.")
+		return
+	mod_toggle.pressed.emit()
+	var audio_sliders := modxambex_menu.find_children("Audio*Volume", "HSlider", true, false)
+	var audio_mute_button := modxambex_menu.find_child("Button", true, false) as Button
+	if audio_sliders.size() != 4:
+		_fail("O menu ModXambex precisa expor os quatro controles independentes de áudio.")
+		return
+	for bus_slider in audio_sliders:
+		if bus_slider.min_value != 0.0 or bus_slider.max_value != 1.0 or bus_slider.step != 0.01:
+			_fail("Controle de volume com faixa ou precisão incorreta: " + bus_slider.name)
+			return
+	if modxambex_menu.find_child("AudioMasterVolume", true, false) == null or modxambex_menu.find_child("AudioMusicVolume", true, false) == null or modxambex_menu.find_child("AudioSFXVolume", true, false) == null or modxambex_menu.find_child("AudioUIVolume", true, false) == null:
+		_fail("Controles de volume de áudio incompletos.")
 		return
 	print("WORLD_TEST_STAGE: Android touch controls and ModXambex menu validated")
 	# O mundo precisa ser uma única superfície contínua com Centro e quatro zonas cardeais.
