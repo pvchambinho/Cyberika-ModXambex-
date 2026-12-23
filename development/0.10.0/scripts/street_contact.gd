@@ -57,6 +57,22 @@ func _build_visual() -> void:
 	head.position = Vector3(0.0, 1.72, 0.0)
 	head.material_override = skin
 	add_child(head)
+	# Rosto, cabelo e gola dão identidade legível aos contatos sem trocar o rig simples.
+	var hair_color := Color(0.055, 0.045, 0.065)
+	if contact_id == "maya":
+		hair_color = Color(0.12, 0.065, 0.045)
+	elif contact_id == "razor":
+		hair_color = Color(0.075, 0.035, 0.09)
+	elif contact_id == "dr_icaro":
+		hair_color = Color(0.48, 0.52, 0.55)
+	elif contact_id == "angel_owner":
+		hair_color = Color(0.035, 0.045, 0.075)
+	_add_contact_box("ContactHairCap", Vector3(0.39, 0.13, 0.39), Vector3(0.0, 1.91, -0.015), hair_color)
+	_add_contact_box("ContactHairBack", Vector3(0.34, 0.22, 0.12), Vector3(0.0, 1.76, -0.17), hair_color)
+	_add_contact_box("ContactEyeLeft", Vector3(0.045, 0.035, 0.025), Vector3(-0.078, 1.75, 0.205), Color(0.025, 0.035, 0.045))
+	_add_contact_box("ContactEyeRight", Vector3(0.045, 0.035, 0.025), Vector3(0.078, 1.75, 0.205), Color(0.025, 0.035, 0.045))
+	_add_contact_box("ContactCollar", Vector3(0.34, 0.13, 0.24), Vector3(0.0, 1.48, 0.025), outfit_color.darkened(0.28))
+	_add_contact_box("ContactWaistBelt", Vector3(0.48, 0.09, 0.31), Vector3(0.0, 0.55, 0.015), Color(0.045, 0.055, 0.065))
 	# Cada contato recebe acessórios de leitura imediata, sem alterar interação ou colisões.
 	if contact_id == "maya":
 		_add_contact_box("MarketApron", Vector3(0.54, 0.48, 0.12), Vector3(0.0, 0.78, 0.19), Color(0.28, 0.18, 0.11))
