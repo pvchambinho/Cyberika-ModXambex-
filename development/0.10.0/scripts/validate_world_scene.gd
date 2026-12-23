@@ -687,8 +687,24 @@ func _run() -> void:
 		var walk_lamp := signal_node.get_node_or_null("WalkLamp") as MeshInstance3D
 		var phase_label := signal_node.get_node_or_null("PhaseLabel") as Label3D
 		var signal_asset := signal_node.get_node_or_null("PedestrianSignalAsset") as Node3D
-		if signal_asset == null or signal_asset.find_children("*", "MeshInstance3D", true, false).size() < 10:
+		if signal_asset == null:
 			_fail("Sinalizador sem o módulo GLB original de três aspectos e botão tátil: " + signal_node.name)
+			return
+		var signal_meshes := signal_asset.find_children("*", "MeshInstance3D", true, false)
+		var signal_surface_count := 0
+		var signal_material_surface_count := 0
+		for mesh_node in signal_meshes:
+			var signal_mesh := mesh_node as MeshInstance3D
+			if signal_mesh.mesh == null:
+				_fail("Módulo GLB do sinalizador contém malha vazia: " + signal_node.name)
+				return
+			for surface_index in range(signal_mesh.mesh.get_surface_count()):
+				signal_surface_count += 1
+				if signal_mesh.mesh.surface_get_material(surface_index) != null:
+					signal_material_surface_count += 1
+		# O pipeline Blender une as peças em uma única malha, preservando os materiais como superfícies GLB.
+		if signal_meshes.is_empty() or signal_surface_count < 5 or signal_material_surface_count < 5:
+			_fail("Módulo GLB do sinalizador sem as superfícies e materiais das três luzes e botão tátil: " + signal_node.name)
 			return
 		if signal_node.find_children("*", "MeshInstance3D", true, false).size() < 4 or stop_lamp == null or walk_lamp == null or phase_label == null:
 			_fail("Sinalizador de pedestres sem poste, luzes ou indicação de fase: " + signal_node.name)
