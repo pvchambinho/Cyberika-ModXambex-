@@ -8,6 +8,7 @@ run/main_scene="res://scenes/visual_foundation.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [autoload]
+AudioManager="*res://scripts/audio_manager.gd"
 SaveManager="*res://scripts/save_manager.gd"
 BackupManager="*res://scripts/backup_manager.gd"
 EconomyManager="*res://scripts/economy_manager.gd"
