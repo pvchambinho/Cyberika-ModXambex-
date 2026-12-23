@@ -107,7 +107,7 @@ def window(name, x, z, width, height, front_y, neon=None):
         cube(name + " | light strip", (x, front_y - 0.17, z + height/2 + 0.17), (width * 0.75, 0.035, 0.035), neon, 0.012)
 
 
-def build_street_lamp():
+def build_street_lamp()\nbuild_pedestrian_signal():
     start = set(bpy.context.scene.objects)
     # Original modular LED streetlight: grounded base, service hatch, tapered pole,
     # outreach arm, shielded luminaire and restrained cyan identity lighting.
@@ -127,6 +127,31 @@ def build_street_lamp():
     for x in [0.92, 1.36]:
         cube("StreetLamp | housing fastener", (x, -0.18, 4.02), (0.035, 0.018, 0.035), AMBER, 0.008)
     export_objects(start, OUT / "street_lamp.glb")
+
+
+def build_pedestrian_signal():
+    start = set(bpy.context.scene.objects)
+    # Modular pedestrian crossing signal with serviceable pole, visor and
+    # three clearly separated illuminated aspects for isometric readability.
+    cylinder("PedSignal | weighted footing", (0, 0, 0.14), 0.30, 0.28, METAL)
+    cylinder("PedSignal | anchor collar", (0, 0, 0.34), 0.19, 0.14, STEEL)
+    cylinder("PedSignal | support mast", (0, 0, 1.62), 0.075, 2.55, METAL)
+    for z in [0.55, 1.25, 2.10, 2.78]:
+        cylinder("PedSignal | mast coupling", (0, 0, z), 0.092, 0.075, STEEL)
+    cube("PedSignal | service hatch", (0, -0.078, 0.82), (0.12, 0.025, 0.24), SHUTTER, 0.015)
+    cube("PedSignal | hatch latch", (0.045, -0.098, 0.82), (0.025, 0.018, 0.06), AMBER, 0.006)
+    cube("PedSignal | signal housing", (0, -0.03, 2.78), (0.58, 0.34, 1.12), METAL, 0.075)
+    cube("PedSignal | front bezel", (0, -0.215, 2.78), (0.46, 0.035, 0.96), SHUTTER, 0.035)
+    for z, material in [(3.08, AMBER), (2.78, CYAN), (2.48, MAGENTA)]:
+        cylinder("PedSignal | aspect lens", (0, -0.245, z), 0.105, 0.035, material, (math.radians(90), 0, 0))
+        cylinder("PedSignal | lens rim", (0, -0.226, z), 0.132, 0.025, STEEL, (math.radians(90), 0, 0))
+    cube("PedSignal | pedestrian instruction plate", (0, -0.235, 2.08), (0.50, 0.035, 0.22), STEEL, 0.025)
+    cube("PedSignal | tactile request button", (0.34, -0.12, 1.72), (0.12, 0.10, 0.16), AMBER, 0.025)
+    cube("PedSignal | button label", (0.34, -0.177, 1.89), (0.16, 0.025, 0.06), CYAN, 0.008)
+    cube("PedSignal | rear access cover", (0, 0.16, 2.78), (0.38, 0.035, 0.72), STEEL, 0.025)
+    for z in [2.50, 2.62, 2.74, 2.86, 2.98]:
+        cube("PedSignal | rear cooling slot", (0, 0.185, z), (0.22, 0.018, 0.025), METAL, 0.005)
+    export_objects(start, OUT / "pedestrian_signal.glb")
 
 def build_market():
     start = set(bpy.context.scene.objects)
@@ -477,3 +502,4 @@ build_street_bin()
 build_street_bench()
 build_public_terminal()
 build_street_lamp()
+\n
