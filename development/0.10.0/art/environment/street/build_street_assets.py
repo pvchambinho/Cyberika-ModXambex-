@@ -302,6 +302,14 @@ def build_richelieu_atelier():
     cube("RichelieuAtelier | entry frame", (-3.35, front - 0.12, 1.58), (1.55, 0.18, 3.16), METAL)
     cube("RichelieuAtelier | entry glass", (-3.35, front - 0.23, 1.68), (1.18, 0.045, 2.55), CYAN, 0.02)
     cube("RichelieuAtelier | door handle", (-2.92, front - 0.29, 1.55), (0.045, 0.055, 0.72), AMBER, 0.012)
+    # Finished access hardware: threshold, keyed lock and a discreet workshop entry reader.
+    cube("RichelieuAtelier | stone entry threshold", (-3.35, front - 0.34, 0.12), (1.68, 0.42, 0.16), STEEL, 0.035)
+    cube("RichelieuAtelier | lock escutcheon", (-3.32, front - 0.285, 1.48), (0.13, 0.045, 0.24), METAL, 0.018)
+    cylinder("RichelieuAtelier | door lock cylinder", (-3.32, front - 0.318, 1.49), 0.038, 0.035, AMBER, (math.radians(90), 0, 0))
+    cube("RichelieuAtelier | access reader housing", (-4.48, front - 0.22, 1.72), (0.24, 0.12, 0.42), METAL, 0.025)
+    cube("RichelieuAtelier | access reader display", (-4.48, front - 0.292, 1.84), (0.15, 0.025, 0.09), CYAN, 0.01)
+    for button_z in [1.70, 1.62, 1.54]:
+        cylinder("RichelieuAtelier | access reader key", (-4.48, front - 0.305, button_z), 0.018, 0.025, AMBER, (math.radians(90), 0, 0))
 
     # Textile awning with alternating fabric bands and visible supports.
     for index in range(9):
