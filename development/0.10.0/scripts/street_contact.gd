@@ -76,6 +76,13 @@ func _build_visual() -> void:
 	_add_contact_box("ContactMouth", Vector3(0.095, 0.026, 0.022), Vector3(0.0, 1.665, 0.222), Color(0.16, 0.055, 0.065))
 	_add_contact_box("ContactCollar", Vector3(0.34, 0.13, 0.24), Vector3(0.0, 1.48, 0.025), outfit_color.darkened(0.28))
 	_add_contact_box("ContactWaistBelt", Vector3(0.48, 0.09, 0.31), Vector3(0.0, 0.55, 0.015), Color(0.045, 0.055, 0.065))
+	# Acabamento de alfaiataria: costuras de ombro, punhos e laterais da calça.
+	var seam_color := outfit_color.lightened(0.22)
+	_add_contact_box("ContactShoulderSeam", Vector3(0.58, 0.045, 0.30), Vector3(0.0, 1.49, 0.015), seam_color)
+	_add_contact_box("ContactCuffLeft", Vector3(0.20, 0.12, 0.20), Vector3(-0.37, 0.72, 0.015), outfit_color.darkened(0.24))
+	_add_contact_box("ContactCuffRight", Vector3(0.20, 0.12, 0.20), Vector3(0.37, 0.72, 0.015), outfit_color.darkened(0.24))
+	_add_contact_box("ContactTrouserStripeLeft", Vector3(0.035, 0.54, 0.13), Vector3(-0.235, 0.40, 0.0), outfit_color.lightened(0.12))
+	_add_contact_box("ContactTrouserStripeRight", Vector3(0.035, 0.54, 0.13), Vector3(0.235, 0.40, 0.0), outfit_color.lightened(0.12))
 	# Cada contato recebe acessórios de leitura imediata, sem alterar interação ou colisões.
 	if contact_id == "maya":
 		_add_contact_box("MarketApron", Vector3(0.54, 0.48, 0.12), Vector3(0.0, 0.78, 0.19), Color(0.28, 0.18, 0.11))
