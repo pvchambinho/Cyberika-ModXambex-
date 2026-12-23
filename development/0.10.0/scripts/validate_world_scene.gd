@@ -896,19 +896,21 @@ func _run() -> void:
 	# Congela a IA durante a medição para que perseguição, rotação e knockback
 	# não alterem a geometria do alvo entre disparos determinísticos.
 	raider.set_physics_process(false)
-	for _hit in range(2):
+	for hit_index in range(2):
 		# O teste mede consistência do dano da pistola, não a reação física;
-		# reposiciona o alvo e limpa o hit-stun antes de cada disparo.
+		# reposiciona o alvo e sincroniza o collider após o teleporte.
 		raider.global_position = player.global_position + Vector3(0.0, 0.0, -8.0)
 		raider.velocity = Vector3.ZERO
 		raider.set("hit_stun_left", 0.0)
 		(player.get_node("VisualRoot") as Node3D).rotation.y = 0.0
 		await get_tree().physics_frame
+		await get_tree().physics_frame
 		combat.set("cooldown_left", 0.0)
 		combat.call("_attack")
-	if int(raider.get("health")) != 6:
-		_fail("Pistola não manteve dano consistente antes do golpe final.")
-		return
+		var expected_health := 62 - ((hit_index + 1) * 28)
+		if int(raider.get("health")) != expected_health:
+			_fail("Pistola falhou no disparo repetido %d: vida esperada=%d, atual=%d." % [hit_index + 2, expected_health, int(raider.get("health"))])
+			return
 	var before_failed_defeat: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
 	combat.set("cooldown_left", 0.0)
