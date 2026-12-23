@@ -287,6 +287,15 @@ func _build_crossing_signals() -> void:
 			signal_node.name = "PedestrianSignal_%02d_%s" % [crossing_index + 1, "North" if side < 0.0 else "South"]
 			signal_node.position = Vector3(crossing_x + 3.2, 0.0, side * 10.8)
 			signal_node.add_to_group("pedestrian_crossing_signals")
+			var signal_asset_scene: PackedScene = load("res://art/environment/street/pedestrian_signal.glb")
+			if signal_asset_scene == null:
+				push_error("Módulo GLB de sinalização de pedestres não foi importado.")
+			else:
+				var signal_asset: Node3D = signal_asset_scene.instantiate()
+				signal_asset.name = "PedestrianSignalAsset"
+				signal_asset.scale = Vector3.ONE * 0.82
+				signal_asset.rotation.y = PI if side < 0.0 else 0.0
+				signal_node.add_child(signal_asset)
 			signal_node.set_meta("stop_active_material", stop_active)
 			signal_node.set_meta("stop_inactive_material", stop_inactive)
 			signal_node.set_meta("walk_active_material", walk_active)
