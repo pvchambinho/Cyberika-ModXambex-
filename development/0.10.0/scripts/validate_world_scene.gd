@@ -689,6 +689,24 @@ func _run() -> void:
 	if world.get_node_or_null("HomeEntryPortal") == null or world.get_node_or_null("HomeEntryFacade") == null:
 		_fail("Entrada residencial visível ou portal interativo ausente.")
 		return
+	# A residência deve manter identificação dos quatro cômodos legível em câmera isométrica.
+	var home_scene := load("res://scenes/home_interior.tscn") as PackedScene
+	if home_scene == null:
+		_fail("Cena da residência da Lagoa da Porta não pôde ser carregada para validar sinalização interna.")
+		return
+	var home_instance := home_scene.instantiate()
+	world.add_child(home_instance)
+	for room_name in ["SALA", "QUARTO", "COZINHA", "BANHEIRO"]:
+		var room_label: Label3D = null
+		for candidate in home_instance.find_children("*", "Label3D", true, false):
+			if (candidate as Label3D).text == room_name:
+				room_label = candidate as Label3D
+				break
+		if room_label == null or room_label.outline_size < 6 or room_label.billboard != BaseMaterial3D.BILLBOARD_ENABLED:
+			_fail("Identificação do cômodo sem contorno de contraste ou orientação para câmera: " + room_name)
+			return
+	home_instance.queue_free()
+	await get_tree().process_frame
 	if world.get_node_or_null("AngelClubEntryPortal") == null:
 		_fail("Downtown não oferece entrada interativa para a Boate do Anjo.")
 		return
