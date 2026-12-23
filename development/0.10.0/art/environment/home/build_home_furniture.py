@@ -116,6 +116,21 @@ for x in (3.55, 5.05):
         for dz in (-0.23, 0.23):
             cube("Dining chair leg", (x+dx, 0.24, -0.55+dz), (0.055, 0.5, 0.055), metal, 0.01)
 
+# Kitchen joinery finish: distinct cabinet fronts, pulls and oven controls.
+kitchen_front = material("Kitchen cabinet front warm oak", (0.32, 0.17, 0.085), 0.0, 0.58)
+kitchen_reveal = material("Kitchen cabinet shadow reveal", (0.075, 0.06, 0.05), 0.0, 0.78)
+for x in (6.02, 6.9, 7.78):
+    cube("Kitchen lower cabinet inset", (x, 0.52, -4.272), (0.82, 0.78, 0.035), kitchen_front, 0.025)
+    cube("Kitchen cabinet reveal", (x, 0.52, -4.292), (0.72, 0.68, 0.012), kitchen_reveal, 0.012)
+    cube("Kitchen cabinet center panel", (x, 0.52, -4.301), (0.66, 0.62, 0.012), kitchen_front, 0.012)
+    cube("Kitchen cabinet pull", (x, 0.78, -4.34), (0.22, 0.035, 0.045), steel, 0.015)
+for x in (7.18, 7.45, 7.72):
+    cyl("Oven control dial", (x, 0.82, -4.205), 0.065, 0.045, steel, 20)
+    cube("Oven dial index", (x, 0.82, -4.178), (0.012, 0.045, 0.012), ceramic, 0.003)
+# A small drain and overflow make the sink read clearly at close range.
+cyl("Kitchen sink drain ring", (6.3, 1.218, -4.62), 0.075, 0.012, steel, 20)
+cyl("Kitchen sink drain center", (6.3, 1.227, -4.62), 0.038, 0.012, black, 20)
+
 # BATHROOM: shower tray and screen, toilet, vanity and mirror.
 cube("Shower tray", (7.1, 0.16, 4.9), (2.0, 0.24, 2.3), ceramic, 0.08)
 cube("Shower back panel", (7.1, 1.4, 6.0), (2.0, 2.5, 0.08), tile)
