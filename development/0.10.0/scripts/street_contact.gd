@@ -1,5 +1,5 @@
 extends Area3D
-## Contato de rua graybox. Serviços e contratos abrem na HUD; visual será substituído por personagens finais.
+## Personagem de contato estilizado, com identidade visual por função e interação preservada.
 
 @export var contact_id: String = ""
 @export var display_name: String = "CONTATO"
@@ -32,7 +32,17 @@ func _build_visual() -> void:
 	outfit.albedo_color = outfit_color
 	outfit.roughness = 0.82
 	var skin := StandardMaterial3D.new()
-	skin.albedo_color = Color(0.68, 0.48, 0.35)
+	var skin_tone := Color(0.68, 0.48, 0.35)
+	if contact_id == "maya":
+		skin_tone = Color(0.58, 0.36, 0.25)
+	elif contact_id == "razor":
+		skin_tone = Color(0.43, 0.29, 0.24)
+	elif contact_id == "dr_icaro":
+		skin_tone = Color(0.76, 0.57, 0.43)
+	elif contact_id == "angel_owner":
+		skin_tone = Color(0.62, 0.43, 0.34)
+	skin.albedo_color = skin_tone
+	skin.roughness = 0.86
 	var body := MeshInstance3D.new()
 	var body_mesh := CapsuleMesh.new()
 	body_mesh.radius = 0.28
@@ -108,6 +118,16 @@ func _build_visual() -> void:
 	_add_contact_box("ContactBootSoleLeft", Vector3(0.23, 0.045, 0.36), Vector3(-0.14, 0.045, 0.075), Color(0.018, 0.025, 0.032))
 	_add_contact_box("ContactBootSoleRight", Vector3(0.23, 0.045, 0.36), Vector3(0.14, 0.045, 0.075), Color(0.018, 0.025, 0.032))
 	_add_contact_box("ContactHairFringe", Vector3(0.31, 0.12, 0.17), Vector3(0.0, 1.84, 0.145), hair_color)
+	# Silhuetas capilares distintas ajudam a reconhecer os contatos à distância.
+	if contact_id == "maya":
+		_add_contact_capsule("MayaSideLockLeft", 0.055, 0.34, Vector3(-0.19, 1.78, -0.025), Vector3(0.0, 0.0, -0.12), _contact_hair_material(hair_color))
+		_add_contact_capsule("MayaSideLockRight", 0.055, 0.34, Vector3(0.19, 1.78, -0.025), Vector3(0.0, 0.0, 0.12), _contact_hair_material(hair_color))
+	elif contact_id == "razor":
+		_add_contact_box("RazorMohawk", Vector3(0.13, 0.28, 0.28), Vector3(0.0, 2.02, -0.005), hair_color)
+	elif contact_id == "dr_icaro":
+		_add_contact_box("IcaroSidePart", Vector3(0.36, 0.075, 0.24), Vector3(0.0, 1.98, 0.015), hair_color)
+	elif contact_id == "angel_owner":
+		_add_contact_box("AngelSweptHair", Vector3(0.38, 0.09, 0.25), Vector3(0.0, 1.96, -0.065), hair_color)
 	# Cada contato recebe acessórios de leitura imediata, sem alterar interação ou colisões.
 	if contact_id == "maya":
 		_add_contact_box("MarketApron", Vector3(0.54, 0.48, 0.12), Vector3(0.0, 0.78, 0.19), Color(0.28, 0.18, 0.11))
@@ -161,6 +181,13 @@ func _build_visual() -> void:
 	collision.position = Vector3(0.0, 0.9, 0.0)
 	blocker.add_child(collision)
 	add_child(blocker)
+
+func _contact_hair_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.74
+	return material
+
 
 func _add_contact_box(node_name: String, box_size: Vector3, local_position: Vector3, color: Color) -> void:
 	var visual := MeshInstance3D.new()
