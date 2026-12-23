@@ -306,7 +306,10 @@ func _add_label(value: String, position: Vector3) -> void:
 	label.position = position
 	label.font_size = 30
 	label.pixel_size = 0.012
-	label.modulate = Color(0.55, 0.88, 1.0)
+	label.modulate = Color(0.62, 0.92, 1.0)
+	label.outline_size = 7
+	label.outline_modulate = Color(0.012, 0.02, 0.035, 0.98)
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	add_child(label)
 
 func _spawn_player() -> void:
