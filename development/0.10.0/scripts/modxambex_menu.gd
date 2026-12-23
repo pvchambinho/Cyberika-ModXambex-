@@ -4,6 +4,7 @@ extends CanvasLayer
 var panel: PanelContainer
 var status_label: Label
 var panel_open := false
+var mute_button: Button
 
 const ASSIST_CREDITS := 1000000
 const ASSIST_HYPERCOINS := 10000
@@ -37,7 +38,7 @@ func _build_ui() -> void:
 	panel.anchor_top = 0.0
 	panel.anchor_bottom = 0.0
 	panel.position = Vector2(-326, 84)
-	panel.custom_minimum_size = Vector2(306, 260)
+	panel.custom_minimum_size = Vector2(306, 490)
 	panel.add_theme_stylebox_override("panel", _style(Color(0.018, 0.035, 0.065, 0.96)))
 	add_child(panel)
 
@@ -59,12 +60,65 @@ func _build_ui() -> void:
 	status_label = Label.new()
 	status_label.add_theme_color_override("font_color", Color(0.86, 0.91, 0.98))
 	stack.add_child(status_label)
+	_add_audio_controls(stack)
 	_add_button(stack, "ATIVAR / DESATIVAR", _toggle_assistance)
 	_add_button(stack, "+1.000.000 CRÉDITOS", _emergency_credits)
 	_add_button(stack, "+10.000 HYPERCOINS", _emergency_hypercoins)
 	_add_button(stack, "+10.000 FICHAS DO ARCANJO", _emergency_angel_tokens)
 	_add_button(stack, "FECHAR PAINEL", _toggle_panel)
 	panel.visible = false
+
+func _add_audio_controls(parent: VBoxContainer) -> void:
+	var heading := Label.new()
+	heading.text = "ÁUDIO // CONFIGURAÇÕES"
+	heading.add_theme_color_override("font_color", Color(0.55, 0.94, 1.0))
+	heading.add_theme_font_size_override("font_size", 14)
+	parent.add_child(heading)
+	_add_audio_slider(parent, "GERAL", "Master")
+	_add_audio_slider(parent, "MÚSICA", "Music")
+	_add_audio_slider(parent, "EFEITOS", "SFX")
+	_add_audio_slider(parent, "INTERFACE", "UI")
+	mute_button = Button.new()
+	mute_button.custom_minimum_size = Vector2(0, 34)
+	mute_button.add_theme_font_size_override("font_size", 12)
+	mute_button.pressed.connect(_toggle_audio_mute)
+	parent.add_child(mute_button)
+	_refresh_audio_mute_button()
+
+
+func _add_audio_slider(parent: VBoxContainer, caption: String, bus_name: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	parent.add_child(row)
+	var label := Label.new()
+	label.text = caption
+	label.custom_minimum_size = Vector2(82, 0)
+	label.add_theme_font_size_override("font_size", 11)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.name = "Audio" + bus_name + "Volume"
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.01
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.value = AudioManager.get_volume(bus_name)
+	slider.value_changed.connect(_set_audio_volume.bind(bus_name))
+	row.add_child(slider)
+
+
+func _set_audio_volume(value: float, bus_name: String) -> void:
+	AudioManager.set_volume(bus_name, value)
+
+
+func _toggle_audio_mute() -> void:
+	AudioManager.set_muted(not AudioManager.is_muted())
+	_refresh_audio_mute_button()
+
+
+func _refresh_audio_mute_button() -> void:
+	if is_instance_valid(mute_button):
+		mute_button.text = "ATIVAR SOM" if AudioManager.is_muted() else "SILENCIAR ÁUDIO"
+
 
 func _add_button(parent: VBoxContainer, caption: String, callback: Callable) -> void:
 	var button := Button.new()
