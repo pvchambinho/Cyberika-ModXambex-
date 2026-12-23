@@ -73,6 +73,9 @@ func _ready() -> void:
 	health_label.font = combat_label_font
 	health_label.font_size = 24
 	health_label.pixel_size = 0.006
+	health_label.outline_size = 8
+	health_label.outline_modulate = Color(0.012, 0.018, 0.03, 0.98)
+	health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	health_label.modulate = gang_color
 	add_child(health_label)
 	_update_health_label()
