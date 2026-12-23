@@ -192,6 +192,11 @@ def build_residential():
         cube("LagoaResidential | AC grille", (x, front-0.8, 3.6), (0.52, 0.04, 0.28), METAL)
     cube("LagoaResidential | entry door", (-2.9, front-0.1, 1.25), (1.5, 0.16, 2.5), METAL)
     cube("LagoaResidential | door glass", (-2.9, front-0.2, 1.45), (1.1, 0.04, 1.85), GLASS)
+    # Subtle physical access hardware gives the residential entrance a finished, usable read.
+    cube("LagoaResidential | door pull handle", (-2.48, front-0.255, 1.35), (0.055, 0.07, 0.58), STEEL, 0.018)
+    cube("LagoaResidential | door lock plate", (-2.48, front-0.252, 1.72), (0.18, 0.045, 0.22), METAL, 0.018)
+    cylinder("LagoaResidential | door lock cylinder", (-2.48, front-0.282, 1.73), 0.035, 0.025, AMBER, (math.radians(90), 0, 0))
+    cube("LagoaResidential | entry threshold", (-2.9, front-0.48, 0.12), (1.72, 0.72, 0.12), STEEL, 0.025)
     cube("LagoaResidential | sign panel", (0.6, front-0.16, 1.2), (3.6, 0.2, 0.55), METAL)
     text_mesh("LAGOA  //  RESIDENCIAL", (-0.95, front-0.29, 1.05), 0.28, CYAN, "LagoaResidential | entry sign")
     cube("LagoaResidential | rooftop parapet", (0, front-0.05, h+0.25), (w+0.2, 0.35, 0.5), METAL)
