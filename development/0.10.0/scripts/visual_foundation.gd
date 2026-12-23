@@ -1712,19 +1712,25 @@ func _build_search_containers() -> void:
 		container.add_child(spot)
 
 func _build_streetlight(position: Vector3) -> void:
+	var packed: PackedScene = load("res://art/environment/street/street_lamp.glb")
+	if packed == null:
+		push_error("Módulo de poste urbano não foi importado.")
+		return
 	var lamp := Node3D.new()
+	lamp.name = "StreetLamp_%02d" % (get_tree().get_nodes_in_group("street_lamps").size() + 1)
 	lamp.position = position
+	lamp.add_to_group("street_lamps")
 	add_child(lamp)
-	var metal := _mat(Color(0.08, 0.1, 0.15), 0.72, 0.35)
-	var glow := _mat(Color(0.18, 0.78, 0.94), 0.1, 0.28, Color(0.12, 0.68, 0.95))
-	_cylinder(lamp, 0.09, 5.8, Vector3(0, 2.9, 0), metal)
-	_box(lamp, Vector3(1.0, 0.12, 0.18), Vector3(0.42, 5.7, 0), metal)
-	_box(lamp, Vector3(0.5, 0.1, 0.32), Vector3(0.72, 5.62, 0), glow)
+	var lamp_asset: Node3D = packed.instantiate()
+	lamp_asset.name = "StreetLampAsset"
+	lamp.add_child(lamp_asset)
 	var light := OmniLight3D.new()
-	light.position = Vector3(0.72, 5.45, 0)
+	light.name = "StreetLampLED"
+	light.position = Vector3(1.14, 3.92, 0.0)
 	light.light_color = Color(0.14, 0.62, 0.95)
-	light.light_energy = 0.8
-	light.omni_range = 7.0
+	light.light_energy = 0.72
+	light.omni_range = 8.5
+	light.shadow_enabled = false
 	lamp.add_child(light)
 
 func _build_player() -> void:
