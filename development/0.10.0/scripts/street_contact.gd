@@ -177,7 +177,16 @@ func _add_contact_capsule(node_name: String, radius: float, height: float, local
 	add_child(limb)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_contact_idle_time += delta
+	# Movimento de repouso discreto: respiração e balanço dos braços dão vida aos contatos
+	# sem deslocar o nó físico, alterar colisões ou interferir na interação.
+	if is_instance_valid(_contact_torso):
+		_contact_torso.scale.y = 1.0 + sin(_contact_idle_time * 2.0) * 0.008
+	if is_instance_valid(_contact_arm_left):
+		_contact_arm_left.rotation.z = -0.42 + sin(_contact_idle_time * 1.35) * 0.025
+	if is_instance_valid(_contact_arm_right):
+		_contact_arm_right.rotation.z = 0.42 - sin(_contact_idle_time * 1.35 + 0.35) * 0.025
 	if nearby_player and Input.is_action_just_pressed("interact"):
 		interact_with_contact()
 
@@ -189,15 +198,6 @@ func interact_with_contact() -> int:
 	elif not contact_id.is_empty():
 		# Contatos de serviços também avançam a campanha quando a missão está ativa.
 		changed = MissionManager.report_event("contact_" + contact_id, 1)
-	_contact_idle_time += _delta
-	# Movimento de repouso discreto: respiração e balanço dos braços dão vida aos contatos
-	# sem deslocar o nó físico, alterar colisões ou interferir na interação.
-	if is_instance_valid(_contact_torso):
-		_contact_torso.scale.y = 1.0 + sin(_contact_idle_time * 2.0) * 0.008
-	if is_instance_valid(_contact_arm_left):
-		_contact_arm_left.rotation.z = -0.42 + sin(_contact_idle_time * 1.35) * 0.025
-	if is_instance_valid(_contact_arm_right):
-		_contact_arm_right.rotation.z = 0.42 - sin(_contact_idle_time * 1.35 + 0.35) * 0.025
 	var hud: Node = null
 	if is_inside_tree():
 		hud = get_tree().get_first_node_in_group("game_hud")
