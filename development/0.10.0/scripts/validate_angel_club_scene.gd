@@ -14,6 +14,17 @@ func _run() -> void:
 	add_child(club)
 	await get_tree().process_frame
 	await get_tree().physics_frame
+	var dressing := club.get_node_or_null("AngelClubVisualDressing")
+	if dressing == null or not dressing.is_in_group("angel_club_visual_dressing"):
+		_fail("camada de ambientação visual da boate não foi criada")
+		return
+	for required_visual in ["AngelOwnerNeonSign", "DanceFloorLabel"]:
+		if club.find_child(required_visual, true, false) == null:
+			_fail("acabamento visual ausente: " + required_visual)
+			return
+	if dressing.get_child_count() < 35:
+		_fail("ambientação da boate está incompleta")
+		return
 	var player := club.get_node_or_null("Player")
 	var exit_portal := club.get_node_or_null("ClubExitPortal")
 	var angel_contact := club.get_node_or_null("AngelClubOwner")
