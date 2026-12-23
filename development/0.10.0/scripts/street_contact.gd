@@ -71,6 +71,12 @@ func _build_visual() -> void:
 	_add_contact_box("ContactHairBack", Vector3(0.34, 0.22, 0.12), Vector3(0.0, 1.76, -0.17), hair_color)
 	_add_contact_box("ContactEyeLeft", Vector3(0.045, 0.035, 0.025), Vector3(-0.078, 1.75, 0.205), Color(0.025, 0.035, 0.045))
 	_add_contact_box("ContactEyeRight", Vector3(0.045, 0.035, 0.025), Vector3(0.078, 1.75, 0.205), Color(0.025, 0.035, 0.045))
+	# Pequenos relevos faciais acrescentam volume e leitura lateral ao rosto isométrico.
+	_add_contact_box("ContactEyeHighlightLeft", Vector3(0.012, 0.012, 0.009), Vector3(-0.086, 1.758, 0.222), Color(0.72, 0.9, 0.96))
+	_add_contact_box("ContactEyeHighlightRight", Vector3(0.012, 0.012, 0.009), Vector3(0.070, 1.758, 0.222), Color(0.72, 0.9, 0.96))
+	_add_contact_box("ContactNose", Vector3(0.052, 0.075, 0.065), Vector3(0.0, 1.715, 0.225), skin.albedo_color.lightened(0.035))
+	_add_contact_box("ContactEarLeft", Vector3(0.055, 0.105, 0.075), Vector3(-0.218, 1.72, 0.005), skin.albedo_color.darkened(0.04))
+	_add_contact_box("ContactEarRight", Vector3(0.055, 0.105, 0.075), Vector3(0.218, 1.72, 0.005), skin.albedo_color.darkened(0.04))
 	_add_contact_box("ContactBrowLeft", Vector3(0.065, 0.018, 0.025), Vector3(-0.078, 1.795, 0.207), hair_color.darkened(0.12))
 	_add_contact_box("ContactBrowRight", Vector3(0.065, 0.018, 0.025), Vector3(0.078, 1.795, 0.207), hair_color.darkened(0.12))
 	_add_contact_box("ContactMouth", Vector3(0.095, 0.026, 0.022), Vector3(0.0, 1.665, 0.222), Color(0.16, 0.055, 0.065))
