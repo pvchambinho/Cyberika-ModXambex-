@@ -117,6 +117,7 @@ func _layout_controls() -> void:
 		if is_instance_valid(button):
 			button.custom_minimum_size = Vector2.ONE * button_size
 			button.size = button.custom_minimum_size
+			button.add_theme_font_size_override("font_size", int(clampf(button_size * 0.34, 18.0, 26.0)))
 			button.position = button_offsets[action]
 
 func _notification(what: int) -> void:
