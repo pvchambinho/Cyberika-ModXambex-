@@ -106,6 +106,28 @@ def window(name, x, z, width, height, front_y, neon=None):
     if neon:
         cube(name + " | light strip", (x, front_y - 0.17, z + height/2 + 0.17), (width * 0.75, 0.035, 0.035), neon, 0.012)
 
+
+def build_street_lamp():
+    start = set(bpy.context.scene.objects)
+    # Original modular LED streetlight: grounded base, service hatch, tapered pole,
+    # outreach arm, shielded luminaire and restrained cyan identity lighting.
+    cylinder("StreetLamp | weighted footing", (0, 0, 0.16), 0.34, 0.32, METAL)
+    cylinder("StreetLamp | anchor collar", (0, 0, 0.38), 0.22, 0.18, STEEL)
+    cylinder("StreetLamp | tapered mast lower", (0, 0, 1.72), 0.095, 2.55, METAL)
+    cylinder("StreetLamp | mast upper", (0, 0, 3.48), 0.065, 1.15, STEEL)
+    for z in [0.62, 1.10, 2.35, 3.05, 3.92]:
+        cylinder("StreetLamp | mast coupling", (0, 0, z), 0.105 if z < 3 else 0.078, 0.075, STEEL)
+    cube("StreetLamp | inspection hatch", (0, -0.092, 0.78), (0.13, 0.025, 0.25), SHUTTER, 0.018)
+    cube("StreetLamp | hatch indicator", (0, -0.112, 0.86), (0.045, 0.018, 0.035), AMBER, 0.008)
+    cylinder("StreetLamp | outreach socket", (0, 0, 4.02), 0.105, 0.18, METAL, (0, math.radians(90), 0))
+    cylinder("StreetLamp | outreach arm", (0.56, 0, 4.08), 0.055, 1.18, STEEL, (0, math.radians(90), 0))
+    cube("StreetLamp | luminaire housing", (1.14, 0, 4.02), (0.78, 0.34, 0.20), METAL, 0.07)
+    cube("StreetLamp | diffuser", (1.14, -0.015, 3.905), (0.62, 0.25, 0.035), CYAN, 0.035)
+    cube("StreetLamp | top service panel", (1.14, 0, 4.135), (0.54, 0.20, 0.025), STEEL, 0.018)
+    for x in [0.92, 1.36]:
+        cube("StreetLamp | housing fastener", (x, -0.18, 4.02), (0.035, 0.018, 0.035), AMBER, 0.008)
+    export_objects(start, OUT / "street_lamp.glb")
+
 def build_market():
     start = set(bpy.context.scene.objects)
     w, d, h = 10.0, 6.2, 8.5
@@ -454,3 +476,4 @@ build_richelieu_atelier()
 build_street_bin()
 build_street_bench()
 build_public_terminal()
+build_street_lamp()
