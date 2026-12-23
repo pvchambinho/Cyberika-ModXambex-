@@ -263,7 +263,7 @@ func _build_pedestrian_crossings(stripe_material: Material) -> void:
 		for stripe_index in range(7):
 			var stripe := _box(
 				crossing,
-				Vector3(0.34, 0.035, 16.2),
+				Vector3(0.34, 0.035, 18.4),
 				Vector3(float(stripe_index - 3) * 0.82, 0.025, 0.0),
 				stripe_material
 			)
