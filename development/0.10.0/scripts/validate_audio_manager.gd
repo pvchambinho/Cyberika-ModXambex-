@@ -49,6 +49,18 @@ func _run() -> void:
 		_fail("stream de feedback da interface está vazio")
 		return
 
+	# Dois efeitos simultâneos devem ocupar canais distintos, sem cortar o primeiro.
+	var test_sfx: AudioStream = manager.call("_make_original_ui_tone")
+	manager.call("play_sfx", test_sfx)
+	manager.call("play_sfx", test_sfx, -3.0)
+	var active_sfx_channels := 0
+	for sfx_player in manager.get("_sfx_players"):
+		if sfx_player.playing:
+			active_sfx_channels += 1
+	if active_sfx_channels != 2:
+		_fail("efeitos simultâneos não ocuparam dois canais independentes")
+		return
+
 	# Uma segunda instância comprova a leitura dos valores gravados em disco.
 	manager.call("set_muted", true)
 	var restored_manager: Node = manager_script.new()
