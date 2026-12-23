@@ -1,0 +1,158 @@
+extends Node
+## Gerenciador de áudio independente: buses, persistência, transições e feedback original.
+
+const SETTINGS_PATH := "user://audio_settings.cfg"
+const BUS_MASTER := "Master"
+const BUS_MUSIC := "Music"
+const BUS_SFX := "SFX"
+const BUS_UI := "UI"
+const SAMPLE_RATE := 22050
+
+var _music_player: AudioStreamPlayer
+var _sfx_player: AudioStreamPlayer
+var _ui_player: AudioStreamPlayer
+var _music_tween: Tween
+var _settings := {
+	"master": 1.0,
+	"music": 0.72,
+	"sfx": 0.85,
+	"ui": 0.9,
+	"muted": false
+}
+
+func _ready() -> void:
+	_ensure_buses()
+	_load_settings()
+	_music_player = _make_player("MusicPlayer", BUS_MUSIC)
+	_sfx_player = _make_player("SfxPlayer", BUS_SFX)
+	_ui_player = _make_player("UiPlayer", BUS_UI)
+
+
+func _ensure_buses() -> void:
+	for bus_name in [BUS_MUSIC, BUS_SFX, BUS_UI]:
+		if AudioServer.get_bus_index(bus_name) == -1:
+			AudioServer.add_bus()
+			var index := AudioServer.get_bus_count() - 1
+			AudioServer.set_bus_name(index, bus_name)
+			AudioServer.set_bus_send(index, BUS_MASTER)
+
+
+func _make_player(player_name: String, bus_name: String) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.name = player_name
+	player.bus = bus_name
+	add_child(player)
+	return player
+
+
+func _load_settings() -> void:
+	var config := ConfigFile.new()
+	if config.load(SETTINGS_PATH) != OK:
+		_apply_settings()
+		return
+	for key in _settings.keys():
+		_settings[key] = config.get_value("audio", key, _settings[key])
+	_apply_settings()
+
+
+func _save_settings() -> void:
+	var config := ConfigFile.new()
+	for key in _settings.keys():
+		config.set_value("audio", key, _settings[key])
+	config.save(SETTINGS_PATH)
+
+
+func _apply_settings() -> void:
+	_set_bus_level(BUS_MASTER, float(_settings.master))
+	_set_bus_level(BUS_MUSIC, float(_settings.music))
+	_set_bus_level(BUS_SFX, float(_settings.sfx))
+	_set_bus_level(BUS_UI, float(_settings.ui))
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MASTER), bool(_settings.muted))
+
+
+func _set_bus_level(bus_name: String, linear_level: float) -> void:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index == -1:
+		return
+	var safe_level := clampf(linear_level, 0.0, 1.0)
+	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(safe_level, 0.0001)))
+
+
+func set_volume(bus_name: String, linear_level: float) -> void:
+	var key := bus_name.to_lower()
+	if not _settings.has(key) or key == "muted":
+		return
+	_settings[key] = clampf(linear_level, 0.0, 1.0)
+	_set_bus_level(bus_name, float(_settings[key]))
+	_save_settings()
+
+
+func get_volume(bus_name: String) -> float:
+	var key := bus_name.to_lower()
+	return float(_settings.get(key, 1.0))
+
+
+func set_muted(is_muted: bool) -> void:
+	_settings.muted = is_muted
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(BUS_MASTER), is_muted)
+	_save_settings()
+
+
+func is_muted() -> bool:
+	return bool(_settings.muted)
+
+
+func play_music(stream: AudioStream, fade_seconds: float = 0.8) -> void:
+	if stream == null:
+		return
+	if _music_tween and _music_tween.is_running():
+		_music_tween.kill()
+	_music_player.stream = stream
+	_music_player.volume_db = -60.0
+	_music_player.play()
+	_music_tween = create_tween()
+	_music_tween.tween_property(_music_player, "volume_db", 0.0, maxf(0.0, fade_seconds))
+
+
+func stop_music(fade_seconds: float = 0.8) -> void:
+	if not is_instance_valid(_music_player) or not _music_player.playing:
+		return
+	if _music_tween and _music_tween.is_running():
+		_music_tween.kill()
+	_music_tween = create_tween()
+	_music_tween.tween_property(_music_player, "volume_db", -60.0, maxf(0.0, fade_seconds))
+	_music_tween.tween_callback(_music_player.stop)
+
+
+func play_sfx(stream: AudioStream, volume_db: float = 0.0) -> void:
+	if stream == null or not is_instance_valid(_sfx_player):
+		return
+	_sfx_player.stream = stream
+	_sfx_player.volume_db = volume_db
+	_sfx_player.play()
+
+
+func play_ui_feedback() -> void:
+	if not is_instance_valid(_ui_player):
+		return
+	_ui_player.stream = _make_original_ui_tone()
+	_ui_player.play()
+
+
+func _make_original_ui_tone() -> AudioStreamWAV:
+	var duration := 0.075
+	var frames := int(SAMPLE_RATE * duration)
+	var pcm := PackedByteArray()
+	pcm.resize(frames * 2)
+	for frame in range(frames):
+		var progress := float(frame) / float(frames)
+		var envelope := pow(1.0 - progress, 2.2)
+		var frequency := lerpf(740.0, 1040.0, progress)
+		var sample := sin(TAU * frequency * float(frame) / float(SAMPLE_RATE)) * envelope * 0.16
+		pcm.encode_s16(frame * 2, int(round(sample * 32767.0)))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = SAMPLE_RATE
+	stream.stereo = false
+	stream.data = pcm
+	return stream
