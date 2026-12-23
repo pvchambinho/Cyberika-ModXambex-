@@ -52,6 +52,7 @@ MAGENTA = mat("Neon | magenta", (0.78, 0.045, 0.29), 0.18, 0.25, (0.78, 0.045, 0
 AMBER = mat("Neon | warm amber", (0.95, 0.38, 0.06), 0.18, 0.28, (0.95, 0.38, 0.06))
 SHUTTER = mat("Roller shutters | graphite", (0.055, 0.065, 0.075), 0.58, 0.46)
 FABRIC = mat("Canopy | deep teal", (0.025, 0.17, 0.19), 0.0, 0.82)
+FOLIAGE = mat("Residential planters | muted green foliage", (0.075, 0.24, 0.13), 0.0, 0.88)
 
 def cube(name, location, dimensions, material, bevel=0.035):
     bpy.ops.mesh.primitive_cube_add(size=1, location=location)
@@ -206,6 +207,17 @@ def build_residential():
     for x in [-4.0, -1.75]:
         cube("LagoaResidential | planter", (x, front-0.72, 0.48), (0.82, 0.62, 0.78), METAL)
         cylinder("LagoaResidential | planter foliage", (x, front-0.72, 1.10), 0.34, 0.72, FABRIC)
+
+        # Layered leaf blades replace the placeholder shrub silhouette with
+        # readable low-maintenance greenery at pedestrian camera distance.
+        for leaf_index, (dx, dz, tilt) in enumerate([
+            (-0.20, 1.17, -24), (-0.08, 1.34, -10), (0.08, 1.30, 12),
+            (0.20, 1.16, 26), (0.00, 1.48, 0), (-0.25, 1.34, -38),
+            (0.25, 1.34, 38)
+        ]):
+            leaf = cube("LagoaResidential | planter leaf %02d" % leaf_index,
+                        (x+dx, front-0.72, dz), (0.13, 0.12, 0.58), FOLIAGE, 0.045)
+            leaf.rotation_euler[1] = math.radians(tilt)
     cube("LagoaResidential | utility meter housing", (4.15, front-0.18, 1.55), (0.42, 0.22, 0.68), STEEL)
     cube("LagoaResidential | utility meter display", (4.15, front-0.31, 1.62), (0.25, 0.035, 0.18), CYAN, 0.012)
 
