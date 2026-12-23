@@ -89,6 +89,12 @@ func _layout_for_viewport(viewport_size: Vector2) -> void:
 		economy_panel.custom_minimum_size = Vector2(330.0, desktop_economy_height)
 		economy_scroll.custom_minimum_size = Vector2(0.0, maxf(72.0, desktop_economy_height - 32.0))
 		death_panel.custom_minimum_size = Vector2(320.0, 250.0)
+	var service_button_count := maxi(1, service_access_row.get_child_count())
+	var service_button_width := service_access_row.custom_minimum_size.x / float(service_button_count)
+	var service_font_size := int(clampf(service_button_width * 0.2, 8.0, 12.0))
+	for child in service_access_row.get_children():
+		if child is Button:
+			child.add_theme_font_size_override("font_size", service_font_size)
 
 func _process(delta: float) -> void:
 	refresh_elapsed += delta
