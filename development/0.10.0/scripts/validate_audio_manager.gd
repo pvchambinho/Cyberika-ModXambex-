@@ -1,5 +1,5 @@
 extends SceneTree
-## Valida buses independentes, controles, persistência e cue sintetizado original.
+## Valida buses independentes, controles, persistência real e cue sintetizado original.
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -38,10 +38,29 @@ func _run() -> void:
 	if ui_player.stream.get_length() <= 0.0:
 		_fail("stream de feedback da interface está vazio")
 		return
-	manager.call("set_volume", "Music", 0.72)
-	manager.call("set_volume", "SFX", 0.85)
-	manager.call("set_volume", "UI", 0.9)
-	print("AUDIO_MANAGER_OK: buses, independent levels, mute, persistence and original UI cue.")
+
+	# Uma segunda instância comprova a leitura dos valores gravados em disco.
+	manager.call("set_muted", true)
+	var restored_manager: Node = manager_script.new()
+	root.add_child(restored_manager)
+	await process_frame
+	if not is_equal_approx(float(restored_manager.call("get_volume", "Music")), 0.4):
+		_fail("volume de música não foi restaurado do arquivo")
+		return
+	if not is_equal_approx(float(restored_manager.call("get_volume", "SFX")), 0.6):
+		_fail("volume de efeitos não foi restaurado do arquivo")
+		return
+	if not bool(restored_manager.call("is_muted")):
+		_fail("mute global não foi restaurado do arquivo")
+		return
+
+	# Restaura os padrões para que a execução de CI não deixe estado de teste.
+	restored_manager.call("set_muted", false)
+	restored_manager.call("set_volume", "Music", 0.72)
+	restored_manager.call("set_volume", "SFX", 0.85)
+	restored_manager.call("set_volume", "UI", 0.9)
+	restored_manager.call("set_volume", "Master", 1.0)
+	print("AUDIO_MANAGER_OK: buses, independent levels, mute, disk persistence and original UI cue.")
 	quit(0)
 
 
