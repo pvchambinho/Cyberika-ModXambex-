@@ -412,6 +412,13 @@ def build_public_terminal():
     cube("Terminal | side light", (0.405, 0, 1.3), (0.035, 0.30, 0.65), MAGENTA, 0.01)
     cube("Terminal | canopy", (0, 0, 2.05), (1.02, 0.76, 0.12), METAL)
     cube("Terminal | canopy glow", (0, -0.12, 2.12), (0.72, 0.035, 0.025), CYAN, 0.008)
+    # Accessibility and service details: audio grille, help key and tactile guidance.
+    cube("Terminal | audio speaker grille", (0, -0.322, 0.72), (0.30, 0.025, 0.10), STEEL, 0.012)
+    for index in range(5):
+        cube("Terminal | speaker slot", (-0.10 + index * 0.05, -0.34, 0.72), (0.012, 0.012, 0.065), METAL, 0.004)
+    cube("Terminal | help label plate", (0, -0.316, 0.62), (0.38, 0.025, 0.07), METAL, 0.008)
+    cylinder("Terminal | assistance button", (0.28, -0.325, 0.91), 0.055, 0.035, AMBER, (math.radians(90), 0, 0))
+    cube("Terminal | tactile access marker", (-0.27, -0.322, 0.91), (0.10, 0.025, 0.10), STEEL, 0.012)
     export_objects(start, OUT / "public_terminal.glb")
 
 build_market()
