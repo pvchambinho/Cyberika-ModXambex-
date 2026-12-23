@@ -766,7 +766,7 @@ func _run() -> void:
 			_fail("Contato sem silhueta humana completa de braços, pernas e botas: " + str(contact.get("contact_id")))
 			return
 		# Cada rosto e uniforme precisa conter os detalhes visuais essenciais da nova camada.
-		for detail_name in ["ContactHairCap", "ContactHairBack", "ContactEyeLeft", "ContactEyeRight", "ContactEyeHighlightLeft", "ContactEyeHighlightRight", "ContactNose", "ContactEarLeft", "ContactEarRight", "ContactBrowLeft", "ContactBrowRight", "ContactMouth", "ContactCollar", "ContactWaistBelt", "ContactShoulderSeam", "ContactCuffLeft", "ContactCuffRight", "ContactTrouserStripeLeft", "ContactTrouserStripeRight"]:
+		for detail_name in ["ContactHairCap", "ContactHairBack", "ContactEyeLeft", "ContactEyeRight", "ContactEyeHighlightLeft", "ContactEyeHighlightRight", "ContactNose", "ContactEarLeft", "ContactEarRight", "ContactBrowLeft", "ContactBrowRight", "ContactMouth", "ContactCollar", "ContactWaistBelt", "ContactShoulderSeam", "ContactCuffLeft", "ContactCuffRight", "ContactTrouserStripeLeft", "ContactTrouserStripeRight", "ContactNeck", "ContactShoulderPadLeft", "ContactShoulderPadRight", "ContactFrontSeam", "ContactBeltBuckle", "ContactKneeGuardLeft", "ContactKneeGuardRight", "ContactBootSoleLeft", "ContactBootSoleRight", "ContactHairFringe"]:
 			var detail_mesh := contact.get_node_or_null(detail_name) as MeshInstance3D
 			if detail_mesh == null or detail_mesh.mesh == null:
 				_fail("Contato sem detalhe facial ou de vestuário: " + str(contact.get("contact_id")) + " / " + detail_name)
