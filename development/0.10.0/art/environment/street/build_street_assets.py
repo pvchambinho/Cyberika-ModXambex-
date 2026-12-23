@@ -387,6 +387,13 @@ def build_street_bin():
         cylinder("StreetBin | wheel", (x, 0.28, 0.12), 0.13, 0.10, STEEL, (math.radians(90), 0, 0))
         cube("StreetBin | side handle", (x * 1.45, 0, 0.86), (0.12, 0.28, 0.08), STEEL)
     cube("StreetBin | rear hinge", (0, 0.39, 1.20), (0.56, 0.08, 0.10), STEEL)
+    # A recessed top deposit throat, protective rim and service-side latch
+    # clarify how the municipal container is used at close camera distance.
+    cube("StreetBin | deposit throat gasket", (0, -0.06, 1.326), (0.64, 0.43, 0.025), SHUTTER, 0.025)
+    cube("StreetBin | deposit opening", (0, -0.06, 1.343), (0.48, 0.27, 0.018), METAL, 0.018)
+    cube("StreetBin | deposit flap", (0, -0.06, 1.36), (0.40, 0.055, 0.018), STEEL, 0.008)
+    cube("StreetBin | service latch", (0.38, -0.47, 0.88), (0.07, 0.035, 0.16), AMBER, 0.012)
+    cube("StreetBin | service latch inset", (0.38, -0.492, 0.88), (0.025, 0.012, 0.08), METAL, 0.004)
     export_objects(start, OUT / "street_bin.glb")
 
 def build_street_bench():
