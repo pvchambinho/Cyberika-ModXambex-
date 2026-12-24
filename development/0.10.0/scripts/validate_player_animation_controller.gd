@@ -82,8 +82,13 @@ func _run() -> void:
 		_fail("cena do raider não instanciou CharacterBody3D")
 		return
 	enemy.set_physics_process(false)
-	enemy.global_position = Vector3(0.0, 0.0, -1.0)
 	root.add_child(enemy)
+	# A posição é relativa ao protagonista, que pode ter restaurado uma
+	# transformação de save durante _ready(); alinhar também a direção da mira.
+	player.global_position = Vector3.ZERO
+	(player.get_node("VisualRoot") as Node3D).rotation.y = 0.0
+	enemy.global_position = player.global_position + Vector3(0.0, 0.0, -1.0)
+	await physics_frame
 	await physics_frame
 	var health_before := int(enemy.get("health"))
 	combat.call("_attack")
