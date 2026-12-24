@@ -128,6 +128,48 @@ func _run() -> void:
 		if not terminal_zones.has(terminal_zone):
 			_fail("Terminal público ausente na zona: " + terminal_zone)
 			return
+	# Cada território deve receber dois postes originais com luz e colisão física.
+	var street_lamps := get_tree().get_nodes_in_group("zone_street_lamps")
+	var street_lamp_colliders := get_tree().get_nodes_in_group("zone_street_lamp_colliders")
+	if street_lamps.size() != 8 or street_lamp_colliders.size() != 8:
+		_fail("As quatro zonas precisam de dois postes urbanos iluminados e colisores próprios.")
+		return
+	var lamp_counts: Dictionary = {}
+	var lamp_ids: Dictionary = {}
+	for street_lamp in street_lamps:
+		var lamp_zone := str(street_lamp.get_meta("zone_id", ""))
+		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(lamp_zone):
+			_fail("Poste urbano associado a território desconhecido: " + lamp_zone)
+			return
+		if street_lamp.find_children("*", "MeshInstance3D", true, false).is_empty():
+			_fail("Poste urbano sem malha visual importada: " + street_lamp.name)
+			return
+		var lamp_light := street_lamp.get_node_or_null("StreetLampLight") as OmniLight3D
+		var lamp_body := street_lamp.get_node_or_null("StreetLampCollision") as StaticBody3D
+		var lamp_shape := street_lamp.get_node_or_null("StreetLampCollision/LampCollisionShape") as CollisionShape3D
+		if lamp_light == null or lamp_light.light_energy <= 0.0 or lamp_light.omni_range < 5.0:
+			_fail("Poste urbano sem iluminação funcional: " + street_lamp.name)
+			return
+		if lamp_body == null or lamp_shape == null or not lamp_shape.shape is BoxShape3D:
+			_fail("Poste urbano sem colisão física válida: " + street_lamp.name)
+			return
+		lamp_ids[street_lamp.name] = true
+		lamp_counts[lamp_zone] = int(lamp_counts.get(lamp_zone, 0)) + 1
+	for lamp_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		if int(lamp_counts.get(lamp_zone, 0)) != 2:
+			_fail("Cada zona precisa de exatamente dois postes urbanos: " + lamp_zone)
+			return
+	var collider_counts: Dictionary = {}
+	for lamp_collider in street_lamp_colliders:
+		var collider_zone := str(lamp_collider.get_meta("zone_id", ""))
+		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(collider_zone):
+			_fail("Colisor de poste associado a território desconhecido: " + collider_zone)
+			return
+		collider_counts[collider_zone] = int(collider_counts.get(collider_zone, 0)) + 1
+	for collider_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		if int(collider_counts.get(collider_zone, 0)) != 2:
+			_fail("Cada zona precisa de dois colisores de poste: " + collider_zone)
+			return
 	var block_counts: Dictionary = {}
 	for block_building in zone_block_buildings:
 		var block_zone := str(block_building.get_meta("zone_id", ""))
