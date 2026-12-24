@@ -116,16 +116,17 @@ func _physics_process(delta: float) -> void:
 			ranged_windup_damage = 0
 			ranged_windup_range = 0.0
 			_set_ranged_telegraph(false)
-		velocity = Vector3.ZERO
-		move_and_slide()
-		return
-	# Um impacto interrompe brevemente a ação atual, dando leitura visual ao dano
-	# e impedindo que o inimigo ataque enquanto reproduz a reação de acerto.
+	# Um impacto deve conservar seu deslocamento mesmo quando não há alvo válido.
+	# Primeiro processamos o hit-stun; só depois deixamos o inimigo sem alvo parado.
 	if hit_stun_left > 0.0:
 		hit_stun_left = maxf(0.0, hit_stun_left - delta)
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 8.0)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 8.0)
 		_play("hit")
+		move_and_slide()
+		return
+	if not is_instance_valid(target):
+		velocity = Vector3.ZERO
 		move_and_slide()
 		return
 	if melee_windup_left > 0.0:
