@@ -187,6 +187,31 @@ func _run() -> void:
 		if int(block_counts.get(expected_block_zone, 0)) != 4:
 			_fail("Cada zona precisa de quatro módulos arquitetônicos distintos: " + expected_block_zone)
 			return
+	# Duas fachadas comerciais por território devem apresentar toldo, vitrine,
+	# letreiro próprio e luz de identificação, sem depender de interação fictícia.
+	var zone_shopfronts := get_tree().get_nodes_in_group("zone_shopfronts")
+	if zone_shopfronts.size() != 8:
+		_fail("As quatro zonas precisam de duas fachadas comerciais identificadas cada.")
+		return
+	var shopfront_counts: Dictionary = {}
+	for shopfront in zone_shopfronts:
+		var shopfront_zone := str(shopfront.get_meta("zone_id", ""))
+		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(shopfront_zone):
+			_fail("Fachada comercial associada a território desconhecido: " + shopfront_zone)
+			return
+		var shop_sign := shopfront.get_node_or_null("ShopfrontSign") as Label3D
+		var shop_light := shopfront.get_node_or_null("ShopfrontSignLight") as OmniLight3D
+		if shopfront.get_node_or_null("ShopfrontCanopy") == null or shopfront.get_node_or_null("ShopfrontCanopyEdge") == null or shopfront.get_node_or_null("ShopfrontDisplayGlass") == null or shopfront.get_node_or_null("ShopfrontSignPanel") == null:
+			_fail("Fachada comercial sem toldo, vitrine ou painel de identificação: " + shopfront.name)
+			return
+		if shop_sign == null or shop_sign.text.is_empty() or shop_light == null or shop_light.light_energy <= 0.0:
+			_fail("Fachada comercial sem letreiro legível ou iluminação: " + shopfront.name)
+			return
+		shopfront_counts[shopfront_zone] = int(shopfront_counts.get(shopfront_zone, 0)) + 1
+	for expected_shopfront_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		if int(shopfront_counts.get(expected_shopfront_zone, 0)) != 2:
+			_fail("Cada zona precisa de exatamente duas fachadas comerciais: " + expected_shopfront_zone)
+			return
 	var entry_markings := get_tree().get_nodes_in_group("zone_entry_markings")
 	var entry_marking_zones: Dictionary = {}
 	if entry_markings.size() != 4:
