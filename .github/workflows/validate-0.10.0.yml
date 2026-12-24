@@ -130,15 +130,20 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_player_asset.gd
 
-      - name: Validate protagonist animation controller state transitions
-        run: |
-          godot --headless --path development/0.10.0 --script res://scripts/validate_player_animation_controller.gd
-
-      - name: Prepare software OpenGL renderer for Raider glyph validation
+      - name: Prepare software OpenGL renderer for character animation and Raider validation
         run: |
           apt-get update
           apt-get install -y xvfb libgl1-mesa-dri
           mkdir -p /tmp/godot-home /tmp/godot-config
+
+      - name: Validate protagonist animation controller state transitions
+        run: |
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 60s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy --script res://scripts/validate_player_animation_controller.gd > /tmp/godot-player-animation.log 2>&1 || { cat /tmp/godot-player-animation.log; exit 1; }
+          cat /tmp/godot-player-animation.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-player-animation.log; then
+            echo "Protagonist animation controller reported engine or script errors."
+            exit 1
+          fi
 
       - name: Validate original raider humanoid asset and rendered combat labels
         run: |
