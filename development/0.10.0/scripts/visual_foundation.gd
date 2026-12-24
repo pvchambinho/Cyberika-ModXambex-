@@ -481,6 +481,7 @@ func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -
 	var glass := _mat(Color(0.018, 0.11, 0.15), 0.58, 0.2, tint * 0.16)
 	var glow := _mat(tint.lightened(0.12), 0.24, 0.28, tint * 0.78)
 	var warm := _mat(Color(0.82, 0.48, 0.22), 0.12, 0.42, Color(0.42, 0.16, 0.035))
+	var vent_dark := _mat(Color(0.025, 0.035, 0.055), 0.52, 0.48)
 	var positions := [
 		Vector3(-12.0, 0.0, -13.0),
 		Vector3(12.0, 0.0, -13.0),
@@ -518,7 +519,7 @@ func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -
 			var ac_unit := _box(building, Vector3(0.54, 0.30, 0.34), Vector3(window_x, height * 0.49, depth * 0.5 + 0.19), trim)
 			ac_unit.name = "BlockACUnit_%02d" % (window_index + 1)
 			for vent_index in range(3):
-				_box(building, Vector3(0.38, 0.025, 0.035), Vector3(window_x, height * 0.49 - 0.075 + float(vent_index) * 0.075, depth * 0.5 + 0.37), dark_concrete)
+				_box(building, Vector3(0.38, 0.025, 0.035), Vector3(window_x, height * 0.49 - 0.075 + float(vent_index) * 0.075, depth * 0.5 + 0.37), vent_dark)
 		_box(building, Vector3(width * 0.72, 0.08, 0.24), Vector3(0.0, height + 0.25, 0.0), glow)
 		var sign := Label3D.new()
 		sign.name = "BlockFacadeSign"
