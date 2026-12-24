@@ -34,9 +34,6 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(animator) or not is_instance_valid(actor):
 		return
-	if Input.is_action_just_pressed("attack"):
-		play_attack()
-		return
 	if attack_locked or reaction_locked or death_locked:
 		return
 	var speed := Vector2(actor.velocity.x, actor.velocity.z).length()
