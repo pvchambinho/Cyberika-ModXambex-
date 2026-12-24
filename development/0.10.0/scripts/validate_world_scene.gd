@@ -210,6 +210,14 @@ func _run() -> void:
 		if shop_sign == null or shop_sign.text.is_empty() or shop_light == null or shop_light.light_energy <= 0.0:
 			_fail("Fachada comercial sem letreiro legível ou iluminação: " + shopfront.name)
 			return
+		if shopfront.get_node_or_null("ShopfrontDisplayShelf") == null:
+			_fail("Vitrine comercial sem prateleira de exposição: " + shopfront.name)
+			return
+		for product_index in range(3):
+			var display_product := shopfront.get_node_or_null("ShopfrontDisplayProduct_%02d" % (product_index + 1))
+			if display_product == null or not display_product is MeshInstance3D:
+				_fail("Produto cenográfico ausente na vitrine comercial: " + shopfront.name)
+				return
 		shopfront_counts[shopfront_zone] = int(shopfront_counts.get(shopfront_zone, 0)) + 1
 	for expected_shopfront_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
 		if int(shopfront_counts.get(expected_shopfront_zone, 0)) != 2:
