@@ -82,6 +82,7 @@ var movement_joystick: VirtualJoystick
 var action_buttons: Dictionary = {}
 
 func _ready() -> void:
+	add_to_group("mobile_controls")
 	var joystick := VirtualJoystick.new()
 	movement_joystick = joystick
 	joystick.name = "MovementJoystick"
