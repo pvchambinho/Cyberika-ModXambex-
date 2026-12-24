@@ -71,12 +71,31 @@ func _run() -> void:
 	if combat == null:
 		_fail("PlayerCombat ausente na cena do protagonista")
 		return
+	# Integração de ponta a ponta: o ataque deve atingir um raider real e
+	# reproduzir a animação correspondente, não apenas trocar o estado visual.
+	var enemy_scene: PackedScene = load("res://scenes/raider.tscn")
+	if enemy_scene == null:
+		_fail("cena do raider não pôde ser carregada para o teste de combate")
+		return
+	var enemy := enemy_scene.instantiate() as CharacterBody3D
+	if enemy == null:
+		_fail("cena do raider não instanciou CharacterBody3D")
+		return
+	enemy.set_physics_process(false)
+	enemy.global_position = Vector3(0.0, 0.0, -1.0)
+	root.add_child(enemy)
+	await physics_frame
+	var health_before := int(enemy.get("health"))
 	combat.call("_attack")
+	if int(enemy.get("health")) >= health_before:
+		_fail("ataque do protagonista não reduziu a vida do raider")
+		return
 	if animator.current_animation != "attack" or not bool(controller.get("attack_locked")):
-		_fail("ação real de combate não acionou a animação de ataque")
+		_fail("ataque que causou dano não acionou a animação attack")
 		return
 
 	player.queue_free()
+	enemy.queue_free()
 	await process_frame
 	print("PLAYER_ANIMATION_CONTROLLER_OK: idle, walk, run, hit, death and recovery transitions.")
 	quit(0)
