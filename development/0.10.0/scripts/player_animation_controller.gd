@@ -59,7 +59,7 @@ func _play(clip: StringName) -> void:
 	animator.play(clip, 0.16)
 
 func play_attack() -> void:
-	if not is_instance_valid(animator) or death_locked or reaction_locked or not animator.has_animation(attack_animation):
+	if not is_instance_valid(animator) or death_locked or reaction_locked or attack_locked or not animator.has_animation(attack_animation):
 		return
 	attack_locked = true
 	current_clip = &""
