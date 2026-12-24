@@ -1198,6 +1198,38 @@ func _run() -> void:
 	if not raider.is_in_group("enemies"):
 		_fail("Raider não entrou no grupo de inimigos.")
 		return
+	# Um golpe recebido durante a preparação deve cancelar o ataque anunciado.
+	# Isso garante que a janela de reação seja uma interrupção real, não apenas visual.
+	var raider_health_before_interrupt := int(raider.get("health"))
+	raider.set("melee_windup_left", 0.28)
+	raider.set("melee_windup_damage", 8)
+	raider.set("melee_windup_range", 1.45)
+	raider.call("_set_melee_telegraph", true)
+	raider.call("take_damage", 1, player.global_position)
+	if float(raider.get("melee_windup_left")) != 0.0 or int(raider.get("melee_windup_damage")) != 0 or is_instance_valid(raider.get("melee_telegraph")):
+		_fail("Dano recebido não cancelou o ataque corpo a corpo anunciado.")
+		return
+	if float(raider.get("hit_stun_left")) <= 0.0 or int(raider.get("health")) != raider_health_before_interrupt - 1:
+		_fail("Interrupção corpo a corpo não aplicou hit-stun ou dano corretamente.")
+		return
+	# Repetir a mesma garantia para os especialistas de longo alcance.
+	raider.set("combat_archetype", "technician")
+	raider.set("ranged_windup_left", 0.32)
+	raider.set("ranged_windup_damage", 8)
+	raider.set("ranged_windup_range", 14.0)
+	raider.call("_set_ranged_telegraph", true)
+	raider.call("take_damage", 1, player.global_position)
+	if float(raider.get("ranged_windup_left")) != 0.0 or int(raider.get("ranged_windup_damage")) != 0 or is_instance_valid(raider.get("ranged_telegraph")):
+		_fail("Dano recebido não cancelou o disparo especialista anunciado.")
+		return
+	if float(raider.get("hit_stun_left")) <= 0.0 or int(raider.get("health")) != raider_health_before_interrupt - 2:
+		_fail("Interrupção à distância não aplicou hit-stun ou dano corretamente.")
+		return
+	# Restaurar o raider-base para que as medições de recompensa continuem determinísticas.
+	raider.set("combat_archetype", "raider")
+	raider.set("health", raider_health_before_interrupt)
+	raider.set("hit_stun_left", 0.0)
+	raider.call("_update_health_label")
 	# Um ataque concluído deve devolver o raider ao idle e permitir novo ciclo visual.
 	raider.current_animation = "attack"
 	raider.call("_on_animation_finished", &"attack")
