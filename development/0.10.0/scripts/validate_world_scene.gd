@@ -85,6 +85,27 @@ func _run() -> void:
 		if int(furniture_counts.get(furniture_zone, 0)) != 2:
 			_fail("Cada zona precisa de exatamente dois elementos de mobiliário público: " + furniture_zone)
 			return
+
+	# Um terminal informativo por zona garante acesso visual aos serviços locais.
+	var zone_terminals := get_tree().get_nodes_in_group("zone_public_information_terminals")
+	var zone_terminal_colliders := get_tree().get_nodes_in_group("zone_public_information_terminal_colliders")
+	if zone_terminals.size() != 4 or zone_terminal_colliders.size() != 4:
+		_fail("Cada zona precisa de um terminal público com colisão própria.")
+		return
+	var terminal_zones: Dictionary = {}
+	for terminal in zone_terminals:
+		var terminal_zone := str(terminal.get_meta("zone_id", ""))
+		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(terminal_zone) or terminal_zones.has(terminal_zone):
+			_fail("Terminal público associado a zona inválida ou duplicada: " + terminal_zone)
+			return
+		if terminal.get_node_or_null("ZoneTerminalLabel") == null or terminal.get_node_or_null("ZoneTerminalStatusLight") == null:
+			_fail("Terminal público sem identificação visual ou indicador de estado: " + terminal.name)
+			return
+		terminal_zones[terminal_zone] = true
+	for terminal_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		if not terminal_zones.has(terminal_zone):
+			_fail("Terminal público ausente na zona: " + terminal_zone)
+			return
 	var block_counts: Dictionary = {}
 	for block_building in zone_block_buildings:
 		var block_zone := str(block_building.get_meta("zone_id", ""))
