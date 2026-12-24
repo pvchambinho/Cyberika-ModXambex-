@@ -823,6 +823,49 @@ func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, ti
 		faction_mark.modulate = tint.lightened(0.18)
 		faction_mark.outline_size = 4
 		building.add_child(faction_mark)
+		# Lojas de rua dão função cotidiana às fachadas e distinguem a economia
+		# visual de cada território sem criar novos pontos de interação fictícios.
+		var shopfront := Node3D.new()
+		shopfront.name = "Shopfront_" + zone_id + "_" + str(index + 1)
+		shopfront.add_to_group("zone_shopfronts")
+		shopfront.set_meta("zone_id", zone_id)
+		building.add_child(shopfront)
+		var shop_dark := _mat(Color(0.018, 0.028, 0.045), 0.58, 0.34)
+		var shop_glass := _mat(tint.darkened(0.42), 0.32, 0.22, tint * 0.24)
+		var shop_trim := _mat(tint.lightened(0.12), 0.22, 0.32, tint * 0.62)
+		var canopy := _box(shopfront, Vector3(width * 0.82, 0.16, 1.05), Vector3(0.0, 2.82, 2.72), shop_dark)
+		canopy.name = "ShopfrontCanopy"
+		var canopy_edge := _box(shopfront, Vector3(width * 0.82, 0.12, 0.10), Vector3(0.0, 2.76, 3.22), shop_trim)
+		canopy_edge.name = "ShopfrontCanopyEdge"
+		for support_x in [-width * 0.34, width * 0.34]:
+			var support := _box(shopfront, Vector3(0.09, 0.68, 0.09), Vector3(support_x, 2.43, 3.12), shop_trim)
+			support.name = "ShopfrontCanopySupport"
+		var display := _box(shopfront, Vector3(width * 0.58, 0.62, 0.055), Vector3(0.0, 2.0, 2.31), shop_glass)
+		display.name = "ShopfrontDisplayGlass"
+		var sign_panel := _box(shopfront, Vector3(width * 0.72, 0.48, 0.10), Vector3(0.0, 3.42, 2.46), shop_dark)
+		sign_panel.name = "ShopfrontSignPanel"
+		var shop_sign := Label3D.new()
+		shop_sign.name = "ShopfrontSign"
+		shop_sign.text = [
+			["REDE // VÉRTICE", "DADOS // VÉRTICE"],
+			["FORJA // PEÇAS", "SUCATA // FERRUGEM"],
+			["NÉBULA // MODA", "SINAL // NÉBULA"],
+			["MARÉ // OFICINA", "CAIS // SUPRIMENTOS"]
+		][["zone_a", "zone_b", "zone_c", "zone_d"].find(zone_id)][index]
+		shop_sign.font_size = 15
+		shop_sign.pixel_size = 0.0065
+		shop_sign.position = Vector3(0.0, 3.34, 2.53)
+		shop_sign.modulate = tint.lightened(0.28)
+		shop_sign.outline_size = 5
+		shopfront.add_child(shop_sign)
+		var sign_light := OmniLight3D.new()
+		sign_light.name = "ShopfrontSignLight"
+		sign_light.position = Vector3(0.0, 3.42, 2.9)
+		sign_light.light_color = tint
+		sign_light.light_energy = 0.32
+		sign_light.omni_range = 3.8
+		sign_light.shadow_enabled = false
+		shopfront.add_child(sign_light)
 		# Módulo de fachada habitada: janelas superiores, peitoris luminosos e
 		# unidades técnicas de cobertura variam a leitura dos edifícios sem colisões.
 		var facade_module := Node3D.new()
