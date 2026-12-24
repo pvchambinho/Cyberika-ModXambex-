@@ -34,12 +34,12 @@ func _run() -> void:
 	if animator.current_animation != "idle":
 		_fail("protagonista parado não selecionou idle")
 		return
-	player.velocity = Vector3(0.0, 0.0, -player.walk_speed)
+	player.velocity = Vector3(0.0, 0.0, -float(player.get("walk_speed")))
 	controller.call("_physics_process", 0.016)
 	if animator.current_animation != "walk":
 		_fail("movimento normal não selecionou walk")
 		return
-	player.velocity = Vector3(0.0, 0.0, -player.run_speed)
+	player.velocity = Vector3(0.0, 0.0, -float(player.get("run_speed")))
 	controller.call("_physics_process", 0.016)
 	if animator.current_animation != "run":
 		_fail("movimento acelerado não selecionou run")
