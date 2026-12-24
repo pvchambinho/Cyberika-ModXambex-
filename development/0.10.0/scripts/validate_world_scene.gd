@@ -1225,6 +1225,21 @@ func _run() -> void:
 	if float(raider.get("hit_stun_left")) <= 0.0 or int(raider.get("health")) != raider_health_before_interrupt - 2:
 		_fail("Interrupção à distância não aplicou hit-stun ou dano corretamente.")
 		return
+	# Remover o alvo durante a preparação também deve cancelar ambos os ataques.
+	var ranged_target := raider.get("target")
+	raider.set("combat_archetype", "technician")
+	raider.set("ranged_windup_left", 0.32)
+	raider.set("ranged_windup_damage", 8)
+	raider.set("ranged_windup_range", 14.0)
+	raider.call("_set_ranged_telegraph", true)
+	player.remove_from_group("player")
+	raider.set("target", null)
+	raider.call("_physics_process", 0.016)
+	if float(raider.get("ranged_windup_left")) != 0.0 or int(raider.get("ranged_windup_damage")) != 0 or is_instance_valid(raider.get("ranged_telegraph")):
+		_fail("Perda do alvo não cancelou o disparo especialista anunciado.")
+		return
+	player.add_to_group("player")
+	raider.set("target", ranged_target)
 	# Restaurar o raider-base para que as medições de recompensa continuem determinísticas.
 	raider.set("combat_archetype", "raider")
 	raider.set("health", raider_health_before_interrupt)
