@@ -49,6 +49,10 @@ func _run() -> void:
 	if animator.current_animation != "attack" or not bool(controller.get("attack_locked")):
 		_fail("ataque não acionou attack ou não bloqueou a transição")
 		return
+	controller.call("play_attack")
+	if animator.current_animation != "attack" or not bool(controller.get("attack_locked")):
+		_fail("ataque repetido interrompeu o estado de animação já ativo")
+		return
 	controller.call("_on_animation_finished", &"attack")
 	if bool(controller.get("attack_locked")):
 		_fail("fim da animação de ataque não liberou o controle")
