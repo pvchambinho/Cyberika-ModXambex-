@@ -508,6 +508,17 @@ func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -
 		var entrance := _box(building, Vector3(0.82, 1.72, 0.09), Vector3(0.0, 0.88, depth * 0.5 + 0.06), trim)
 		entrance.name = "BlockEntranceFrame"
 		_box(building, Vector3(0.62, 1.48, 0.055), Vector3(0.0, 0.84, depth * 0.5 + 0.12), glass)
+		# Marquise, montantes e unidades de climatização dão escala de rua às quadras.
+		var canopy := _box(building, Vector3(width * 0.48, 0.14, 0.78), Vector3(0.0, 1.92, depth * 0.5 + 0.38), glow)
+		canopy.name = "BlockEntranceCanopy"
+		for support_x in [-width * 0.21, width * 0.21]:
+			_box(building, Vector3(0.075, 0.58, 0.075), Vector3(support_x, 1.62, depth * 0.5 + 0.64), trim)
+		for window_index in range(2):
+			var window_x := -width * 0.27 if window_index == 0 else width * 0.27
+			var ac_unit := _box(building, Vector3(0.54, 0.30, 0.34), Vector3(window_x, height * 0.49, depth * 0.5 + 0.19), trim)
+			ac_unit.name = "BlockACUnit_%02d" % (window_index + 1)
+			for vent_index in range(3):
+				_box(building, Vector3(0.38, 0.025, 0.035), Vector3(window_x, height * 0.49 - 0.075 + float(vent_index) * 0.075, depth * 0.5 + 0.37), dark_concrete)
 		_box(building, Vector3(width * 0.72, 0.08, 0.24), Vector3(0.0, height + 0.25, 0.0), glow)
 		var sign := Label3D.new()
 		sign.name = "BlockFacadeSign"
