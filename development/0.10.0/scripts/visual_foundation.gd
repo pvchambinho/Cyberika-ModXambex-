@@ -386,6 +386,7 @@ func _build_continuous_world() -> void:
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
 		_build_zone_street_lighting(region, str(zone["id"]), zone["color"])
 		_build_zone_public_furniture(region, str(zone["id"]), zone["color"])
+		_build_zone_storm_drains(region, str(zone["id"]), zone["color"])
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
 		_build_zone_identity_totem(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 		_build_zone_signature_installation(region, str(zone["id"]), zone["color"])
@@ -1298,6 +1299,35 @@ func _build_zone_gate(parent: Node3D, faction_name: String, tint: Color) -> void
 	sign.outline_size = 8
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	parent.add_child(sign)
+
+
+func _build_zone_storm_drains(parent: Node3D, zone_id: String, tint: Color) -> void:
+	# Grelhas pluviais de passeio reforçam a infraestrutura urbana sem criar
+	# obstáculos nas rotas, nas áreas de combate ou nos pontos de busca.
+	var group := Node3D.new()
+	group.name = "StormDrainSet_" + zone_id
+	group.add_to_group("zone_storm_drain_sets")
+	group.set_meta("zone_id", zone_id)
+	parent.add_child(group)
+	var frame_mat := _mat(Color(0.075, 0.09, 0.11), 0.78, 0.42)
+	var grate_mat := _mat(Color(0.16, 0.19, 0.22), 0.86, 0.34)
+	var marker_mat := _mat(tint.darkened(0.12), 0.35, 0.38, tint * 0.28)
+	for index in range(2):
+		var drain := Node3D.new()
+		drain.name = "StormDrain_%02d" % (index + 1)
+		drain.position = Vector3(-9.0 if index == 0 else 9.0, 0.075, 15.0)
+		drain.add_to_group("zone_storm_drains")
+		drain.set_meta("zone_id", zone_id)
+		group.add_child(drain)
+		var frame := _box(drain, Vector3(1.72, 0.10, 0.78), Vector3.ZERO, frame_mat)
+		frame.name = "DrainFrame"
+		var inset := _box(drain, Vector3(1.48, 0.035, 0.56), Vector3(0.0, 0.065, 0.0), grate_mat)
+		inset.name = "DrainChannel"
+		for slot in range(7):
+			var bar := _box(drain, Vector3(0.055, 0.045, 0.52), Vector3(-0.62 + float(slot) * 0.205, 0.09, 0.0), frame_mat)
+			bar.name = "DrainGrateBar_%02d" % (slot + 1)
+		var marker := _box(drain, Vector3(0.20, 0.035, 0.10), Vector3(0.0, 0.095, 0.30), marker_mat)
+		marker.name = "DrainZoneMarker"
 
 
 func _build_zone_faction_banners(parent: Node3D, zone_id: String, faction_name: String, tint: Color) -> void:
