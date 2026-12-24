@@ -310,7 +310,7 @@ func _run() -> void:
 	if mobile_controls == null or modxambex_menu == null:
 		_fail("Controles móveis ou menu ModXambex não foram instanciados.")
 		return
-	var joystick := mobile_controls.find_child("MovementJoystick", true, false)
+	joystick = mobile_controls.find_child("MovementJoystick", true, false)
 	var interact_touch := mobile_controls.find_child("InteractButton", true, false) as Button
 	var attack_touch := mobile_controls.find_child("AttackButton", true, false) as Button
 	if joystick == null or joystick.size.x < 150.0 or joystick.size.y < 150.0 or interact_touch == null or attack_touch == null:
