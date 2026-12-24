@@ -598,6 +598,35 @@ func _run() -> void:
 					_fail("Abertura de ventilação ausente no painel técnico: " + streetscape_zone)
 					return
 		streetscape_zones[streetscape_zone] = true
+	# Duas grelhas pluviais por zona completam a infraestrutura dos passeios.
+	var drain_sets := get_tree().get_nodes_in_group("zone_storm_drain_sets")
+	var storm_drains := get_tree().get_nodes_in_group("zone_storm_drains")
+	var drain_zone_counts: Dictionary = {}
+	if drain_sets.size() != 4 or storm_drains.size() != 8:
+		_fail("Cada zona precisa de um conjunto com duas grelhas pluviais.")
+		return
+	for drain_set in drain_sets:
+		var drain_zone := str(drain_set.get_meta("zone_id", ""))
+		if not expected_zones.has(drain_zone) or drain_zone_counts.has(drain_zone) or drain_set.get_child_count() != 2:
+			_fail("Conjunto de drenagem ausente, duplicado ou incompleto: " + drain_zone)
+			return
+		for drain_index in range(2):
+			var drain := drain_set.get_node_or_null("StormDrain_%02d" % (drain_index + 1)) as Node3D
+			if drain == null or drain.get_meta("zone_id", "") != drain_zone:
+				_fail("Grelha pluvial sem identificação territorial: " + drain_zone)
+				return
+			if drain.get_node_or_null("DrainFrame") == null or drain.get_node_or_null("DrainChannel") == null or drain.get_node_or_null("DrainZoneMarker") == null:
+				_fail("Grelha pluvial sem moldura, canal ou marcador: " + drain_zone)
+				return
+			for bar_index in range(7):
+				if drain.get_node_or_null("DrainGrateBar_%02d" % (bar_index + 1)) == null:
+					_fail("Barra de grelha pluvial ausente: " + drain_zone)
+					return
+		drain_zone_counts[drain_zone] = true
+	for drain_zone in expected_zones:
+		if not drain_zone_counts.has(drain_zone):
+			_fail("Zona sem conjunto de drenagem pluvial: " + drain_zone)
+			return
 	# Cada distrito apresenta duas bandeiras com sigla e nome da facção.
 	var faction_banners := get_tree().get_nodes_in_group("zone_faction_banners")
 	var banner_counts: Dictionary = {}
