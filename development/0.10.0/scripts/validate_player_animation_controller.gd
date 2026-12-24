@@ -67,6 +67,15 @@ func _run() -> void:
 		_fail("retorno ao estado ativo não restaurou idle e liberou os bloqueios")
 		return
 
+	var combat := player.get_node_or_null("PlayerCombat")
+	if combat == null:
+		_fail("PlayerCombat ausente na cena do protagonista")
+		return
+	combat.call("_attack")
+	if animator.current_animation != "attack" or not bool(controller.get("attack_locked")):
+		_fail("ação real de combate não acionou a animação de ataque")
+		return
+
 	player.queue_free()
 	await process_frame
 	print("PLAYER_ANIMATION_CONTROLLER_OK: idle, walk, run, hit, death and recovery transitions.")
