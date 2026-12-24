@@ -112,9 +112,12 @@ func _run() -> void:
 		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(collider_zone) or collider_zones.has(collider_zone):
 			_fail("Colisão de terminal associada a zona inválida ou duplicada: " + collider_zone)
 			return
-		var collision_shape := terminal_collider.get_node_or_null("CollisionShape3D") as CollisionShape3D
-		if collision_shape == null or collision_shape.shape == null:
+		var collision_shape := terminal_collider.get_node_or_null("TerminalCollisionShape") as CollisionShape3D
+		if collision_shape == null or collision_shape.shape == null or not collision_shape.shape is BoxShape3D:
 			_fail("Terminal público sem forma de colisão válida: " + terminal_collider.name)
+			return
+		if not (collision_shape.shape as BoxShape3D).size.is_equal_approx(Vector3(0.72, 1.64, 0.68)):
+			_fail("Volume físico do terminal público diverge do modelo: " + terminal_collider.name)
 			return
 		collider_zones[collider_zone] = true
 	for collider_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
