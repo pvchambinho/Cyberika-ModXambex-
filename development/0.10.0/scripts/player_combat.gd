@@ -21,6 +21,9 @@ func _attack() -> void:
 	if bool(actor.get("is_dead")):
 		return
 	cooldown_left = attack_cooldown
+	var animation_controller := actor.get_node_or_null("AnimationController")
+	if is_instance_valid(animation_controller) and animation_controller.has_method("play_attack"):
+		animation_controller.call("play_attack")
 	var player_data: Dictionary = SaveManager.state.get("player", {})
 	var damage: int = int(player_data.get("weapon_damage", 28))
 	var weapon_id := str(player_data.get("equipped_weapon", "pistol_mk1"))
