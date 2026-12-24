@@ -34,9 +34,8 @@ func _ready() -> void:
 func _physics_process(_delta: float) -> void:
 	if not is_instance_valid(animator) or not is_instance_valid(actor):
 		return
-	if Input.is_action_just_pressed("attack") and animator.has_animation(attack_animation):
-		attack_locked = true
-		_play(attack_animation)
+	if Input.is_action_just_pressed("attack"):
+		play_attack()
 		return
 	if attack_locked or reaction_locked or death_locked:
 		return
@@ -61,6 +60,13 @@ func _play(clip: StringName) -> void:
 		return
 	current_clip = clip
 	animator.play(clip, 0.16)
+
+func play_attack() -> void:
+	if not is_instance_valid(animator) or death_locked or reaction_locked or not animator.has_animation(attack_animation):
+		return
+	attack_locked = true
+	current_clip = &""
+	_play(attack_animation)
 
 func play_hit() -> void:
 	if not is_instance_valid(animator) or death_locked or not animator.has_animation(hit_animation):
