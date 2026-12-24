@@ -564,6 +564,44 @@ func _build_zone_public_furniture(parent: Node3D, zone_id: String) -> void:
 		body.add_child(collision)
 		parent.add_child(body)
 
+
+	# Terminal público de orientação e serviços, separado dos assentos e lixeiras.
+	# A tela e o volume físico acompanham a identidade de cada território.
+	var terminal_scene: PackedScene = load("res://art/environment/street/public_terminal.glb")
+	if terminal_scene == null:
+		push_error("Terminal público territorial não foi importado.")
+	else:
+		var terminal := terminal_scene.instantiate() as Node3D
+		terminal.name = "ZonePublicTerminal_" + zone_id
+		terminal.position = Vector3(0.0, 0.0, 15.0)
+		terminal.scale = Vector3(0.72, 0.82, 0.72)
+		terminal.add_to_group("zone_public_information_terminals")
+		terminal.set_meta("zone_id", zone_id)
+		parent.add_child(terminal)
+		var screen_glow := _mat(tint.lightened(0.18), 0.2, 0.28, tint * 0.75)
+		var terminal_label := Label3D.new()
+		terminal_label.name = "ZoneTerminalLabel"
+		terminal_label.text = "REDE // " + zone_id.to_upper()
+		terminal_label.font_size = 12
+		terminal_label.pixel_size = 0.006
+		terminal_label.position = Vector3(0.0, 2.05, 0.43)
+		terminal_label.modulate = tint.lightened(0.25)
+		terminal_label.outline_size = 4
+		terminal.add_child(terminal_label)
+		var status_bar := _box(terminal, Vector3(0.42, 0.045, 0.035), Vector3(0.0, 1.72, 0.46), screen_glow)
+		status_bar.name = "ZoneTerminalStatusLight"
+		var terminal_body := StaticBody3D.new()
+		terminal_body.name = terminal.name + "_Collision"
+		terminal_body.position = terminal.position + Vector3(0.0, 0.82, 0.0)
+		terminal_body.add_to_group("zone_public_information_terminal_colliders")
+		terminal_body.set_meta("zone_id", zone_id)
+		var terminal_shape := BoxShape3D.new()
+		terminal_shape.size = Vector3(0.72, 1.64, 0.68)
+		var terminal_collision := CollisionShape3D.new()
+		terminal_collision.shape = terminal_shape
+		terminal_body.add_child(terminal_collision)
+		parent.add_child(terminal_body)
+
 func _build_zone_wayfinding(parent: Node3D, zone_id: String, zone_name: String, faction_name: String, tint: Color) -> void:
 	# Sinalização de orientação no acesso territorial, sem interferir nas rotas.
 	var wayfinding := Node3D.new()
