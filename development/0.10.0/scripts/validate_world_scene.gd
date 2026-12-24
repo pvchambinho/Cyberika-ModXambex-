@@ -305,7 +305,7 @@ func _run() -> void:
 			_fail("Balizador residencial possui componentes inesperados.")
 			return
 	# A cena Android precisa expor controles táteis reais ligados às Input Actions.
-	var mobile_controls := world.get_node_or_null("MobileControls")
+	mobile_controls = world.get_node_or_null("MobileControls")
 	var modxambex_menu := world.get_node_or_null("ModXambexMenu")
 	if mobile_controls == null or modxambex_menu == null:
 		_fail("Controles móveis ou menu ModXambex não foram instanciados.")
