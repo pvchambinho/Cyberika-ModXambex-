@@ -581,7 +581,8 @@ func _build_zone_public_furniture(parent: Node3D, zone_id: String) -> void:
 		var screen_glow := _mat(tint.lightened(0.18), 0.2, 0.28, tint * 0.75)
 		var terminal_label := Label3D.new()
 		terminal_label.name = "ZoneTerminalLabel"
-		terminal_label.text = "REDE // " + zone_id.to_upper()
+		var zone_display_names := {"zone_a": "NORTE", "zone_b": "LESTE", "zone_c": "SUL", "zone_d": "OESTE"}
+		terminal_label.text = "REDE PUBLICA\n" + str(zone_display_names.get(zone_id, zone_id.to_upper()))
 		terminal_label.font_size = 12
 		terminal_label.pixel_size = 0.006
 		terminal_label.position = Vector3(0.0, 2.05, 0.43)
