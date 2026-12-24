@@ -18,6 +18,7 @@ All assets in this folder are original procedural models generated with Blender 
 
 - Um terminal público de informação em cada zona territorial, com identificação luminosa própria e volume de colisão independente; os quatro terminais reutilizam o GLB modular `public_terminal.glb`.
 - Dois postes urbanos `street_lamp.glb` por zona territorial, com iluminação OmniLight3D calibrada por identidade cromática e colisores físicos independentes; a validação confere oito instâncias distribuídas entre as quatro zonas.
+- Duas fachadas comerciais por zona, com toldos, vitrines, painéis e letreiros iluminados com identidade de cada facção; os elementos são decorativos e não inventam serviços ou pontos de interação.
 
 ## Generation and validation
 Run `build_street_assets.py` with Blender in background mode. The `build-street-assets.yml` workflow validates GLB headers and file sizes before committing generated files. The Godot validation workflow imports every GLB, checks mesh bounds and material surfaces, then instantiates the street scene and verifies prop collision bodies.
@@ -27,4 +28,4 @@ The models and procedural streetscape props are production assets for the curren
 
 ## Poste urbano modular
 
-O asset original `street_lamp.glb` foi acrescentado ao pipeline. O modelo contém base ancorada, mastro modular com acoplamentos, porta de manutenção, braço de sustentação e luminária LED protegida. A geração é feita por Blender no mesmo workflow dos módulos de rua; a validação Godot verifica importação, malha, dimensões e superfícies com materiais. A existência do GLB não significa que o poste já esteja distribuído no mapa jogável nem que sua iluminação tenha sido medida em Android físico.
+O asset original `street_lamp.glb` foi acrescentado ao pipeline. O modelo contém base ancorada, mastro modular com acoplamentos, porta de manutenção, braço de sustentação e luminária LED protegida. A geração é feita por Blender no mesmo workflow dos módulos de rua; a validação Godot verifica importação, malha, dimensões e superfícies com materiais. As oito instâncias estão distribuídas nas quatro zonas e são verificadas pela validação da cena; a intensidade visual ainda depende de avaliação em aparelho Android físico.
