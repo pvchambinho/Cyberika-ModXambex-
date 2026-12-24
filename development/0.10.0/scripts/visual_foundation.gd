@@ -871,6 +871,25 @@ func _build_zone_landmark(parent: Node3D, zone_id: String, zone_name: String, ti
 		shop_sign.modulate = tint.lightened(0.28)
 		shop_sign.outline_size = 5
 		shopfront.add_child(shop_sign)
+		# Vitrine com produtos cenográficos diferentes por território; não são
+		# itens compráveis nem pontos de interação, apenas leitura comercial.
+		var display_shelf := _box(shopfront, Vector3(width * 0.48, 0.075, 0.28), Vector3(0.0, 1.72, 2.08), shop_dark)
+		display_shelf.name = "ShopfrontDisplayShelf"
+		var product_primary := _mat(tint.lightened(0.08), 0.18, 0.38)
+		var product_secondary := _mat(Color(0.72, 0.48, 0.25), 0.12, 0.48)
+		var product_dark := _mat(Color(0.035, 0.045, 0.065), 0.52, 0.32)
+		for product_index in range(3):
+			var product_position := Vector3(-0.48 + float(product_index) * 0.48, 1.98, 2.10)
+			var product: MeshInstance3D
+			if zone_id == "zone_a":
+				product = _box(shopfront, Vector3(0.28, 0.34, 0.22), product_position, product_primary if product_index != 1 else product_dark)
+			elif zone_id == "zone_b":
+				product = _cylinder(shopfront, 0.13, 0.34, product_position, product_secondary if product_index == 1 else product_dark)
+			elif zone_id == "zone_c":
+				product = _box(shopfront, Vector3(0.22, 0.38, 0.16), product_position, product_primary)
+			else:
+				product = _cylinder(shopfront, 0.16, 0.28, product_position, product_primary if product_index == 0 else product_secondary)
+			product.name = "ShopfrontDisplayProduct_%02d" % (product_index + 1)
 		var sign_light := OmniLight3D.new()
 		sign_light.name = "ShopfrontSignLight"
 		sign_light.position = Vector3(0.0, 3.42, 2.9)
