@@ -65,6 +65,26 @@ func _run() -> void:
 	if zone_block_buildings.size() != 16 or zone_block_colliders.size() != 16:
 		_fail("As quatro zonas precisam de quatro edifícios de quadra, cada um com colisão própria.")
 		return
+	# Cada território recebe um banco e uma lixeira com colisores próprios.
+	var zone_furniture := get_tree().get_nodes_in_group("zone_public_furniture")
+	var zone_furniture_colliders := get_tree().get_nodes_in_group("zone_public_furniture_colliders")
+	if zone_furniture.size() != 8 or zone_furniture_colliders.size() != 8:
+		_fail("As quatro zonas precisam de um banco e uma lixeira, ambos com colisão própria.")
+		return
+	var furniture_counts: Dictionary = {}
+	for furniture in zone_furniture:
+		var furniture_zone := str(furniture.get_meta("zone_id", ""))
+		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(furniture_zone):
+			_fail("Mobiliário público associado a território desconhecido: " + furniture_zone)
+			return
+		if furniture.get_child_count() == 0 or not ["ZoneBench_", "ZoneBin_"].any(func(prefix): return furniture.name.begins_with(prefix)):
+			_fail("Mobiliário territorial sem malha ou identificação esperada: " + furniture.name)
+			return
+		furniture_counts[furniture_zone] = int(furniture_counts.get(furniture_zone, 0)) + 1
+	for furniture_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		if int(furniture_counts.get(furniture_zone, 0)) != 2:
+			_fail("Cada zona precisa de exatamente dois elementos de mobiliário público: " + furniture_zone)
+			return
 	var block_counts: Dictionary = {}
 	for block_building in zone_block_buildings:
 		var block_zone := str(block_building.get_meta("zone_id", ""))
