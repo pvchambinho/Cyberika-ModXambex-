@@ -384,7 +384,7 @@ func _build_continuous_world() -> void:
 		_build_zone_block_buildings(region, str(zone["id"]), zone["color"])
 		_build_zone_faction_banners(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
-		_build_zone_public_furniture(region, str(zone["id"]))
+		_build_zone_public_furniture(region, str(zone["id"]), zone["color"])
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
 		_build_zone_identity_totem(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 		_build_zone_signature_installation(region, str(zone["id"]), zone["color"])
@@ -533,7 +533,7 @@ func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -
 
 
 
-func _build_zone_public_furniture(parent: Node3D, zone_id: String) -> void:
+func _build_zone_public_furniture(parent: Node3D, zone_id: String, tint: Color) -> void:
 	# Bancos e lixeiras modulares completam a escala de rua de cada território.
 	# Os dois elementos ficam na borda sul da quadra, fora do corredor de entrada.
 	var placements := [
