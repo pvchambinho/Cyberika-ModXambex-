@@ -91,6 +91,28 @@ func _run() -> void:
 		_fail("O analógico virtual não libera as ações ao retornar ao centro.")
 		return
 	print("WORLD_TEST_STAGE: mobile controls and movement mapping validated")
+	# Exercise responsive HUD layout at a common Android portrait resolution.
+	var hud: Node = hud_nodes[0]
+	hud.call("_layout_for_viewport", Vector2(393.0, 873.0))
+	if minimap.visible:
+		_fail("O minimapa deve ficar oculto em viewport móvel estreita.")
+		return
+	if (hud.get("status_panel") as Control).size.x > 361.0:
+		_fail("O painel de status excede a largura útil do celular.")
+		return
+	if (hud.get("inventory_panel") as Control).position != (hud.get("mission_panel") as Control).position:
+		_fail("Painéis móveis sobrepostos precisam compartilhar a mesma âncora para alternância exclusiva.")
+		return
+	for button_name in ["InteractButton", "AttackButton", "RunButton"]:
+		var mobile_button := mobile_controls.get_node(button_name) as Control
+		if mobile_button.custom_minimum_size.x < 56.0 or mobile_button.custom_minimum_size.y < 56.0:
+			_fail("Controle móvel abaixo do alvo mínimo de toque após layout responsivo: " + button_name)
+			return
+	hud.call("_layout_for_viewport", Vector2(1280.0, 720.0))
+	if not minimap.visible or minimap.position != Vector2(1106.0, 18.0):
+		_fail("O minimapa deve retornar à posição desktop ao ampliar a viewport.")
+		return
+	print("WORLD_TEST_STAGE: responsive HUD validated at mobile and desktop sizes")
 	print("WORLD_TEST_STAGE: world instantiated")
 	var street_lamps := get_tree().get_nodes_in_group("street_lamps")
 	if street_lamps.size() != 4:
