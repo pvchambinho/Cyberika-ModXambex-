@@ -48,6 +48,22 @@ func _run() -> void:
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().physics_frame
+	var player_nodes := get_tree().get_nodes_in_group("player_character")
+	if player_nodes.size() != 1:
+		_fail("A cena principal precisa registrar exatamente um protagonista para os sistemas de navegação.")
+		return
+	var hud_nodes := get_tree().get_nodes_in_group("game_hud")
+	if hud_nodes.size() != 1:
+		_fail("A cena principal precisa instanciar exatamente uma HUD de campanha.")
+		return
+	var minimap := hud_nodes[0].get_node_or_null("WorldMiniMap")
+	if minimap == null or minimap.get("tracked_player") != player_nodes[0]:
+		_fail("O minimapa precisa estar integrado à HUD e acompanhar o protagonista ativo.")
+		return
+	if (minimap as Control).custom_minimum_size != Vector2(156.0, 156.0):
+		_fail("O minimapa precisa manter dimensões mínimas consistentes.")
+		return
+	print("WORLD_TEST_STAGE: minimap linked to player")
 	print("WORLD_TEST_STAGE: world instantiated")
 	var street_lamps := get_tree().get_nodes_in_group("street_lamps")
 	if street_lamps.size() != 4:
