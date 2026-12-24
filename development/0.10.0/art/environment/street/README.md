@@ -20,6 +20,8 @@ All assets in this folder are original procedural models generated with Blender 
 - Dois postes urbanos `street_lamp.glb` por zona territorial, com iluminação OmniLight3D calibrada por identidade cromática e colisores físicos independentes; a validação confere oito instâncias distribuídas entre as quatro zonas.
 - Duas fachadas comerciais por zona, com toldos, vitrines, painéis e letreiros iluminados com identidade de cada facção; os elementos são decorativos e não inventam serviços ou pontos de interação.
 
+- Os 16 módulos arquitetônicos das quatro zonas recebem marquises sobre as entradas, suportes metálicos e duas unidades externas de climatização com grelhas por fachada; a validação da cena verifica esses componentes em cada quadra.
+
 ## Generation and validation
 Run `build_street_assets.py` with Blender in background mode. The `build-street-assets.yml` workflow validates GLB headers and file sizes before committing generated files. The Godot validation workflow imports every GLB, checks mesh bounds and material surfaces, then instantiates the street scene and verifies prop collision bodies.
 
