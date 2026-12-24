@@ -105,10 +105,6 @@ func _run() -> void:
 
 	# Dano recebido também deve atravessar o controlador de vida real, persistir
 	# e acionar hit/death, em vez de validar apenas chamadas visuais isoladas.
-	player.call("apply_damage", 1)
-	if animator.current_animation != "hit" or not bool(controller.get("reaction_locked")):
-		_fail("dano real recebido não acionou a animação hit")
-		return
 	var save_manager := root.get_node_or_null("SaveManager")
 	if not is_instance_valid(save_manager):
 		_fail("SaveManager ausente no teste de dano recebido")
@@ -117,9 +113,25 @@ func _run() -> void:
 	var player_data: Dictionary = save_state.get("player", {})
 	var armor := int(player_data.get("armor_level", 0))
 	var max_hp := maxi(1, int(player_data.get("max_hp", 100)))
+	var hp_before_hit := int(player_data.get("hp", max_hp))
+	player.call("apply_damage", 1)
+	if animator.current_animation != "hit" or not bool(controller.get("reaction_locked")):
+		_fail("dano real recebido não acionou a animação hit")
+		return
+	player_data = (save_manager.get("state") as Dictionary).get("player", {})
+	if int(player_data.get("hp", hp_before_hit)) >= hp_before_hit:
+		_fail("dano recebido não reduziu nem persistiu a vida do protagonista")
+		return
+	if bool(player_data.get("death_pending", false)):
+		_fail("dano não letal marcou indevidamente a derrota como pendente")
+		return
 	player.call("apply_damage", max_hp + armor + 1)
 	if animator.current_animation != "death" or not bool(controller.get("death_locked")) or not bool(player.get("is_dead")):
 		_fail("dano letal real não acionou a animação death ou não registrou derrota")
+		return
+	player_data = (save_manager.get("state") as Dictionary).get("player", {})
+	if int(player_data.get("hp", 1)) != 0 or not bool(player_data.get("death_pending", false)):
+		_fail("derrota não persistiu HP zero e death_pending no save")
 		return
 
 	player.queue_free()
