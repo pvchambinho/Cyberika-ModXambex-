@@ -129,7 +129,7 @@ func _run() -> void:
 			_fail("Terminal público ausente na zona: " + terminal_zone)
 			return
 	# Cada território deve receber dois postes originais com luz e colisão física.
-	var zone_street_lamps := get_tree().get_nodes_in_group("zone_zone_street_lamps")
+	var zone_street_lamps := get_tree().get_nodes_in_group("zone_street_lamps")
 	var street_lamp_colliders := get_tree().get_nodes_in_group("zone_street_lamp_colliders")
 	if zone_street_lamps.size() != 8 or street_lamp_colliders.size() != 8:
 		_fail("As quatro zonas precisam de dois postes urbanos iluminados e colisores próprios.")
