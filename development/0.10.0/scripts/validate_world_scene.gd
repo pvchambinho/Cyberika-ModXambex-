@@ -1234,6 +1234,7 @@ func _run() -> void:
 	raider.set("ranged_windup_range", 14.0)
 	raider.call("_set_ranged_telegraph", true)
 	player.remove_from_group("player")
+	player.remove_from_group("player_character")
 	raider.set("target", null)
 	raider.call("_physics_process", 0.016)
 	if float(raider.get("ranged_windup_left")) != 0.0 or int(raider.get("ranged_windup_damage")) != 0 or is_instance_valid(raider.get("ranged_telegraph")):
@@ -1249,6 +1250,7 @@ func _run() -> void:
 		_fail("Perda do alvo não cancelou o ataque corpo a corpo anunciado.")
 		return
 	player.add_to_group("player")
+	player.add_to_group("player_character")
 	raider.set("target", ranged_target)
 	# Restaurar o raider-base para que as medições de recompensa continuem determinísticas.
 	raider.set("combat_archetype", "raider")
