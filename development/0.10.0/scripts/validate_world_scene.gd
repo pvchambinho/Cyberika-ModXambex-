@@ -98,10 +98,29 @@ func _run() -> void:
 		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(terminal_zone) or terminal_zones.has(terminal_zone):
 			_fail("Terminal público associado a zona inválida ou duplicada: " + terminal_zone)
 			return
-		if terminal.get_node_or_null("ZoneTerminalLabel") == null or terminal.get_node_or_null("ZoneTerminalStatusLight") == null:
+		var terminal_label := terminal.get_node_or_null("ZoneTerminalLabel") as Label3D
+		if terminal_label == null or terminal.get_node_or_null("ZoneTerminalStatusLight") == null:
 			_fail("Terminal público sem identificação visual ou indicador de estado: " + terminal.name)
 			return
+		if terminal_label.text.is_empty() or terminal.find_children("*", "MeshInstance3D", true, false).is_empty():
+			_fail("Terminal público sem texto de zona ou malha importada: " + terminal.name)
+			return
 		terminal_zones[terminal_zone] = true
+	var collider_zones: Dictionary = {}
+	for terminal_collider in zone_terminal_colliders:
+		var collider_zone := str(terminal_collider.get_meta("zone_id", ""))
+		if not ["zone_a", "zone_b", "zone_c", "zone_d"].has(collider_zone) or collider_zones.has(collider_zone):
+			_fail("Colisão de terminal associada a zona inválida ou duplicada: " + collider_zone)
+			return
+		var collision_shape := terminal_collider.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if collision_shape == null or collision_shape.shape == null:
+			_fail("Terminal público sem forma de colisão válida: " + terminal_collider.name)
+			return
+		collider_zones[collider_zone] = true
+	for collider_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
+		if not collider_zones.has(collider_zone):
+			_fail("Colisão de terminal ausente na zona: " + collider_zone)
+			return
 	for terminal_zone in ["zone_a", "zone_b", "zone_c", "zone_d"]:
 		if not terminal_zones.has(terminal_zone):
 			_fail("Terminal público ausente na zona: " + terminal_zone)
