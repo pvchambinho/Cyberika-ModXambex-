@@ -113,12 +113,17 @@ func _physics_process(delta: float) -> void:
 		if not candidates.is_empty():
 			target = candidates[0] as CharacterBody3D
 	if not is_instance_valid(target):
-		# Um alvo removido durante a antecipação cancela o golpe com segurança.
+		# Um alvo removido durante a antecipação cancela qualquer ataque anunciado.
 		if melee_windup_left > 0.0:
 			melee_windup_left = 0.0
 			melee_windup_damage = 0
 			melee_windup_range = 0.0
 			_set_melee_telegraph(false)
+		if ranged_windup_left > 0.0:
+			ranged_windup_left = 0.0
+			ranged_windup_damage = 0
+			ranged_windup_range = 0.0
+			_set_ranged_telegraph(false)
 		velocity = Vector3.ZERO
 		move_and_slide()
 		return
