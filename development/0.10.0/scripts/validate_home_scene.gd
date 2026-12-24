@@ -20,6 +20,17 @@ func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
+	# Cada execução de integração precisa começar com save isolado e válido.
+	# Sem XDG_DATA_HOME próprio, outros testes do mesmo job podem deixar um
+	# save de derrota/corrupção no diretório global do Godot e contaminar o teste.
+	for save_path in ["user://tobias_city_save.json", "user://tobias_city_save.bak", "user://tobias_city_save.tmp"]:
+		var absolute_path := ProjectSettings.globalize_path(save_path)
+		if FileAccess.file_exists(save_path):
+			var remove_result := DirAccess.remove_absolute(absolute_path)
+			if remove_result != OK:
+				_fail("Não foi possível limpar o save isolado do teste residencial: " + save_path)
+				return
+	SaveManager.new_game()
 	var packed: PackedScene = load("res://scenes/home_interior.tscn")
 	if packed == null:
 		_fail("Não foi possível carregar a cena da residência.")
@@ -71,6 +82,10 @@ func _run() -> void:
 		_fail("Controlador não conseguiu reproduzir a animação attack do protagonista.")
 		return
 	SaveManager.new_game()
+	# A cena pode ter restaurado um estado de derrota carregado no _ready.
+	# O teste de dano começa explicitamente com protagonista vivo e animação livre.
+	player.set("is_dead", false)
+	animation_controller.call("play_idle")
 	player.call("apply_damage", 10)
 	if player_animator.current_animation != "hit":
 		_fail("Dano recebido não acionou a animação hit do protagonista.")
