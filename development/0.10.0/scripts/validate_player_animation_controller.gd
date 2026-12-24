@@ -109,7 +109,12 @@ func _run() -> void:
 	if animator.current_animation != "hit" or not bool(controller.get("reaction_locked")):
 		_fail("dano real recebido não acionou a animação hit")
 		return
-	var player_data: Dictionary = SaveManager.state.get("player", {})
+	var save_manager := root.get_node_or_null("SaveManager")
+	if not is_instance_valid(save_manager):
+		_fail("SaveManager ausente no teste de dano recebido")
+		return
+	var save_state: Dictionary = save_manager.get("state")
+	var player_data: Dictionary = save_state.get("player", {})
 	var armor := int(player_data.get("armor_level", 0))
 	var max_hp := maxi(1, int(player_data.get("max_hp", 100)))
 	player.call("apply_damage", max_hp + armor + 1)
