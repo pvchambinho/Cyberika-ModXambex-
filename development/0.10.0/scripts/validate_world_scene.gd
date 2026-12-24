@@ -1213,6 +1213,7 @@ func _run() -> void:
 		_fail("Interrupção corpo a corpo não aplicou hit-stun ou dano corretamente.")
 		return
 	# Repetir a mesma garantia para os especialistas de longo alcance.
+	raider.set("hit_stun_left", 0.0)
 	raider.set("combat_archetype", "technician")
 	raider.set("ranged_windup_left", 0.32)
 	raider.set("ranged_windup_damage", 8)
@@ -1226,7 +1227,7 @@ func _run() -> void:
 		_fail("Interrupção à distância não aplicou hit-stun ou dano corretamente.")
 		return
 	# Remover o alvo durante a preparação também deve cancelar ambos os ataques.
-	var ranged_target := raider.get("target")
+	var ranged_target: CharacterBody3D = raider.get("target") as CharacterBody3D
 	raider.set("combat_archetype", "technician")
 	raider.set("ranged_windup_left", 0.32)
 	raider.set("ranged_windup_damage", 8)
