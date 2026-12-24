@@ -130,6 +130,10 @@ jobs:
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_player_asset.gd
 
+      - name: Validate protagonist animation controller state transitions
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_player_animation_controller.gd
+
       - name: Prepare software OpenGL renderer for Raider glyph validation
         run: |
           apt-get update
