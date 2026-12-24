@@ -97,7 +97,7 @@ func _run() -> void:
 	if minimap.visible:
 		_fail("O minimapa deve ficar oculto em viewport móvel estreita.")
 		return
-	if ( (hud.get("status_panel") as Control).custom_minimum_size.x > 361.0:
+	if (hud.get("status_panel") as Control).custom_minimum_size.x > 361.0:
 		_fail("O painel de status excede a largura útil do celular.")
 		return
 	if (hud.get("inventory_panel") as Control).position != (hud.get("mission_panel") as Control).position:
