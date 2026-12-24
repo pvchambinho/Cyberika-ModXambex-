@@ -179,6 +179,9 @@ func _run() -> void:
 		if block_building.get_node_or_null("BlockEntranceFrame") == null or block_building.get_node_or_null("BlockFacadeSign") == null or block_building.get_node_or_null(block_building.name + "_Collision") == null:
 			_fail("Módulo de quadra sem entrada, identificação ou colisão: " + block_building.name)
 			return
+		if block_building.get_node_or_null("BlockEntranceCanopy") == null or block_building.get_node_or_null("BlockACUnit_01") == null or block_building.get_node_or_null("BlockACUnit_02") == null:
+			_fail("Módulo de quadra sem marquise ou unidades de climatização: " + block_building.name)
+			return
 		if block_building.find_children("*", "MeshInstance3D", true, false).size() < 9:
 			_fail("Fachada de quadra sem densidade mínima de detalhes: " + block_building.name)
 			return
