@@ -1,6 +1,68 @@
 extends CanvasLayer
 ## HUD de campanha original: vida, nível, moedas e inventário persistente.
 
+class WorldMiniMap extends Control:
+	var tracked_player: Node3D
+	var redraw_elapsed := 0.0
+
+	func _ready() -> void:
+		custom_minimum_size = Vector2(156.0, 156.0)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 15
+
+	func _process(delta: float) -> void:
+		redraw_elapsed += delta
+		if redraw_elapsed >= 0.12:
+			redraw_elapsed = 0.0
+			queue_redraw()
+
+	func _map_point(world_x: float, world_z: float, bounds: Rect2) -> Vector2:
+		return Vector2(
+			bounds.position.x + ((world_x + 75.0) / 150.0) * bounds.size.x,
+			bounds.position.y + ((world_z + 75.0) / 150.0) * bounds.size.y
+		)
+
+	func _draw() -> void:
+		var frame := Rect2(Vector2.ZERO, size)
+		draw_rect(frame, Color(0.012, 0.025, 0.045, 0.92), true)
+		draw_rect(frame, Color(0.20, 0.72, 0.9, 0.92), false, 2.0)
+		var map_bounds := Rect2(Vector2(8.0, 8.0), size - Vector2(16.0, 16.0))
+		var zone_data := [
+			{ "x": 0.0, "z": -50.0, "color": Color(0.16, 0.48, 0.68, 0.62), "label": "N" },
+			{ "x": 50.0, "z": 0.0, "color": Color(0.66, 0.34, 0.18, 0.62), "label": "L" },
+			{ "x": 0.0, "z": 50.0, "color": Color(0.42, 0.28, 0.68, 0.62), "label": "S" },
+			{ "x": -50.0, "z": 0.0, "color": Color(0.12, 0.48, 0.4, 0.62), "label": "O" }
+		]
+		for zone in zone_data:
+			var top_left := _map_point(float(zone["x"]) - 17.0, float(zone["z"]) - 17.0, map_bounds)
+			var bottom_right := _map_point(float(zone["x"]) + 17.0, float(zone["z"]) + 17.0, map_bounds)
+			draw_rect(Rect2(top_left, bottom_right - top_left), zone["color"], true)
+		var center_a := _map_point(-14.0, -14.0, map_bounds)
+		var center_b := _map_point(14.0, 14.0, map_bounds)
+		draw_rect(Rect2(center_a, center_b - center_a), Color(0.28, 0.42, 0.52, 0.9), true)
+		var road_left := _map_point(-4.5, -75.0, map_bounds)
+		var road_right := _map_point(4.5, 75.0, map_bounds)
+		draw_rect(Rect2(road_left, road_right - road_left), Color(0.045, 0.075, 0.1, 1.0), true)
+		var cross_top := _map_point(-75.0, -4.5, map_bounds)
+		var cross_bottom := _map_point(75.0, 4.5, map_bounds)
+		draw_rect(Rect2(cross_top, cross_bottom - cross_top), Color(0.045, 0.075, 0.1, 1.0), true)
+		var font := get_theme_default_font()
+		if font != null:
+			draw_string(font, _map_point(-5.0, 2.0, map_bounds), "CENTRO", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(0.9, 0.96, 1.0))
+			draw_string(font, _map_point(-2.0, -56.0, map_bounds), "N", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.72, 0.9, 1.0))
+			draw_string(font, _map_point(44.0, -2.0, map_bounds), "L", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(1.0, 0.78, 0.6))
+			draw_string(font, _map_point(-2.0, 56.0, map_bounds), "S", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.84, 0.74, 1.0))
+			draw_string(font, _map_point(-56.0, -2.0, map_bounds), "O", HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color(0.66, 0.94, 0.84))
+		if is_instance_valid(tracked_player):
+			var player_position := tracked_player.global_position
+			var marker := _map_point(player_position.x, player_position.z, map_bounds)
+			marker.x = clampf(marker.x, map_bounds.position.x + 3.0, map_bounds.end.x - 3.0)
+			marker.y = clampf(marker.y, map_bounds.position.y + 3.0, map_bounds.end.y - 3.0)
+			draw_circle(marker, 5.0, Color(0.98, 0.94, 0.62, 1.0))
+			draw_arc(marker, 7.0, 0.0, TAU, 24, Color(0.98, 0.94, 0.62, 0.95), 1.5, true)
+
+
+var minimap: WorldMiniMap
 var hp_bar: ProgressBar
 var hp_label: Label
 var progression_label: Label
@@ -39,6 +101,7 @@ func _ready() -> void:
 	add_to_group("game_hud")
 	_load_catalog()
 	_build_hud()
+	_build_minimap()
 	_build_mission_tracker()
 	_refresh_stats()
 	_refresh_mission_tracker()
@@ -89,6 +152,11 @@ func _layout_for_viewport(viewport_size: Vector2) -> void:
 		economy_panel.custom_minimum_size = Vector2(330.0, desktop_economy_height)
 		economy_scroll.custom_minimum_size = Vector2(0.0, maxf(72.0, desktop_economy_height - 32.0))
 		death_panel.custom_minimum_size = Vector2(320.0, 250.0)
+	if is_instance_valid(minimap):
+		minimap.visible = viewport_size.x >= 720.0
+		if minimap.visible:
+			minimap.position = Vector2(viewport_size.x - 174.0, 18.0)
+			minimap.size = Vector2(156.0, 156.0)
 	var service_button_count := maxi(1, service_access_row.get_child_count())
 	var service_button_width := service_access_row.custom_minimum_size.x / float(service_button_count)
 	var service_font_size := int(clampf(service_button_width * 0.2, 8.0, 12.0))
@@ -105,6 +173,14 @@ func _process(delta: float) -> void:
 	if mission_refresh_elapsed >= 0.5:
 		mission_refresh_elapsed = 0.0
 		_refresh_mission_tracker()
+
+	
+func _build_minimap() -> void:
+	minimap = WorldMiniMap.new()
+	minimap.name = "WorldMiniMap"
+	minimap.tracked_player = get_tree().get_first_node_in_group("player_character") as Node3D
+	add_child(minimap)
+	minimap.visible = get_viewport().get_visible_rect().size.x >= 720.0
 
 func _load_catalog() -> void:
 	var file := FileAccess.open("res://data/items/item_catalog.json", FileAccess.READ)
