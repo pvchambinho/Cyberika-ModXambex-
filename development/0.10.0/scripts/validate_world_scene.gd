@@ -64,6 +64,33 @@ func _run() -> void:
 		_fail("O minimapa precisa manter dimensões mínimas consistentes.")
 		return
 	print("WORLD_TEST_STAGE: minimap linked to player")
+	var mobile_control_layers := get_tree().get_nodes_in_group("mobile_controls")
+	if mobile_control_layers.size() != 1:
+		_fail("A cena principal precisa instanciar exatamente uma camada de controles táteis.")
+		return
+	var mobile_controls: Node = mobile_control_layers[0]
+	var joystick := mobile_controls.get_node_or_null("MovementJoystick")
+	if joystick == null or not joystick is Control:
+		_fail("O analógico virtual de movimento está ausente.")
+		return
+	for required_button in ["InteractButton", "AttackButton", "RunButton"]:
+		var action_button := mobile_controls.get_node_or_null(required_button) as Button
+		if action_button == null or action_button.custom_minimum_size.x < 56.0 or action_button.custom_minimum_size.y < 56.0:
+			_fail("Botão tátil ausente ou pequeno demais para uso em celular: " + required_button)
+			return
+	mobile_controls.call("_set_move_vector", Vector2(1.0, 0.0))
+	if not Input.is_action_pressed("move_right"):
+		_fail("O analógico virtual não transmite movimento para a direita.")
+		return
+	mobile_controls.call("_set_move_vector", Vector2(-1.0, 0.0))
+	if not Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right"):
+		_fail("O analógico virtual não atualiza corretamente a troca de direção.")
+		return
+	mobile_controls.call("_set_move_vector", Vector2.ZERO)
+	if Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right"):
+		_fail("O analógico virtual não libera as ações ao retornar ao centro.")
+		return
+	print("WORLD_TEST_STAGE: mobile controls and movement mapping validated")
 	print("WORLD_TEST_STAGE: world instantiated")
 	var street_lamps := get_tree().get_nodes_in_group("street_lamps")
 	if street_lamps.size() != 4:
