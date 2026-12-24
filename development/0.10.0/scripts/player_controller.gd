@@ -19,6 +19,7 @@ var home_scene_path := "res://scenes/home_interior.tscn"
 var home_scene_transition_override: Callable
 
 func _ready() -> void:
+	add_to_group("player_character")
 	var saved_player: Dictionary = SaveManager.state.get("player", {})
 	if saved_player.get("scene_id", "") == scene_id:
 		global_position = SaveManager.get_player_position()
