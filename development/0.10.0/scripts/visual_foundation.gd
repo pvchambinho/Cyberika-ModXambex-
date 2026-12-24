@@ -384,6 +384,7 @@ func _build_continuous_world() -> void:
 		_build_zone_block_buildings(region, str(zone["id"]), zone["color"])
 		_build_zone_faction_banners(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
+		_build_zone_public_furniture(region, str(zone["id"]))
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
 		_build_zone_identity_totem(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 		_build_zone_signature_installation(region, str(zone["id"]), zone["color"])
@@ -530,6 +531,38 @@ func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -
 		collision_body.add_child(collision)
 		building.add_child(collision_body)
 
+
+
+func _build_zone_public_furniture(parent: Node3D, zone_id: String) -> void:
+	# Bancos e lixeiras modulares completam a escala de rua de cada território.
+	# Os dois elementos ficam na borda sul da quadra, fora do corredor de entrada.
+	var placements := [
+		{"asset": "res://art/environment/street/street_bench.glb", "name": "ZoneBench", "position": Vector3(-5.0, 0.0, 15.0), "scale": Vector3(1.15, 1.0, 1.0), "collision": Vector3(2.0, 1.15, 0.85)},
+		{"asset": "res://art/environment/street/street_bin.glb", "name": "ZoneBin", "position": Vector3(5.0, 0.0, 15.0), "scale": Vector3(0.9, 1.0, 0.9), "collision": Vector3(0.85, 1.35, 0.85)}
+	]
+	for placement in placements:
+		var packed: PackedScene = load(str(placement["asset"]))
+		if packed == null:
+			push_error("Mobiliário territorial não foi importado: " + str(placement["asset"]))
+			continue
+		var prop := packed.instantiate() as Node3D
+		prop.name = "%s_%s" % [str(placement["name"]), zone_id]
+		prop.position = placement["position"]
+		prop.scale = placement["scale"]
+		prop.add_to_group("zone_public_furniture")
+		prop.set_meta("zone_id", zone_id)
+		parent.add_child(prop)
+		var body := StaticBody3D.new()
+		body.name = prop.name + "_Collision"
+		body.position = prop.position + Vector3(0.0, float(placement["collision"].y) * 0.5, 0.0)
+		body.add_to_group("zone_public_furniture_colliders")
+		body.set_meta("zone_id", zone_id)
+		var shape := BoxShape3D.new()
+		shape.size = placement["collision"]
+		var collision := CollisionShape3D.new()
+		collision.shape = shape
+		body.add_child(collision)
+		parent.add_child(body)
 
 func _build_zone_wayfinding(parent: Node3D, zone_id: String, zone_name: String, faction_name: String, tint: Color) -> void:
 	# Sinalização de orientação no acesso territorial, sem interferir nas rotas.
