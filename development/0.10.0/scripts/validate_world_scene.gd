@@ -1239,6 +1239,15 @@ func _run() -> void:
 	if float(raider.get("ranged_windup_left")) != 0.0 or int(raider.get("ranged_windup_damage")) != 0 or is_instance_valid(raider.get("ranged_telegraph")):
 		_fail("Perda do alvo não cancelou o disparo especialista anunciado.")
 		return
+	# A mesma perda de alvo deve limpar a preparação corpo a corpo.
+	raider.set("melee_windup_left", 0.28)
+	raider.set("melee_windup_damage", 8)
+	raider.set("melee_windup_range", 1.45)
+	raider.call("_set_melee_telegraph", true)
+	raider.call("_physics_process", 0.016)
+	if float(raider.get("melee_windup_left")) != 0.0 or int(raider.get("melee_windup_damage")) != 0 or is_instance_valid(raider.get("melee_telegraph")):
+		_fail("Perda do alvo não cancelou o ataque corpo a corpo anunciado.")
+		return
 	player.add_to_group("player")
 	raider.set("target", ranged_target)
 	# Restaurar o raider-base para que as medições de recompensa continuem determinísticas.
