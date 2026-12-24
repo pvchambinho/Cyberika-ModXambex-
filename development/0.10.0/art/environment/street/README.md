@@ -17,6 +17,7 @@ All assets in this folder are original procedural models generated with Blender 
 - `LagoaResidential` — a fachada residencial recebe marquise sombreada na entrada, placa legível `LAGOA DA PORTA`, dois vasos de baixa manutenção, caixa de medição de energia e seis módulos fotovoltaicos no telhado; o tanque d'água existente é preservado. Os novos elementos são integrados ao GLB da residência e permanecem como decoração arquitetônica, sem criar novos pontos de interação. A fachada também inclui tubulação externa de águas pluviais, placas discretas de identificação dos pavimentos e floreiras lineares nas varandas; os detalhes permanecem dentro do volume visual existente e não alteram a circulação.
 
 - Um terminal público de informação em cada zona territorial, com identificação luminosa própria e volume de colisão independente; os quatro terminais reutilizam o GLB modular `public_terminal.glb`.
+- Dois postes urbanos `street_lamp.glb` por zona territorial, com iluminação OmniLight3D calibrada por identidade cromática e colisores físicos independentes; a validação confere oito instâncias distribuídas entre as quatro zonas.
 
 ## Generation and validation
 Run `build_street_assets.py` with Blender in background mode. The `build-street-assets.yml` workflow validates GLB headers and file sizes before committing generated files. The Godot validation workflow imports every GLB, checks mesh bounds and material surfaces, then instantiates the street scene and verifies prop collision bodies.
