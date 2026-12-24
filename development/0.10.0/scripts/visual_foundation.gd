@@ -599,8 +599,11 @@ func _build_zone_public_furniture(parent: Node3D, zone_id: String, tint: Color) 
 		var terminal_shape := BoxShape3D.new()
 		terminal_shape.size = Vector3(0.72, 1.64, 0.68)
 		var terminal_collision := CollisionShape3D.new()
+		terminal_collision.name = "TerminalCollisionShape"
 		terminal_collision.shape = terminal_shape
 		terminal_body.add_child(terminal_collision)
+		if terminal_collision.shape == null:
+			push_error("Forma física do terminal público não foi configurada: " + zone_id)
 		parent.add_child(terminal_body)
 
 func _build_zone_wayfinding(parent: Node3D, zone_id: String, zone_name: String, faction_name: String, tint: Color) -> void:
