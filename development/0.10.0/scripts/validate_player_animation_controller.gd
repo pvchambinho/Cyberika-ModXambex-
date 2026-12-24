@@ -45,6 +45,15 @@ func _run() -> void:
 		_fail("movimento acelerado não selecionou run")
 		return
 
+	controller.call("play_attack")
+	if animator.current_animation != "attack" or not bool(controller.get("attack_locked")):
+		_fail("ataque não acionou attack ou não bloqueou a transição")
+		return
+	controller.call("_on_animation_finished", &"attack")
+	if bool(controller.get("attack_locked")):
+		_fail("fim da animação de ataque não liberou o controle")
+		return
+
 	controller.call("play_hit")
 	if animator.current_animation != "hit" or not bool(controller.get("reaction_locked")):
 		_fail("dano recebido não acionou hit ou não bloqueou a transição")
