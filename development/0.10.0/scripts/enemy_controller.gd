@@ -99,21 +99,13 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 18.0 * delta
 	else:
 		velocity.y = 0.0
-	# Um impacto interrompe brevemente a ação atual, dando leitura visual ao dano
-	# e impedindo que o inimigo ataque enquanto reproduz a reação de acerto.
-	if hit_stun_left > 0.0:
-		hit_stun_left = maxf(0.0, hit_stun_left - delta)
-		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 8.0)
-		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 8.0)
-		_play("hit")
-		move_and_slide()
-		return
+	# Resolver a validade do alvo antes do hit-stun: perder o jogador durante
+	# uma preparação deve cancelar o ataque imediatamente, mesmo sob interrupção.
 	if not is_instance_valid(target):
 		var candidates := get_tree().get_nodes_in_group("player")
 		if not candidates.is_empty():
 			target = candidates[0] as CharacterBody3D
 	if not is_instance_valid(target):
-		# Um alvo removido durante a antecipação cancela qualquer ataque anunciado.
 		if melee_windup_left > 0.0:
 			melee_windup_left = 0.0
 			melee_windup_damage = 0
@@ -125,6 +117,15 @@ func _physics_process(delta: float) -> void:
 			ranged_windup_range = 0.0
 			_set_ranged_telegraph(false)
 		velocity = Vector3.ZERO
+		move_and_slide()
+		return
+	# Um impacto interrompe brevemente a ação atual, dando leitura visual ao dano
+	# e impedindo que o inimigo ataque enquanto reproduz a reação de acerto.
+	if hit_stun_left > 0.0:
+		hit_stun_left = maxf(0.0, hit_stun_left - delta)
+		velocity.x = move_toward(velocity.x, 0.0, move_speed * delta * 8.0)
+		velocity.z = move_toward(velocity.z, 0.0, move_speed * delta * 8.0)
+		_play("hit")
 		move_and_slide()
 		return
 	if melee_windup_left > 0.0:
