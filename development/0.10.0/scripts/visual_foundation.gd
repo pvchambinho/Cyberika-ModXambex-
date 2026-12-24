@@ -384,6 +384,7 @@ func _build_continuous_world() -> void:
 		_build_zone_block_buildings(region, str(zone["id"]), zone["color"])
 		_build_zone_faction_banners(region, str(zone["id"]), str(zone["faction"]), zone["color"])
 		_build_zone_streetscape(region, str(zone["id"]), zone["color"])
+		_build_zone_street_lighting(region, str(zone["id"]), zone["color"])
 		_build_zone_public_furniture(region, str(zone["id"]), zone["color"])
 		_build_zone_wayfinding(region, str(zone["id"]), str(zone["name"]), str(zone["faction"]), zone["color"])
 		_build_zone_identity_totem(region, str(zone["id"]), str(zone["faction"]), zone["color"])
@@ -605,6 +606,49 @@ func _build_zone_public_furniture(parent: Node3D, zone_id: String, tint: Color) 
 		if terminal_collision.shape == null:
 			push_error("Forma física do terminal público não foi configurada: " + zone_id)
 		parent.add_child(terminal_body)
+
+func _build_zone_street_lighting(parent: Node3D, zone_id: String, tint: Color) -> void:
+	# Dois postes urbanos originais iluminam as bordas laterais de cada território.
+	# A distribuição evita os corredores centrais e mantém colisões independentes.
+	var lamp_scene: PackedScene = load("res://art/environment/street/street_lamp.glb")
+	if lamp_scene == null:
+		push_error("Poste urbano modular não foi importado: " + zone_id)
+		return
+	var lighting := Node3D.new()
+	lighting.name = "StreetLighting_" + zone_id
+	lighting.add_to_group("zone_street_lighting")
+	lighting.set_meta("zone_id", zone_id)
+	parent.add_child(lighting)
+	var anchors := [Vector3(-15.0, 0.0, 0.0), Vector3(15.0, 0.0, 0.0)]
+	for index in range(anchors.size()):
+		var lamp := lamp_scene.instantiate() as Node3D
+		lamp.name = "StreetLamp_%s_%02d" % [zone_id, index + 1]
+		lamp.position = anchors[index]
+		lamp.scale = Vector3(0.82, 0.82, 0.82)
+		lamp.add_to_group("zone_street_lamps")
+		lamp.set_meta("zone_id", zone_id)
+		lighting.add_child(lamp)
+		var fixture_light := OmniLight3D.new()
+		fixture_light.name = "StreetLampLight"
+		fixture_light.position = Vector3(0.0, 4.15, 0.0)
+		fixture_light.light_color = tint.lightened(0.22)
+		fixture_light.light_energy = 0.72
+		fixture_light.omni_range = 9.0
+		fixture_light.omni_attenuation = 1.35
+		lamp.add_child(fixture_light)
+		var lamp_body := StaticBody3D.new()
+		lamp_body.name = "StreetLampCollision"
+		lamp_body.position = Vector3(0.0, 1.9, 0.0)
+		lamp_body.add_to_group("zone_street_lamp_colliders")
+		lamp_body.set_meta("zone_id", zone_id)
+		var lamp_shape := BoxShape3D.new()
+		lamp_shape.size = Vector3(0.58, 3.8, 0.58)
+		var lamp_collision := CollisionShape3D.new()
+		lamp_collision.name = "LampCollisionShape"
+		lamp_collision.shape = lamp_shape
+		lamp_body.add_child(lamp_collision)
+		lamp.add_child(lamp_body)
+
 
 func _build_zone_wayfinding(parent: Node3D, zone_id: String, zone_name: String, faction_name: String, tint: Color) -> void:
 	# Sinalização de orientação no acesso territorial, sem interferir nas rotas.
