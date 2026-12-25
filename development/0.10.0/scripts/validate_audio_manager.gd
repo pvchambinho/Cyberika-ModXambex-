@@ -1,5 +1,5 @@
 extends SceneTree
-## Valida buses independentes, controles, persistência real e cue sintetizado original.
+## Valida trilha ambiente original em loop, buses independentes, controles, persistência e cue sintetizado.
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -13,6 +13,20 @@ func _run() -> void:
 	var manager: Node = manager_script.new()
 	root.add_child(manager)
 	await process_frame
+	var music_player := manager.get("_music_player") as AudioStreamPlayer
+	if music_player == null or not music_player.playing or not music_player.stream is AudioStreamWAV:
+		_fail("trilha ambiente original não iniciou automaticamente")
+		return
+	var ambient_stream := music_player.stream as AudioStreamWAV
+	if ambient_stream.mix_rate != 11025 or not ambient_stream.stereo:
+		_fail("trilha ambiente precisa manter taxa de 11025 Hz e estéreo")
+		return
+	if ambient_stream.loop_mode != AudioStreamWAV.LOOP_FORWARD or ambient_stream.loop_end <= 0:
+		_fail("trilha ambiente não está configurada para loop contínuo")
+		return
+	if ambient_stream.data.size() < 11025 * 12 * 4:
+		_fail("trilha ambiente está incompleta ou curta demais")
+		return
 	for bus_name in ["Master", "Music", "SFX", "UI"]:
 		if AudioServer.get_bus_index(bus_name) == -1:
 			_fail("bus de áudio ausente: " + bus_name)
@@ -89,7 +103,7 @@ func _run() -> void:
 	restored_manager.call("set_volume", "SFX", 0.85)
 	restored_manager.call("set_volume", "UI", 0.9)
 	restored_manager.call("set_volume", "Master", 1.0)
-	print("AUDIO_MANAGER_OK: buses, independent levels, mute, disk persistence and original UI cue.")
+	print("AUDIO_MANAGER_OK: original looping ambient music, buses, independent levels, mute, disk persistence and original UI cue.")
 	quit(0)
 
 
