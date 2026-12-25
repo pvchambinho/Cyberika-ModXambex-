@@ -192,8 +192,8 @@ func _make_original_ui_tone() -> AudioStreamWAV:
 func _make_original_ambient_music() -> AudioStreamWAV:
 	# Camada ambiente original e procedural: 12 s, estéreo, em loop contínuo.
 	# As frequências-base completam ciclos inteiros no intervalo para evitar estalos no loop.
-	const ambient_rate := 11025
-	const ambient_seconds := 12.0
+	var ambient_rate := 11025
+	var ambient_seconds := 12.0
 	var frames := int(ambient_rate * ambient_seconds)
 	var pcm := PackedByteArray()
 	pcm.resize(frames * 4)
