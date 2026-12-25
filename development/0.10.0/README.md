@@ -16,7 +16,7 @@ Projeto Godot 4.3 independente para a reconstrução 3D isométrica. Esta branch
 - HUD com painéis acessíveis para Mercado, Oficina, Clínica, inventário, contratos e backups.
 - Contatos graybox interativos de Maya (mercado), Dr. Ícaro (clínica) e Razor (quadro de contratos).
 - Painel do Jogo do Anjo com pontuação, ranking local simulado, metas semanais, histórico e loja exclusiva.
-- Gerenciador inicial de áudio com buses Master/Music/SFX/UI, volumes independentes persistidos, mute global, transição de trilha por stream e feedback original sintetizado para a interface; coberto por regressão automatizada.
+- Gerenciador de áudio com buses Master/Music/SFX/UI, volumes independentes persistidos, mute global, trilha ambiente original procedural estéreo de 12 segundos em loop com fade-in, pool polifônico de efeitos e feedback original sintetizado para a interface; coberto por regressão automatizada.
 - CI para validação Godot e exportação Android de prévia visual.
 
 ## Limites conhecidos
