@@ -29,6 +29,7 @@ func _ready() -> void:
 	for player_index in range(SFX_POOL_SIZE):
 		_sfx_players.append(_make_player("SfxPlayer_%02d" % (player_index + 1), BUS_SFX))
 	_ui_player = _make_player("UiPlayer", BUS_UI)
+	play_music(_make_original_ambient_music(), 1.8)
 
 
 func _ensure_buses() -> void:
@@ -184,5 +185,36 @@ func _make_original_ui_tone() -> AudioStreamWAV:
 	stream.format = AudioStreamWAV.FORMAT_16_BITS
 	stream.mix_rate = SAMPLE_RATE
 	stream.stereo = false
+	stream.data = pcm
+	return stream
+
+
+func _make_original_ambient_music() -> AudioStreamWAV:
+	# Camada ambiente original e procedural: 12 s, estéreo, em loop contínuo.
+	# As frequências-base completam ciclos inteiros no intervalo para evitar estalos no loop.
+	const ambient_rate := 11025
+	const ambient_seconds := 12.0
+	var frames := int(ambient_rate * ambient_seconds)
+	var pcm := PackedByteArray()
+	pcm.resize(frames * 4)
+	for frame in range(frames):
+		var time := float(frame) / float(ambient_rate)
+		var slow_breath := 0.88 + 0.12 * sin(TAU * time / ambient_seconds)
+		var distant_pulse := 0.5 + 0.5 * sin(TAU * time / 6.0)
+		var bass := sin(TAU * 55.0 * time) * 0.105
+		var fifth := sin(TAU * 82.5 * time + 0.18) * 0.052
+		var octave := sin(TAU * 110.0 * time + 0.42) * 0.026
+		var high_halo := sin(TAU * 165.0 * time + 0.7) * 0.018
+		var left_sample := (bass + fifth + octave + high_halo) * slow_breath
+		var right_sample := (bass * 0.96 + fifth * 1.04 + octave * 0.9 + high_halo * 1.08) * (0.9 + 0.1 * distant_pulse)
+		pcm.encode_s16(frame * 4, int(round(clampf(left_sample, -1.0, 1.0) * 32767.0)))
+		pcm.encode_s16(frame * 4 + 2, int(round(clampf(right_sample, -1.0, 1.0) * 32767.0)))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = ambient_rate
+	stream.stereo = true
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = frames
 	stream.data = pcm
 	return stream
