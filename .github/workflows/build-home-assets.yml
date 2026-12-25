@@ -2,14 +2,14 @@ name: Build original Tobias City home furniture
 
 on:
   push:
-    branches: [ development/0.10.0-visual-world-apartment ]
+    branches: [ development/0.10.1-full-gameplay-integration ]
     paths:
       - 'development/0.10.0/art/environment/home/build_home_furniture.py'
   workflow_dispatch:
 
 concurrency:
   group: tobias-city-home-assets-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -23,7 +23,7 @@ jobs:
       - name: Checkout production branch
         uses: actions/checkout@v4
         with:
-          ref: development/0.10.0-visual-world-apartment
+          ref: development/0.10.1-full-gameplay-integration
           fetch-depth: 0
 
       - name: Install Blender
@@ -55,9 +55,9 @@ jobs:
           else
             git commit -m "Generate original Lagoa da Porta home furniture GLB"
             for attempt in 1 2 3 4 5; do
-              git fetch origin development/0.10.0-visual-world-apartment
-              git rebase origin/development/0.10.0-visual-world-apartment
-              if git push origin HEAD:development/0.10.0-visual-world-apartment; then
+              git fetch origin development/0.10.1-full-gameplay-integration
+              git rebase origin/development/0.10.1-full-gameplay-integration
+              if git push origin HEAD:development/0.10.1-full-gameplay-integration; then
                 exit 0
               fi
               echo "Branch moved during push; retrying rebase ($attempt/5)."
@@ -70,4 +70,4 @@ jobs:
       - name: Dispatch full Godot validation
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run validate-0.10.0.yml --ref development/0.10.0-visual-world-apartment
+        run: gh workflow run validate-0.10.0.yml --ref development/0.10.1-full-gameplay-integration

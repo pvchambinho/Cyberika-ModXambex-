@@ -22,10 +22,10 @@ Usar nomes estáveis e sem espaços para facilitar retargeting:
 Clips mínimos:
 - `idle` — integrado ao controlador.
 - `walk` — integrado ao controlador.
-- `run` — presente no GLB; integração de seleção pendente.
+- `run` — seleção integrada quando a velocidade supera o limite de caminhada.
 - `attack` — presente no GLB; seleção visual integrada ao controlador.
-- `hit` — presente no GLB; reação ainda pendente.
-- `death` — presente no GLB; reação ainda pendente.
+- `hit` — reação integrada ao receber dano não fatal.
+- `death` — reação integrada ao entrar em estado de derrota; `idle` retorna ao reviver.
 
 Adicionar `interact`, `dodge` e animações específicas de armas em iterações posteriores. Importar os clips no AnimationPlayer/AnimationTree; evitar lógica de animação baseada em deslocar vértices por script.
 
@@ -33,14 +33,14 @@ Adicionar `interact`, `dodge` e animações específicas de armas em iterações
 
 1. `player.glb` está em `art/characters/player/player.glb` e é carregado em `scenes/player.tscn` sob `VisualRoot`.
 2. `CharacterBody3D`, cápsula de colisão e `player_controller.gd` permanecem independentes da malha.
-3. `player_animation_controller.gd` seleciona `idle`, `walk` e `attack`; `run`, `hit` e `death` ainda precisam de integração e testes específicos.
-4. A validação automatizada confirma a presença de rig e dos seis clips, mas a inspeção visual em dispositivo Android ainda está pendente.
+3. `player_animation_controller.gd` seleciona `idle`, `walk` e `run` conforme a velocidade; `attack`, `hit` e `death` são tratados como ações de execução única. A corrida também possui entrada por teclado e controle tátil no Android.
+4. A validação automatizada confirma a presença de rig e dos seis clips; os workflows da integração de corrida/animações precisam concluir, e a inspeção visual em dispositivo Android continua pendente.
 5. Conferir escala, pivô, orientação, sombras, materiais e legibilidade em resolução real de celular.
 
 ## Estado atual e próximos passos
 
 - GLB original integrado; modelo com 27 partes de malha, rig humano e seis clips de animação conforme validação automatizada.
-- A primeira versão é low-poly estilizada e ainda precisa de mais detalhe de rosto, cabelo, roupas, materiais e acessórios para alcançar a meta de acabamento.
+- A primeira versão é low-poly estilizada e ainda precisa de mais detalhe de rosto, cabelo, roupas, materiais e acessórios para alcançar a meta de acabamento.\n- A integração de corrida e os estados de animação está implementada no controlador; falta conferir a leitura visual das transições e deformações em execução real.
 - Validar a aparência e a performance em Android antes de considerar o modelo final.
 
 ## Critérios de aceite

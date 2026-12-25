@@ -7,6 +7,7 @@ const TEMP_PATH := "user://tobias_city_save.tmp"
 const BACKUP_PATH := "user://tobias_city_save.bak"
 const LEGACY_BACKUP_PATH := "user://tobias_city_save.0.9.3.bak"
 const SAVE_VERSION := 2
+const MAX_ITEM_QUANTITY := 9223372036854775807
 
 var state: Dictionary = {}
 var save_write_blocked := false
@@ -36,6 +37,8 @@ func _default_state() -> Dictionary:
 			],
 			"equipped_weapon": "pistol_mk1",
 			"weapon_damage": 28,
+			"weapon_range": 14.0,
+			"equipped_armor": "",
 			"armor_level": 0,
 			"level": 1,
 			"experience": 0,
@@ -57,6 +60,7 @@ func _default_state() -> Dictionary:
 			"mission_complete": false,
 			"razor_reward_claimed": false
 		},
+		"premium_pass": {"season_id": "TOBIAS-01", "xp": 0, "level": 0, "premium_unlocked": false, "claimed_free": [], "claimed_premium": []},
 		"angel_game": {
 			"points": 0,
 			"shared_points": 0,
@@ -73,17 +77,28 @@ func _default_state() -> Dictionary:
 
 func _merge_defaults(target: Dictionary, defaults: Dictionary) -> void:
 	for key in defaults:
-		if not target.has(key):
-			var value = defaults[key]
-			target[key] = value.duplicate(true) if value is Dictionary or value is Array else value
-		elif target[key] is Dictionary and defaults[key] is Dictionary:
-			_merge_defaults(target[key], defaults[key])
+		var default_value: Variant = defaults[key]
+		if not target.has(key) or not _save_value_type_compatible(target[key], default_value):
+			target[key] = default_value.duplicate(true) if default_value is Dictionary or default_value is Array else default_value
+		elif target[key] is Dictionary and default_value is Dictionary:
+			_merge_defaults(target[key], default_value)
+
+func _save_value_type_compatible(value: Variant, default_value: Variant) -> bool:
+	var value_type := typeof(value)
+	var default_type := typeof(default_value)
+	# JSON numeric values may be decoded as either int or float. Both are
+	# compatible with numeric defaults; strings and containers are not.
+	var value_is_number := value_type == TYPE_INT or value_type == TYPE_FLOAT
+	var default_is_number := default_type == TYPE_INT or default_type == TYPE_FLOAT
+	if value_is_number and default_is_number:
+		return true
+	return value_type == default_type
 
 func load_game() -> bool:
 	save_write_blocked = false
 	if not FileAccess.file_exists(SAVE_PATH):
 		if FileAccess.file_exists(BACKUP_PATH):
-			if _load_from_path(BACKUP_PATH):
+			if _restore_from_backup():
 				return true
 			new_game()
 			save_write_blocked = true
@@ -93,12 +108,48 @@ func load_game() -> bool:
 	if _load_from_path(SAVE_PATH):
 		return true
 	push_warning("SaveManager: tentando recuperar o backup.")
-	if FileAccess.file_exists(BACKUP_PATH) and _load_from_path(BACKUP_PATH):
+	if FileAccess.file_exists(BACKUP_PATH) and _restore_from_backup():
 		return true
 	# Never replace an unreadable or unsupported existing save with a fresh game.
 	new_game()
 	save_write_blocked = true
 	return false
+
+func _restore_from_backup() -> bool:
+	if not _load_from_path(BACKUP_PATH):
+		return false
+	# Promote the verified backup back to the primary path while retaining the
+	# backup itself. If repair fails, keep the loaded state but block writes so
+	# a later save cannot rotate a corrupt primary over the only good backup.
+	var backup_file := FileAccess.open(BACKUP_PATH, FileAccess.READ)
+	if backup_file == null:
+		save_write_blocked = true
+		push_error("SaveManager: backup foi lido, mas não pôde ser reaberto para restauração.")
+		return true
+	var backup_text := backup_file.get_as_text()
+	backup_file.close()
+	var temp_file := FileAccess.open(TEMP_PATH, FileAccess.WRITE)
+	if temp_file == null:
+		save_write_blocked = true
+		push_error("SaveManager: não foi possível preparar a restauração do backup.")
+		return true
+	temp_file.store_string(backup_text)
+	temp_file.flush()
+	temp_file.close()
+	var save_abs := ProjectSettings.globalize_path(SAVE_PATH)
+	var temp_abs := ProjectSettings.globalize_path(TEMP_PATH)
+	if FileAccess.file_exists(SAVE_PATH):
+		var remove_result := DirAccess.remove_absolute(save_abs)
+		if remove_result != OK:
+			DirAccess.remove_absolute(temp_abs)
+			save_write_blocked = true
+			push_error("SaveManager: não foi possível substituir o arquivo corrompido pelo backup.")
+			return true
+	var restore_result := DirAccess.rename_absolute(temp_abs, save_abs)
+	if restore_result != OK:
+		save_write_blocked = true
+		push_error("SaveManager: backup carregado, mas a restauração do arquivo principal falhou.")
+	return true
 
 func _load_from_path(path: String) -> bool:
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -159,6 +210,7 @@ func _migrate_legacy_093(legacy: Dictionary) -> Dictionary:
 	player["equipped_weapon"] = str(legacy.get("equipped_weapon", player["equipped_weapon"]))
 	player["weapon_damage"] = 42 if player["equipped_weapon"] == "pistol_mk2" else int(player.get("weapon_damage", 28))
 	player["armor_level"] = maxi(0, int(legacy.get("armor_level", player["armor_level"])))
+	player["equipped_armor"] = "legacy_armor" if int(player["armor_level"]) > 0 else ""
 	player["level"] = clampi(int(legacy.get("level", player["level"])), 1, 999)
 	player["experience"] = clampi(int(legacy.get("xp", player["experience"])), 0, 999999)
 	player["kills"] = maxi(0, int(legacy.get("kills", player["kills"])))
@@ -219,7 +271,7 @@ func _migrate_legacy_inventory(raw_inventory: Variant) -> Array:
 
 func save_game() -> bool:
 	if save_write_blocked:
-		push_error("SaveManager: gravação bloqueada para proteger um salvamento existente que não pôde ser lido.")
+		push_warning("SaveManager: gravação bloqueada para proteger um salvamento existente que não pôde ser lido.")
 		return false
 	if state.is_empty():
 		new_game()
@@ -232,26 +284,44 @@ func save_game() -> bool:
 	file.store_string(JSON.stringify(state, "\t"))
 	file.flush()
 	file.close()
+	if not _verify_temporary_save():
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEMP_PATH))
+		push_error("SaveManager: arquivo temporário não passou na verificação; salvamento anterior preservado.")
+		return false
 
 	var save_abs := ProjectSettings.globalize_path(SAVE_PATH)
 	var temp_abs := ProjectSettings.globalize_path(TEMP_PATH)
 	var backup_abs := ProjectSettings.globalize_path(BACKUP_PATH)
-	if FileAccess.file_exists(BACKUP_PATH):
-		DirAccess.remove_absolute(backup_abs)
 	if FileAccess.file_exists(SAVE_PATH):
+		if FileAccess.file_exists(BACKUP_PATH):
+			var remove_backup_result := DirAccess.remove_absolute(backup_abs)
+			if remove_backup_result != OK:
+				push_error("SaveManager: não foi possível substituir o backup anterior.")
+				return false
 		var backup_result := DirAccess.rename_absolute(save_abs, backup_abs)
 		if backup_result != OK:
 			push_error("SaveManager: não foi possível proteger o salvamento anterior.")
 			return false
 	var write_result := DirAccess.rename_absolute(temp_abs, save_abs)
 	if write_result != OK:
-		if FileAccess.file_exists(BACKUP_PATH):
+		if FileAccess.file_exists(BACKUP_PATH) and not FileAccess.file_exists(SAVE_PATH):
 			DirAccess.rename_absolute(backup_abs, save_abs)
 		push_error("SaveManager: falha ao concluir a gravação.")
 		return false
-	if FileAccess.file_exists(BACKUP_PATH):
-		DirAccess.remove_absolute(backup_abs)
+	# Keep the previous valid save as the recovery backup after a successful write.
 	return true
+
+func _verify_temporary_save() -> bool:
+	var temp_file := FileAccess.open(TEMP_PATH, FileAccess.READ)
+	if temp_file == null:
+		return false
+	var parser := JSON.new()
+	var parse_result := parser.parse(temp_file.get_as_text())
+	temp_file.close()
+	if parse_result != OK or not parser.data is Dictionary:
+		return false
+	var candidate: Dictionary = parser.data
+	return int(candidate.get("save_version", -1)) == SAVE_VERSION and candidate.get("player", null) is Dictionary
 
 func set_player_transform(scene_id: String, position: Vector3, rotation_y: float) -> void:
 	if state.is_empty():
@@ -288,7 +358,10 @@ func store_home_item(item_id: String, quantity: int = 1) -> bool:
 	var storage: Array = home.get("storage", [])
 	for item in storage:
 		if item is Dictionary and item.get("id", "") == item_id:
-			item["quantity"] = int(item.get("quantity", 0)) + quantity
+			var available := int(item.get("quantity", 0))
+			if available <= 0 or available > MAX_ITEM_QUANTITY or quantity > MAX_ITEM_QUANTITY - available:
+				return false
+			item["quantity"] = available + quantity
 			home["storage"] = storage
 			state["home"] = home
 			return true
@@ -309,7 +382,7 @@ func take_home_item(item_id: String, quantity: int = 1) -> bool:
 		var item = storage[index]
 		if item is Dictionary and item.get("id", "") == item_id:
 			var available := int(item.get("quantity", 0))
-			if available < quantity:
+			if available <= 0 or available > MAX_ITEM_QUANTITY or available < quantity:
 				return false
 			available -= quantity
 			if available == 0:
@@ -335,7 +408,10 @@ func add_inventory_item(item_id: String, quantity: int = 1) -> bool:
 	var inventory: Array = player.get("inventory", [])
 	for item in inventory:
 		if item is Dictionary and item.get("id", "") == item_id:
-			item["quantity"] = int(item.get("quantity", 0)) + quantity
+			var available := int(item.get("quantity", 0))
+			if available <= 0 or available > MAX_ITEM_QUANTITY or quantity > MAX_ITEM_QUANTITY - available:
+				return false
+			item["quantity"] = available + quantity
 			player["inventory"] = inventory
 			state["player"] = player
 			return true
@@ -353,7 +429,7 @@ func remove_inventory_item(item_id: String, quantity: int = 1) -> bool:
 		var item = inventory[index]
 		if item is Dictionary and item.get("id", "") == item_id:
 			var available := int(item.get("quantity", 0))
-			if available < quantity:
+			if available <= 0 or available > MAX_ITEM_QUANTITY or available < quantity:
 				return false
 			available -= quantity
 			if available == 0:
@@ -373,13 +449,29 @@ func get_inventory_quantity(item_id: String) -> int:
 	return 0
 
 func deposit_inventory_item(item_id: String, quantity: int = 1) -> bool:
-	if get_inventory_quantity(item_id) < quantity:
+	if quantity <= 0 or get_inventory_quantity(item_id) < quantity:
 		return false
+	var previous_state: Dictionary = state.duplicate(true)
 	if not store_home_item(item_id, quantity):
 		return false
-	return remove_inventory_item(item_id, quantity)
+	if not remove_inventory_item(item_id, quantity):
+		state = previous_state
+		return false
+	if save_game():
+		return true
+	state = previous_state
+	return false
 
 func withdraw_home_item(item_id: String, quantity: int = 1) -> bool:
+	if quantity <= 0:
+		return false
+	var previous_state: Dictionary = state.duplicate(true)
 	if not take_home_item(item_id, quantity):
 		return false
-	return add_inventory_item(item_id, quantity)
+	if not add_inventory_item(item_id, quantity):
+		state = previous_state
+		return false
+	if save_game():
+		return true
+	state = previous_state
+	return false

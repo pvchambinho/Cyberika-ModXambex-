@@ -21,11 +21,17 @@ func _initialize() -> void:
 		_fail("GLB importou MeshInstance3D sem recursos de malha.")
 		return
 	var animator := animators[0] as AnimationPlayer
+	var validated_clips := 0
 	for clip in ["idle", "walk", "run", "attack", "hit", "death"]:
 		if not animator.has_animation(clip):
 			_fail("Clip de animação ausente: " + clip)
 			return
-	print("PLAYER_ASSET_OK: %d/%d valid meshes, %d skeletons, idle/walk/attack." % [valid_meshes, meshes.size(), skeletons.size()])
+		var animation: Animation = animator.get_animation(clip)
+		if animation == null or animation.length <= 0.0 or animation.get_track_count() == 0:
+			_fail("Clip sem duração ou trilhas animadas válidas: " + clip)
+			return
+		validated_clips += 1
+	print("PLAYER_ASSET_OK: %d/%d valid meshes, %d skeletons, %d clips with duration and tracks." % [valid_meshes, meshes.size(), skeletons.size(), validated_clips])
 	model.queue_free()
 	await process_frame
 	quit(0)

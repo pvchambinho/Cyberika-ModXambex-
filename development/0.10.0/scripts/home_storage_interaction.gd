@@ -63,8 +63,9 @@ func _build_panel() -> void:
 	panel.anchor_top = 0.5
 	panel.anchor_bottom = 0.5
 	panel.position = Vector2(-230, -220)
-	panel.custom_minimum_size = Vector2(460, 440)
 	panel.add_theme_stylebox_override("panel", _panel_style())
+	get_viewport().size_changed.connect(_fit_panel_to_viewport)
+	_fit_panel_to_viewport()
 	layer.add_child(panel)
 	var margin := MarginContainer.new()
 	margin.add_theme_constant_override("margin_left", 16)
@@ -93,6 +94,17 @@ func _build_panel() -> void:
 	close.pressed.connect(func() -> void: panel.visible = false)
 	stack.add_child(close)
 	panel.visible = false
+
+func _fit_panel_to_viewport() -> void:
+	if not is_instance_valid(panel):
+		return
+	var viewport_size := get_viewport().get_visible_rect().size
+	var panel_size := Vector2(
+		maxf(1.0, minf(460.0, viewport_size.x - 32.0)),
+		maxf(1.0, minf(440.0, viewport_size.y - 64.0))
+	)
+	panel.custom_minimum_size = panel_size
+	panel.position = -panel_size * 0.5
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
@@ -148,12 +160,10 @@ func _deposit(item_id: String, quantity: int) -> void:
 	if not SaveManager.deposit_inventory_item(item_id, quantity):
 		status_label.text = "Não foi possível guardar este item."
 		return
-	SaveManager.save_game()
 	_refresh_panel()
 
 func _withdraw(item_id: String, quantity: int) -> void:
 	if not SaveManager.withdraw_home_item(item_id, quantity):
 		status_label.text = "Não foi possível retirar este item."
 		return
-	SaveManager.save_game()
 	_refresh_panel()

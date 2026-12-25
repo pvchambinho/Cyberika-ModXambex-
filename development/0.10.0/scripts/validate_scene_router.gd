@@ -10,6 +10,9 @@ func _initialize() -> void:
 	if str(router.call("get_scene_path", "lagoa_da_porta_outside")) != "res://scenes/visual_foundation.tscn":
 		_fail("save externo não direciona para a rua")
 		return
+	if str(router.call("get_scene_path", "downtown_angel_club")) != "res://scenes/angel_club.tscn":
+		_fail("save da boate de Downtown não direciona para o interior do Anjo")
+		return
 	if str(router.call("get_scene_path", "legacy_unknown_interior")) != "res://scenes/visual_foundation.tscn":
 		_fail("interior legado desconhecido não foi tratado com fallback seguro")
 		return
