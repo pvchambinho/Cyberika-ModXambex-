@@ -127,6 +127,22 @@ func _run() -> void:
 		return
 	print("WORLD_TEST_STAGE: responsive HUD validated at mobile and desktop sizes")
 	print("WORLD_TEST_STAGE: world instantiated")
+	# O Centro deve usar módulos de pavimentação próprios sem remover a colisão
+	# contínua que sustenta as rotas e os pontos de gameplay.
+	var center_paving_modules := get_tree().get_nodes_in_group("center_paving_modules")
+	var center_paving_roots := get_tree().get_nodes_in_group("center_paving_modules_root")
+	if center_paving_modules.size() != 16 or center_paving_roots.size() != 1:
+		_fail("O núcleo do Centro precisa de 16 módulos de pavimentação e um conjunto raiz.")
+		return
+	for paving_module in center_paving_modules:
+		if paving_module.find_children("*", "MeshInstance3D", true, false).size() < 5:
+			_fail("Módulo de pavimentação do Centro sem superfície e juntas visuais: " + paving_module.name)
+			return
+	var center_ground_colliders := get_tree().get_nodes_in_group("continuous_world_ground_collision")
+	if center_ground_colliders.size() != 1:
+		_fail("A substituição visual do piso do Centro não pode remover a colisão contínua do mundo.")
+		return
+	print("WORLD_TEST_STAGE: 16 center paving modules and continuous ground collision validated")
 	var street_lamps := get_tree().get_nodes_in_group("street_lamps")
 	if street_lamps.size() != 4:
 		_fail("A avenida precisa instanciar os quatro postes modulares originais.")
