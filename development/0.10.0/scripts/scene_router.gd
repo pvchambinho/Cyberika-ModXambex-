@@ -4,6 +4,7 @@ extends RefCounted
 const OUTSIDE_SCENE := "res://scenes/visual_foundation.tscn"
 const HOME_SCENE := "res://scenes/home_interior.tscn"
 const ANGEL_CLUB_SCENE := "res://scenes/angel_club.tscn"
+const CENTRO_GALLERY_SCENE := "res://scenes/centro_gallery_interior.tscn"
 
 func get_scene_path(scene_id: String) -> String:
 	match scene_id:
@@ -11,6 +12,8 @@ func get_scene_path(scene_id: String) -> String:
 			return HOME_SCENE
 		"downtown_angel_club":
 			return ANGEL_CLUB_SCENE
+		"centro_gallery_interior":
+			return CENTRO_GALLERY_SCENE
 		"lagoa_da_porta_outside", "":
 			return OUTSIDE_SCENE
 		_:
