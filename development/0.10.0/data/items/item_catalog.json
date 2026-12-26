@@ -130,6 +130,33 @@
       "item_level": 1,
       "description": "Componente eletrônico para fabricação avançada.",
       "category": "material"
+    },
+    "cafe_cafezinho": {
+      "name": "Café coado da Praça",
+      "price": 12,
+      "item_level": 1,
+      "description": "Café forte recém-passado. Recupera 8 pontos de vida.",
+      "category": "consumable",
+      "shop_category": "cafe",
+      "heal_amount": 8
+    },
+    "cafe_pao_chapa": {
+      "name": "Pão na chapa",
+      "price": 18,
+      "item_level": 1,
+      "description": "Pão tostado na manteiga. Recupera 15 pontos de vida.",
+      "category": "consumable",
+      "shop_category": "cafe",
+      "heal_amount": 15
+    },
+    "cafe_marmita": {
+      "name": "Prato feito Tobias",
+      "price": 45,
+      "item_level": 1,
+      "description": "Refeição completa da casa. Recupera 30 pontos de vida.",
+      "category": "consumable",
+      "shop_category": "cafe",
+      "heal_amount": 30
     }
   },
   "starter_inventory": [
