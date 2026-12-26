@@ -1114,6 +1114,19 @@ func _run() -> void:
 	if not contact_ids.has("maya") or not contact_ids.has("dr_icaro") or not contact_ids.has("razor"):
 		_fail("os três contatos da campanha 0.9.3 não foram preservados.")
 		return
+	for contact in contacts:
+		var production_model := contact.get_node_or_null("ProductionContactModel") as Node3D
+		if production_model == null:
+			_fail("Contato sem modelo 3D original integrado: " + str(contact.get("contact_id")))
+			return
+		var production_animators := production_model.find_children("*", "AnimationPlayer", true, false)
+		if production_animators.is_empty() or not (production_animators[0] as AnimationPlayer).is_playing():
+			_fail("Contato sem animação idle ativa no modelo de produção: " + str(contact.get("contact_id")))
+			return
+		var visible_model_meshes := production_model.find_children("*", "MeshInstance3D", true, false).filter(func(node): return (node as MeshInstance3D).visible)
+		if visible_model_meshes.size() < 20:
+			_fail("Modelo de produção do contato sem malhas visíveis suficientes: " + str(contact.get("contact_id")))
+			return
 	# Os três contatos devem responder somente à proximidade do protagonista.
 	var non_player_contact_body := Node3D.new()
 	for contact in contacts:
