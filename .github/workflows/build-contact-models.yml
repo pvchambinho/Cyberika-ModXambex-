@@ -1,0 +1,68 @@
+name: Build original Tobias City street contact models
+
+on:
+  push:
+    branches: [ development/0.10.1-full-gameplay-integration ]
+    paths:
+      - 'development/0.10.0/art/characters/contacts/build_contact.py'
+      - 'development/0.10.0/art/characters/player/build_player.py'
+  workflow_dispatch:
+
+concurrency:
+  group: tobias-city-contact-models-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-contact-models:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: development/0.10.1-full-gameplay-integration
+          fetch-depth: 0
+
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy
+
+      - name: Generate Maya, Dr. Ícaro and Razor production models
+        run: |
+          mkdir -p development/0.10.0/art/characters/contacts
+          for contact in maya dr_icaro razor; do
+            TOBIAS_CONTACT_ID="$contact" TOBIAS_CONTACT_GLB="development/0.10.0/art/characters/contacts/$contact.glb" blender --background --factory-startup --python development/0.10.0/art/characters/contacts/build_contact.py
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ("maya", "dr_icaro", "razor"):
+              asset = Path(f"development/0.10.0/art/characters/contacts/{name}.glb")
+              data = asset.read_bytes()
+              assert data[:4] == b"glTF" and len(data) > 12000, f"Invalid contact asset: {asset}"
+              print(f"CONTACT_ASSET_OK {name}: {len(data)} bytes")
+          PY
+
+      - name: Commit generated NPC models
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add development/0.10.0/art/characters/contacts/*.glb
+          if git diff --cached --quiet; then
+            echo "Contact models are unchanged."
+            exit 0
+          fi
+          git commit -m "Generate original Maya, Icaro and Razor NPC models"
+          for attempt in 1 2 3 4 5; do
+            git fetch origin development/0.10.1-full-gameplay-integration
+            git rebase origin/development/0.10.1-full-gameplay-integration
+            if git push origin HEAD:development/0.10.1-full-gameplay-integration; then
+              exit 0
+            fi
+            sleep $((attempt * 3))
+          done
+          echo "Unable to push generated NPC models after bounded retries."
+          exit 1
