@@ -1164,9 +1164,8 @@ func _run() -> void:
 		var collision_before: Vector3 = collision_node.global_position
 		contact.call("_process", 0.5)
 		var animated_head := contact.get_node_or_null("ContactHairCap") as MeshInstance3D
-		var animated_torso := contact.get_node_or_null("ContactTorso")
-		var torso_mesh := contact.get_node_or_null("ContactArmLeft")
-		if float(contact.get("_contact_idle_time")) < 0.5 or animated_head == null or torso_mesh == null:
+		var animated_arm := contact.get_node_or_null("ContactArmLeft") as MeshInstance3D
+		if float(contact.get("_contact_idle_time")) < 0.5 or animated_head == null or animated_arm == null:
 			_fail("Ciclo de animação do contato não foi inicializado: " + str(contact.get("contact_id")))
 			return
 		if contact.global_position != contact_root_before or collision_node.global_position != collision_before:
@@ -1175,8 +1174,9 @@ func _run() -> void:
 		if is_equal_approx(float((contact.get("_contact_torso") as MeshInstance3D).scale.y), 1.0):
 			_fail("Respiração procedural não alterou a malha visual: " + str(contact.get("contact_id")))
 			return
-		contact.call("_process", 0.16)
-		if float(contact.get("_blink_remaining")) <= 0.0:
+		contact.set("_blink_cooldown", 0.01)
+		contact.call("_process", 0.02)
+		if float(contact.get("_blink_remaining")) <= 0.0 or not is_equal_approx(float((contact.get("_contact_eye_left") as MeshInstance3D).scale.y), 0.12):
 			_fail("Ciclo de piscada facial não foi acionado: " + str(contact.get("contact_id")))
 			return
 		contact.call("_process", 0.16)
