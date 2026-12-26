@@ -264,7 +264,7 @@ func _build_textile_craft_stall(parent: Node3D) -> void:
 	for sample_index in range(4):
 		var sample_frame := _box(stall_facade, Vector3(0.56, 0.68, 0.055), Vector3(-1.05 + float(sample_index) * 0.70, 1.62, 1.16), cream)
 		sample_frame.name = "TextileFacadeSampleFrame_%02d" % (sample_index + 1)
-		_box(stall_facade, Vector3(0.42, 0.52, 0.025), Vector3(-1.05 + float(sample_index) * 0.70, 1.62, 1.205), [indigo, terracotta, pale, glass][sample_index])
+		_box(stall_facade, Vector3(0.42, 0.52, 0.025), Vector3(-1.05 + float(sample_index) * 0.70, 1.62, 1.205), [indigo, terracotta, cream, glass][sample_index])
 	stall_facade.set_meta("visual_only", true)
 
 func _build_pedestrian_crossings(stripe_material: Material) -> void:
