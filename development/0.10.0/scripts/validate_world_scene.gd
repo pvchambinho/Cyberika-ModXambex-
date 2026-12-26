@@ -1297,6 +1297,11 @@ func _run() -> void:
 	# Percorre o caminho de entrada do botão: Input Action -> PlayerCombat -> alvo.
 	combat.set_physics_process(true)
 	combat.set("cooldown_left", 0.0)
+	# Mantém o alvo vivo durante as medições não letais; a derrota sob falha de save
+	# é testada separadamente, com um único golpe letal após armar o bloqueio.
+	raider.set("max_health", 1000)
+	raider.set("health", 1000)
+	raider.call("_update_health_label")
 	var health_before_touch_attack := int(raider.get("health"))
 	Input.action_press("attack")
 	await get_tree().physics_frame
