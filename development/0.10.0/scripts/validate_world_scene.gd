@@ -1334,8 +1334,10 @@ func _run() -> void:
 			return
 	var before_failed_defeat: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
+	print("VALIDATION_SAVE_TRACE: armed save_manager_id=", SaveManager.get_instance_id(), " blocked=", SaveManager.save_write_blocked, " raider_health=", raider.get("health"))
 	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
+	print("VALIDATION_SAVE_TRACE: after_attack save_manager_id=", SaveManager.get_instance_id(), " blocked=", SaveManager.save_write_blocked, " raider_health=", raider.get("health"))
 	if int(raider.get("health")) != 1 or SaveManager.state != before_failed_defeat:
 		_fail("falha de save na derrota não reverteu recompensas nem preservou o inimigo")
 		return
