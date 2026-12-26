@@ -450,6 +450,10 @@ func _run() -> void:
 	if Input.is_action_pressed("attack"):
 		_fail("Botão tátil de ataque não libera a Input Action attack.")
 		return
+	# Deixa o ciclo de entrada terminar antes de testar o disparo físico; os
+	# sinais sintéticos de button_down/button_up acima não devem contaminar
+	# Input.is_action_just_pressed no teste de combate.
+	await get_tree().process_frame
 	var mod_toggle := modxambex_menu.find_child("ModXambexToggle", true, false) as Button
 	var mod_panel := modxambex_menu.find_child("ModXambexPanel", true, false) as PanelContainer
 	if mod_toggle == null or mod_panel == null or mod_panel.visible:
