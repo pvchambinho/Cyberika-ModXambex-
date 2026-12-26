@@ -1,15 +1,15 @@
-extends SceneTree
+extends Node
 ## Exercita joystick, botões táteis e geometria responsiva da HUD.
 
 const MOBILE_CONTROLS = preload("res://scripts/mobile_controls.gd")
 const GAME_HUD = preload("res://scripts/game_hud.gd")
 
-func _initialize() -> void:
+func _ready() -> void:
 	_run.call_deferred()
 
 func _run() -> void:
 	var controls := MOBILE_CONTROLS.new()
-	root.add_child(controls)
+	add_child(controls)
 	await process_frame
 
 	if controls.movement_joystick == null:
@@ -64,12 +64,12 @@ func _run() -> void:
 		if Input.is_action_pressed(action):
 			_fail("perda de foco deixou ação presa: " + action)
 			return
-	root.remove_child(controls)
+	remove_child(controls)
 	controls.free()
 
 	# A HUD é instanciada com os autoloads reais do projeto.
 	var hud := GAME_HUD.new()
-	root.add_child(hud)
+	add_child(hud)
 	await process_frame
 	if hud.status_panel == null or hud.mission_panel == null or hud.inventory_button == null:
 		_fail("HUD principal não construiu os painéis obrigatórios")
@@ -116,8 +116,8 @@ func _run() -> void:
 		return
 
 	print("MOBILE_CONTROLS_HUD_OK: joystick vectors/deadzone/cancel, action buttons, focus release, mobile layouts, panel toggles and minimap visibility.")
-	quit(0)
+	get_tree().quit(0)
 
 func _fail(message: String) -> void:
 	push_error("MOBILE_CONTROLS_HUD_VALIDATION_FAILED: " + message)
-	quit(1)
+	get_tree().quit(1)
