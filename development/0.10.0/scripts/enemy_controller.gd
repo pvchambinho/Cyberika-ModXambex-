@@ -412,6 +412,7 @@ func _defeat() -> void:
 		health = 1
 		_update_health_label()
 		return
+	print("DEFEAT_TRACE: entry enemy_id=", get_instance_id(), " save_manager_id=", save_manager.get_instance_id(), " blocked=", save_manager.get("save_write_blocked"), " health=", health)
 	var current_state: Dictionary = save_manager.get("state")
 	var previous_state: Dictionary = current_state.duplicate(true)
 	var player: Dictionary = current_state.get("player", {}).duplicate(true)
@@ -427,15 +428,24 @@ func _defeat() -> void:
 	player["kills"] = current_kills + 1
 	current_state["player"] = player
 	save_manager.set("state", current_state)
+	print("DEFEAT_TRACE: before_mission save_manager_id=", save_manager.get_instance_id(), " blocked=", save_manager.get("save_write_blocked"))
 	mission_manager.call("report_event", "raider_defeated", 1, false)
+	print("DEFEAT_TRACE: after_mission save_manager_id=", save_manager.get_instance_id(), " blocked=", save_manager.get("save_write_blocked"))
 	if not gang_id.is_empty():
 		mission_manager.call("report_event", "gang_defeated_" + gang_id, 1, false)
+		print("DEFEAT_TRACE: after_gang_mission save_manager_id=", save_manager.get_instance_id(), " blocked=", save_manager.get("save_write_blocked"))
 	# Serviços secundários também fazem parte da transação: uma falha não pode
 	# conceder XP/créditos sem os pontos do Anjo ou o progresso do Passe Premium.
+	print("DEFEAT_TRACE: before_angel save_manager_id=", save_manager.get_instance_id(), " blocked=", save_manager.get("save_write_blocked"))
 	var progression_ok := bool(angel_manager.call("add_points", 25, "enemy elimination", false))
-	progression_ok = bool(premium_manager.call("add_progress", xp_reward, "combat", false)) and progression_ok
+	print("DEFEAT_TRACE: after_angel result=", progression_ok, " save_manager_id=", save_manager.get_instance_id(), " blocked=", save_manager.get("save_write_blocked"))
+	var premium_ok := bool(premium_manager.call("add_progress", xp_reward, "combat", false))
+	print("DEFEAT_TRACE: after_premium result=", premium_ok, " save_manager_id=", save_manager.get_instance_id(), " blocked=", save_manager.get("save_write_blocked"))
+	progression_ok = premium_ok and progression_ok
 	if randf() < 0.55:
-		progression_ok = bool(save_manager.call("add_inventory_item", "scrap", 1)) and progression_ok
+		var inventory_ok := bool(save_manager.call("add_inventory_item", "scrap", 1))
+		print("DEFEAT_TRACE: after_inventory result=", inventory_ok, " save_manager_id=", save_manager.get_instance_id(), " blocked=", save_manager.get("save_write_blocked"))
+		progression_ok = inventory_ok and progression_ok
 	if not progression_ok:
 		save_manager.set("state", previous_state)
 		health = 1
