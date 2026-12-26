@@ -335,11 +335,22 @@ func _open_economy_panel(mode: String) -> void:
 	economy_list.add_child(heading)
 	match mode:
 		"shop":
-			heading.text = "MERCADO // MAYA"
+			heading.text = "MERCADO NEXO // SUPRIMENTOS E EQUIPAMENTOS"
 			for item_id in catalog:
 				var item: Dictionary = catalog[item_id]
+				if str(item.get("shop_category", "")) == "cafe":
+					continue
 				_add_service_text("%s — %d créditos\\n%s" % [str(item.get("name", item_id)), int(item.get("price", 0)), str(item.get("description", ""))])
 				_add_service_action("COMPRAR " + str(item.get("name", item_id)).to_upper(), _service_buy_item.bind(str(item_id)))
+		"cafe":
+			heading.text = "CAFÉ DA PRAÇA // CARDÁPIO"
+			_add_service_text("CAFÉS, LANCHES E REFEIÇÕES • CONSUMO ADICIONADO AO INVENTÁRIO.")
+			for item_id in catalog:
+				var item: Dictionary = catalog[item_id]
+				if str(item.get("shop_category", "")) != "cafe":
+					continue
+				_add_service_text("%s — %d créditos\\n%s" % [str(item.get("name", item_id)), int(item.get("price", 0)), str(item.get("description", ""))])
+				_add_service_action("PEDIR " + str(item.get("name", item_id)).to_upper(), _service_buy_item.bind(str(item_id)))
 		"crafting":
 			heading.text = "OFICINA // FABRICAÇÃO"
 			for recipe_id in EconomyManager.get_recipes():
@@ -452,11 +463,12 @@ func _close_economy_panel() -> void:
 	mission_panel.visible = true
 
 func _service_buy_item(item_id: String) -> void:
+	var return_mode := economy_mode
 	var success := EconomyManager.buy_item(item_id, 1)
 	_refresh_stats()
 	if inventory_panel.visible:
 		_refresh_inventory()
-	_open_economy_panel("shop")
+	_open_economy_panel(return_mode)
 	if not success:
 		_add_service_text("Compra não realizada: saldo ou item inválido.")
 
