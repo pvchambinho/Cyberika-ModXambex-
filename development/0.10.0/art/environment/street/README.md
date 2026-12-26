@@ -26,6 +26,8 @@ All assets in this folder are original procedural models generated with Blender 
 - `TextileFacadeModule_Centro` — testeira, iluminação e painéis de amostras da feira de renda e Richelieu; módulo visual sem colisores adicionais.
 - `CenterPavingModules` — 16 placas de pavimentação com juntas visuais no núcleo comercial; a colisão contínua original do mundo é preservada.
 
+- `centro_commercial.glb` — Galeria Centro, edifício comercial original que substitui o antigo módulo de mercado graybox no corredor da avenida central. Inclui três vitrines, entrada dupla, letreiro, marquise, pavimento superior com varandas, floreiras, climatização e infraestrutura de cobertura. Mantém envelope de 10 × 8,5 × 6,2 m para preservar a implantação e a caixa de colisão existentes.
+
 ## Generation and validation
 Run `build_street_assets.py` with Blender in background mode. The `build-street-assets.yml` workflow validates GLB headers and file sizes before committing generated files. The Godot validation workflow imports every GLB, checks mesh bounds and material surfaces, then instantiates the street scene and verifies prop collision bodies.
 
