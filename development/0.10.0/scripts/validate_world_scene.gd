@@ -1186,7 +1186,7 @@ func _run() -> void:
 			_fail("Ciclo de piscada facial não foi acionado: " + str(contact.get("contact_id")))
 			return
 		contact.call("_process", 0.16)
-		if not is_equal_approx(float((contact.get("_contact_eye_left") as MeshInstance3D).scale.y), 1.0):
+		if not is_equal_approx(float((contact.get("_contact_eye_left") as MeshInstance3D).scale.y), 1.0) or not is_equal_approx(float((contact.get("_contact_eye_right") as MeshInstance3D).scale.y), 1.0):
 			_fail("Olhos não retornaram ao estado aberto após a piscada: " + str(contact.get("contact_id")))
 			return
 		contact.call("_on_body_exited", player)
