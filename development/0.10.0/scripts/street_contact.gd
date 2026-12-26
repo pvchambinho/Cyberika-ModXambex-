@@ -76,11 +76,6 @@ func _build_visual() -> void:
 	_contact_arm_left = get_node_or_null("ContactArmLeft") as MeshInstance3D
 	_contact_arm_right = get_node_or_null("ContactArmRight") as MeshInstance3D
 	_contact_torso = body
-	_contact_eye_left = get_node_or_null("ContactEyeLeft") as MeshInstance3D
-	_contact_eye_right = get_node_or_null("ContactEyeRight") as MeshInstance3D
-	_contact_brow_left = get_node_or_null("ContactBrowLeft") as MeshInstance3D
-	_contact_brow_right = get_node_or_null("ContactBrowRight") as MeshInstance3D
-	_contact_mouth = get_node_or_null("ContactMouth") as MeshInstance3D
 	_contact_leg_left = get_node_or_null("ContactLegLeft") as MeshInstance3D
 	_contact_leg_right = get_node_or_null("ContactLegRight") as MeshInstance3D
 	var head := MeshInstance3D.new()
@@ -115,6 +110,12 @@ func _build_visual() -> void:
 	_add_contact_box("ContactBrowLeft", Vector3(0.065, 0.018, 0.025), Vector3(-0.078, 1.795, 0.207), hair_color.darkened(0.12))
 	_add_contact_box("ContactBrowRight", Vector3(0.065, 0.018, 0.025), Vector3(0.078, 1.795, 0.207), hair_color.darkened(0.12))
 	_add_contact_box("ContactMouth", Vector3(0.095, 0.026, 0.022), Vector3(0.0, 1.665, 0.222), Color(0.16, 0.055, 0.065))
+	# Resolver as referências faciais somente depois de criar as malhas.
+	_contact_eye_left = get_node_or_null("ContactEyeLeft") as MeshInstance3D
+	_contact_eye_right = get_node_or_null("ContactEyeRight") as MeshInstance3D
+	_contact_brow_left = get_node_or_null("ContactBrowLeft") as MeshInstance3D
+	_contact_brow_right = get_node_or_null("ContactBrowRight") as MeshInstance3D
+	_contact_mouth = get_node_or_null("ContactMouth") as MeshInstance3D
 	_add_contact_box("ContactCollar", Vector3(0.34, 0.13, 0.24), Vector3(0.0, 1.48, 0.025), outfit_color.darkened(0.28))
 	_add_contact_box("ContactWaistBelt", Vector3(0.48, 0.09, 0.31), Vector3(0.0, 0.55, 0.015), Color(0.045, 0.055, 0.065))
 	# Acabamento de alfaiataria: costuras de ombro, punhos e laterais da calça.
