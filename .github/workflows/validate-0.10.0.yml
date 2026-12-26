@@ -13,6 +13,7 @@ on:
       - 'development/0.10.0/**/*.glb'
       - 'development/0.10.0/**/*.json'
       - 'development/0.10.0/art/**/*.py'
+      - '.github/workflows/build-contact-models.yml'
       - '.github/workflows/build-home-assets.yml'
       - '.github/workflows/build-player-model.yml'
       - '.github/workflows/build-street-assets.yml'
@@ -103,6 +104,8 @@ jobs:
           test -s development/0.10.0/scripts/validate_portal_transition.gd
           test -s development/0.10.0/scenes/validate_portal_transition.tscn
           test -s development/0.10.0/data/world/home_lagoa_da_porta.json
+          test -s development/0.10.0/art/characters/contacts/build_contact.py
+          test -s development/0.10.0/scripts/validate_contact_assets.gd
           test -s development/0.10.0/art/environment/home/home_furniture.glb
           test -s development/0.10.0/data/world/faction_roster_draft.json
           test -s development/0.10.0/art/characters/player/player.glb
@@ -148,6 +151,10 @@ jobs:
       - name: Validate original humanoid model and animation clips
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_player_asset.gd
+
+      - name: Validate original campaign contact models and animation clips
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_contact_assets.gd
 
       - name: Prepare software OpenGL renderer for character animation and Raider validation
         run: |
