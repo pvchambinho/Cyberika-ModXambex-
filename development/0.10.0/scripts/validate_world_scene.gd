@@ -143,6 +143,30 @@ func _run() -> void:
 		_fail("A substituição visual do piso do Centro não pode remover a colisão contínua do mundo.")
 		return
 	print("WORLD_TEST_STAGE: 16 center paving modules and continuous ground collision validated")
+	# Duas fachadas prioritárias do Centro recebem acabamento modular sem
+	# criar novos volumes físicos nem alterar as interações já existentes.
+	var center_facades := get_tree().get_nodes_in_group("center_facade_modules")
+	if center_facades.size() != 2:
+		_fail("O Centro precisa dos módulos de fachada da clínica e da feira têxtil.")
+		return
+	var facade_types: Dictionary = {}
+	for facade in center_facades:
+		var facade_type := str(facade.get_meta("facade_type", ""))
+		if not ["clinic", "textile_market"].has(facade_type) or facade_types.has(facade_type):
+			_fail("Módulo de fachada central com tipo inválido ou duplicado: " + facade_type)
+			return
+		if not bool(facade.get_meta("visual_only", false)):
+			_fail("Módulo de fachada central não pode alterar a colisão de gameplay.")
+			return
+		if facade.find_children("*", "MeshInstance3D", true, false).size() < 8:
+			_fail("Fachada central sem densidade mínima de detalhes: " + facade.name)
+			return
+		facade_types[facade_type] = true
+	for required_facade in ["clinic", "textile_market"]:
+		if not facade_types.has(required_facade):
+			_fail("Fachada prioritária ausente no Centro: " + required_facade)
+			return
+	print("WORLD_TEST_STAGE: clinic and textile market facade modules validated")
 	var street_lamps := get_tree().get_nodes_in_group("street_lamps")
 	if street_lamps.size() != 4:
 		_fail("A avenida precisa instanciar os quatro postes modulares originais.")
