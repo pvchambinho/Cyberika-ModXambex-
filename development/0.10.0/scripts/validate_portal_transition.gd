@@ -9,11 +9,12 @@ func _ready() -> void:
 
 func _boot() -> void:
 	SaveManager.new_game()
+	var tree := get_tree()
 	var old_parent := get_parent()
 	old_parent.remove_child(self)
-	get_tree().root.add_child(self)
-	get_tree().scene_changed.connect(_on_scene_changed)
-	var result := get_tree().change_scene_to_file("res://scenes/visual_foundation.tscn")
+	tree.root.add_child(self)
+	tree.scene_changed.connect(_on_scene_changed)
+	var result := tree.change_scene_to_file("res://scenes/visual_foundation.tscn")
 	if result != OK:
 		_fail("Não foi possível iniciar a cena externa para testar o portal residencial.")
 
