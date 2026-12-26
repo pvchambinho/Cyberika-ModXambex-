@@ -1328,7 +1328,7 @@ func _run() -> void:
 		await get_tree().physics_frame
 		combat.set("cooldown_left", 0.0)
 		combat.call("_attack")
-		var expected_health := maxi(0, initial_raider_health - ((hit_index + 1) * 28))
+		var expected_health := maxi(0, initial_raider_health - ((hit_index + 2) * 28))
 		if int(raider.get("health")) != expected_health:
 			_fail("Pistola falhou no disparo repetido %d: vida esperada=%d, atual=%d." % [hit_index + 2, expected_health, int(raider.get("health"))])
 			return
