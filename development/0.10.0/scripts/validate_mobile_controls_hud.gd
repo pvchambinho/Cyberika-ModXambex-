@@ -10,7 +10,7 @@ func _ready() -> void:
 func _run() -> void:
 	var controls := MOBILE_CONTROLS.new()
 	add_child(controls)
-	await process_frame
+	await get_tree().process_frame
 
 	if controls.movement_joystick == null:
 		_fail("joystick virtual não foi criado")
@@ -70,7 +70,7 @@ func _run() -> void:
 	# A HUD é instanciada com os autoloads reais do projeto.
 	var hud := GAME_HUD.new()
 	add_child(hud)
-	await process_frame
+	await get_tree().process_frame
 	if hud.status_panel == null or hud.mission_panel == null or hud.inventory_button == null:
 		_fail("HUD principal não construiu os painéis obrigatórios")
 		return
