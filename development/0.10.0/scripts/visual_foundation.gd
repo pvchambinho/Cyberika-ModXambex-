@@ -153,6 +153,8 @@ func _build_street() -> void:
 	_build_building_asset("res://art/environment/street/lagoa_residential.glb", Vector3(13.0, 0.0, -14.0), Vector3(0.9, 1.0, 0.9), 0.0, Vector3(9.0, 10.5, 6.0))
 	_build_building_asset("res://art/environment/street/richelieu_atelier.glb", Vector3(-8.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(9.5, 8.2, 6.2))
 	_build_building_asset("res://art/environment/street/centro_residential_gallery.glb", Vector3(7.0, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(10.5, 9.2, 6.4))
+	# Anexo comercial ocupa o vão entre o ateliê e a galeria, sem sobrepor envelopes físicos.
+	_build_building_asset("res://art/environment/street/centro_gallery_annex.glb", Vector3(-0.75, 0.0, 14.0), Vector3(1.0, 1.0, 1.0), PI, Vector3(4.5, 9.2, 6.4))
 
 	for x in [-14.0, -4.0, 6.0, 15.0]:
 		_build_streetlight(Vector3(x, 0.0, -7.0 if int(x) % 2 == 0 else 7.0))
