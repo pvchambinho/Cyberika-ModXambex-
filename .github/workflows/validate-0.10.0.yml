@@ -12,7 +12,6 @@ on:
       - 'development/0.10.0/**/*.tres'
       - 'development/0.10.0/**/*.glb'
       - 'development/0.10.0/**/*.json'
-      - 'development/0.10.0/art/**/*.py'
       - '.github/workflows/build-contact-models.yml'
       - '.github/workflows/build-home-assets.yml'
       - '.github/workflows/build-player-model.yml'
@@ -113,6 +112,7 @@ jobs:
           test -s development/0.10.0/art/environment/street/centro_commercial.glb
           test -s development/0.10.0/art/environment/street/centro_civic_hub.glb
           test -s development/0.10.0/art/environment/street/centro_residential_gallery.glb
+          test -s development/0.10.0/art/environment/street/centro_gallery_annex.glb
           test -s development/0.10.0/art/environment/street/workshop_07.glb
           test -s development/0.10.0/art/environment/street/lagoa_residential.glb
           test -s development/0.10.0/art/environment/street/street_bin.glb
