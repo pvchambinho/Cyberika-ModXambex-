@@ -203,6 +203,60 @@ def build_market():
             cylinder("LagusMarket | payment keypad", (key_x, front-0.31, key_z), 0.018, 0.018, AMBER, (math.radians(90), 0, 0))
     export_objects(start, OUT / "lagus_market.glb")
 
+
+def build_centro_commercial():
+    start = set(bpy.context.scene.objects)
+    # Fachada piloto do corredor comercial central: galeria de lojas com
+    # térreo envidraçado, acesso recuado, letreiro, pavimento superior e
+    # infraestrutura externa. Envelope 10 x 6.2 x 8.5 m para preservar
+    # a implantação e a colisão já usadas pelo controlador da cena.
+    w, d, h = 10.0, 6.2, 8.5
+    front = -d / 2
+    cube("CentroGaleria | structural shell", (0, 0, h/2), (w, d, h), CONCRETE)
+    cube("CentroGaleria | mineral plinth", (0, 0, 0.34), (w+0.18, d+0.16, 0.68), METAL)
+    cube("CentroGaleria | upper cornice", (0, front-0.08, 8.0), (w+0.22, 0.24, 0.30), STEEL)
+    # Três lojas independentes com esquadrias, portas e faixas de luz.
+    for i, x in enumerate([-3.15, 0.0, 3.15]):
+        window("CentroGaleria | storefront %02d" % (i+1), x, 1.85, 2.55, 2.45, front, [CYAN, MAGENTA, AMBER][i])
+        cube("CentroGaleria | shop sill %02d" % (i+1), (x, front-0.18, 0.55), (2.70, 0.22, 0.16), STEEL)
+        cube("CentroGaleria | shop sign band %02d" % (i+1), (x, front-0.15, 3.35), (2.72, 0.20, 0.34), METAL)
+        cube("CentroGaleria | sign light %02d" % (i+1), (x, front-0.27, 3.35), (2.28, 0.035, 0.055), [CYAN, MAGENTA, AMBER][i], 0.012)
+    # Recuo central de acesso com portas duplas e puxadores.
+    cube("CentroGaleria | entrance portal", (0, front-0.20, 1.55), (1.55, 0.20, 3.10), STEEL)
+    cube("CentroGaleria | entrance glazing", (0, front-0.32, 1.62), (1.28, 0.035, 2.70), GLASS)
+    for x in [-0.48, 0.48]:
+        cube("CentroGaleria | door pull", (x, front-0.37, 1.55), (0.045, 0.045, 0.78), AMBER, 0.012)
+    cube("CentroGaleria | canopy", (0, front-0.62, 3.75), (9.35, 1.15, 0.20), FABRIC)
+    for x in [-4.15, 4.15]:
+        cube("CentroGaleria | canopy support", (x, front-0.62, 3.12), (0.12, 0.14, 1.10), STEEL)
+    cube("CentroGaleria | identity sign backing", (0, front-0.16, 4.48), (7.6, 0.28, 0.92), METAL)
+    text_mesh("GALERIA CENTRO", (-3.18, front-0.34, 4.18), 0.58, CYAN, "CentroGaleria | identity lettering")
+    # Pavimento superior com janelas, floreiras e guarda-corpos.
+    for x in [-3.25, 0.0, 3.25]:
+        window("CentroGaleria | upper window", x, 6.15, 2.05, 1.65, front, CYAN)
+        cube("CentroGaleria | balcony slab", (x, front-0.48, 5.22), (2.25, 0.78, 0.16), METAL)
+        cube("CentroGaleria | balcony rail", (x, front-0.86, 5.72), (2.20, 0.08, 0.78), STEEL)
+        for post_x in [-0.98, -0.49, 0.0, 0.49, 0.98]:
+            cube("CentroGaleria | rail baluster", (x+post_x, front-0.86, 5.72), (0.035, 0.07, 0.72), STEEL, 0.008)
+        cube("CentroGaleria | planter", (x, front-0.55, 5.40), (1.10, 0.42, 0.28), FABRIC)
+        for leaf_x in [-0.35, 0.0, 0.35]:
+            cylinder("CentroGaleria | planter foliage", (x+leaf_x, front-0.55, 5.70), 0.12, 0.52, FOLIAGE)
+    # Dutos, grelhas, caixas de ar e iluminação de contorno dão leitura de edifício usado.
+    for x in [-4.55, 4.55]:
+        cylinder("CentroGaleria | drain pipe", (x, front-0.22, 4.2), 0.075, 7.8, STEEL)
+        cube("CentroGaleria | vertical neon", (x*0.96, front-0.18, 4.3), (0.065, 0.08, 5.2), MAGENTA, 0.015)
+    for x in [-3.3, 0.0, 3.3]:
+        cube("CentroGaleria | AC housing", (x, front-0.42, 7.35), (0.92, 0.48, 0.56), STEEL)
+        for vent in range(5):
+            cube("CentroGaleria | AC grille", (x-0.30+vent*0.15, front-0.68, 7.35), (0.035, 0.025, 0.34), METAL, 0.006)
+    cube("CentroGaleria | roof parapet", (0, front-0.05, h+0.20), (w+0.25, 0.32, 0.42), METAL)
+    for x in [-2.8, 2.8]:
+        cylinder("CentroGaleria | roof exhaust", (x, 0.85, h+0.68), 0.34, 0.95, STEEL)
+    cube("CentroGaleria | wayfinding blade", (4.92, front-0.68, 3.85), (0.85, 0.18, 1.05), MAGENTA)
+    text_mesh("LOJAS", (4.58, front-0.80, 3.65), 0.22, CONCRETE_LIGHT, "CentroGaleria | blade lettering")
+    export_objects(start, OUT / "centro_commercial.glb")
+
+
 def build_workshop():
     start = set(bpy.context.scene.objects)
     w, d, h = 10.5, 6.4, 9.2
@@ -511,6 +565,7 @@ def build_public_terminal():
     export_objects(start, OUT / "public_terminal.glb")
 
 build_market()
+build_centro_commercial()
 build_workshop()
 build_residential()
 build_richelieu_atelier()
