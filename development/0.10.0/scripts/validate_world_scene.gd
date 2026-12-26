@@ -196,7 +196,8 @@ func _run() -> void:
 	for required_asset in [
 		"res://art/environment/street/centro_commercial.glb",
 		"res://art/environment/street/centro_civic_hub.glb",
-		"res://art/environment/street/centro_residential_gallery.glb"
+		"res://art/environment/street/centro_residential_gallery.glb",
+		"res://art/environment/street/centro_gallery_annex.glb"
 	]:
 		if not street_asset_paths.has(required_asset):
 			_fail("Edifício original obrigatório ausente na avenida central: " + required_asset)
@@ -952,8 +953,8 @@ func _run() -> void:
 		_fail("Os limites externos da cidade precisam proteger o mapa sem bloquear as avenidas internas.")
 		return
 	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
-	if street_buildings.size() != 5:
-		_fail("A rua precisa instanciar os cinco módulos arquitetônicos.")
+	if street_buildings.size() != 6:
+		_fail("A rua precisa instanciar os seis módulos arquitetônicos originais.")
 		return
 	var total_surfaces := 0
 	for building in street_buildings:
@@ -971,7 +972,7 @@ func _run() -> void:
 				return
 			total_surfaces += mesh_instance.mesh.get_surface_count()
 	if total_surfaces < 30:
-		_fail("Os cinco edifícios não carregaram as superfícies de materiais esperadas.")
+		_fail("Os seis edifícios não carregaram as superfícies de materiais esperadas.")
 		return
 	var street_props := get_tree().get_nodes_in_group("street_props")
 	if street_props.size() != 3:
@@ -1149,8 +1150,8 @@ func _run() -> void:
 		_fail("Downtown não oferece entrada interativa para a Boate do Anjo.")
 		return
 	var building_colliders := get_tree().get_nodes_in_group("building_colliders")
-	if building_colliders.size() != 5:
-		_fail("Os cinco edifícios modulares precisam de colisão física.")
+	if building_colliders.size() != 6:
+		_fail("Os seis edifícios modulares precisam de colisão física.")
 		return
 	var richelieu_buildings := 0
 	for building in get_tree().get_nodes_in_group("street_buildings"):
