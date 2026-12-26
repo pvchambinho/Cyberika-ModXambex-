@@ -22,6 +22,10 @@ All assets in this folder are original procedural models generated with Blender 
 
 - Os 16 módulos arquitetônicos das quatro zonas recebem marquises sobre as entradas, suportes metálicos e duas unidades externas de climatização com grelhas por fachada; a validação da cena verifica esses componentes em cada quadra.
 
+- `ClinicFacadeModule_Centro` — acabamento modular da fachada da clínica do Dr. Ícaro, com molduras de vitrine, grelhas técnicas, marquise de entrada e faixas de identificação; mantém a passagem aberta e reutiliza a colisão original.
+- `TextileFacadeModule_Centro` — testeira, iluminação e painéis de amostras da feira de renda e Richelieu; módulo visual sem colisores adicionais.
+- `CenterPavingModules` — 16 placas de pavimentação com juntas visuais no núcleo comercial; a colisão contínua original do mundo é preservada.
+
 ## Generation and validation
 Run `build_street_assets.py` with Blender in background mode. The `build-street-assets.yml` workflow validates GLB headers and file sizes before committing generated files. The Godot validation workflow imports every GLB, checks mesh bounds and material surfaces, then instantiates the street scene and verifies prop collision bodies.
 
