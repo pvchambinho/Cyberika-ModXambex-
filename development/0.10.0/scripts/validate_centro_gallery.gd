@@ -66,7 +66,6 @@ func _run() -> void:
 		if not cafe_catalog.has(cafe_item) or str(cafe_catalog[cafe_item].get("shop_category","")) != "cafe" or str(cafe_catalog[cafe_item].get("category","")) != "consumable":
 			_fail("Item próprio do cardápio ausente ou inválido: " + cafe_item)
 			return
-		return
 	print("GALLERY_INTERIOR_OK: street entry route, saved scene route, exit portal, three service panels, three cafe products, player and collision groups validated.")
 	quit(0)
 
