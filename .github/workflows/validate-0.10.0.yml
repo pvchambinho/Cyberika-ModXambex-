@@ -234,6 +234,13 @@ jobs:
             exit 1
           fi
 
+      - name: Confirm integrated gameplay validation sources
+        run: |
+          grep -Fq "physical player movement validated" development/0.10.0/scripts/validate_world_scene.gd
+          grep -Fq "attack input reached combat" development/0.10.0/scripts/validate_world_scene.gd
+          grep -Fq "A interação real com Maya não exibiu" development/0.10.0/scripts/validate_world_scene.gd
+          grep -Fq "PORTAL_TRANSITION_OK: outside -> home -> outside" development/0.10.0/scripts/validate_portal_transition.gd
+
       - name: Validate complete residential portal transitions
         run: |
           HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 60s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy res://scenes/validate_portal_transition.tscn > /tmp/godot-portal-transition.log 2>&1 || { cat /tmp/godot-portal-transition.log; exit 1; }
