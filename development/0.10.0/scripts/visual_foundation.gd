@@ -251,6 +251,22 @@ func _build_textile_craft_stall(parent: Node3D) -> void:
 	body.add_child(shape)
 	stall.add_child(body)
 
+	# Módulo complementar da feira: moldura frontal, testeira e iluminação de balcão.
+	var stall_facade := Node3D.new()
+	stall_facade.name = "TextileFacadeModule_Centro"
+	stall_facade.add_to_group("center_facade_modules")
+	stall_facade.set_meta("facade_type", "textile_market")
+	stall.add_child(stall_facade)
+	_box(stall_facade, Vector3(3.34, 0.16, 0.18), Vector3(0.0, 2.84, 1.12), timber).name = "TextileFacadeHeader"
+	_box(stall_facade, Vector3(3.12, 0.06, 0.08), Vector3(0.0, 2.94, 1.22), warm).name = "TextileFacadeLight"
+	for x in [-1.62, 1.62]:
+		_box(stall_facade, Vector3(0.12, 2.55, 0.12), Vector3(x, 1.28, 1.10), timber)
+	for sample_index in range(4):
+		var sample_frame := _box(stall_facade, Vector3(0.56, 0.68, 0.055), Vector3(-1.05 + float(sample_index) * 0.70, 1.62, 1.16), cream)
+		sample_frame.name = "TextileFacadeSampleFrame_%02d" % (sample_index + 1)
+		_box(stall_facade, Vector3(0.42, 0.52, 0.025), Vector3(-1.05 + float(sample_index) * 0.70, 1.62, 1.205), [indigo, terracotta, pale, glass][sample_index])
+	stall_facade.set_meta("visual_only", true)
+
 func _build_pedestrian_crossings(stripe_material: Material) -> void:
 	# Duas faixas de pedestres conectam os passeios ao eixo comercial central.
 	# As listras são malhas visíveis e ficam ligeiramente acima do asfalto.
@@ -2318,3 +2334,31 @@ func _build_clinic_front(parent: Node3D) -> void:
 	shape.shape = bounds
 	body.add_child(shape)
 	clinic.add_child(body)
+
+	# Primeiro módulo de fachada autoral do Centro: molduras, vitrine lateral,
+	# grelhas técnicas, marquise de entrada e acabamento sem fechar a passagem.
+	var facade := Node3D.new()
+	facade.name = "ClinicFacadeModule_Centro"
+	facade.add_to_group("center_facade_modules")
+	facade.set_meta("facade_type", "clinic")
+	clinic.add_child(facade)
+	_box(facade, Vector3(4.12, 0.16, 0.24), Vector3(0.0, 2.78, -1.30), frame).name = "ClinicFacadeCrown"
+	_box(facade, Vector3(4.08, 0.12, 0.22), Vector3(0.0, 0.18, -1.28), frame).name = "ClinicFacadePlinth"
+	for side_index in range(2):
+		var side_x := -1.48 if side_index == 0 else 1.48
+		_box(facade, Vector3(0.82, 1.12, 0.07), Vector3(side_x, 1.72, -1.265), glass).name = "ClinicFacadeWindow_%02d" % (side_index + 1)
+		_box(facade, Vector3(0.94, 0.08, 0.12), Vector3(side_x, 2.31, -1.22), teal)
+		_box(facade, Vector3(0.94, 0.08, 0.12), Vector3(side_x, 1.13, -1.22), teal)
+		_box(facade, Vector3(0.07, 1.28, 0.12), Vector3(side_x - 0.47, 1.72, -1.22), frame)
+		_box(facade, Vector3(0.07, 1.28, 0.12), Vector3(side_x + 0.47, 1.72, -1.22), frame)
+		var service_vent := _box(facade, Vector3(0.62, 0.34, 0.30), Vector3(side_x, 2.52, -0.82), frame)
+		service_vent.name = "ClinicFacadeVent_%02d" % (side_index + 1)
+		for vent_line in range(4):
+			_box(facade, Vector3(0.48, 0.025, 0.035), Vector3(side_x, 2.40 + float(vent_line) * 0.075, -0.64), pale)
+	_box(facade, Vector3(3.25, 0.13, 0.82), Vector3(0.0, 2.95, 1.62), frame).name = "ClinicEntranceCanopy"
+	_box(facade, Vector3(3.05, 0.055, 0.68), Vector3(0.0, 3.04, 1.62), teal).name = "ClinicCanopyLightStrip"
+	for support_x in [-1.42, 1.42]:
+		_box(facade, Vector3(0.09, 0.78, 0.10), Vector3(support_x, 2.52, 1.91), frame)
+	for edge_index in range(2):
+		_box(facade, Vector3(0.055, 2.35, 0.08), Vector3(-2.08 if edge_index == 0 else 2.08, 1.45, 1.42), teal)
+	facade.set_meta("visual_only", true)
