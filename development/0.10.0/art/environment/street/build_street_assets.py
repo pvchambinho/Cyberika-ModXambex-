@@ -335,6 +335,17 @@ def build_residential():
                         (x+leaf_x, front-1.08, leaf_z), (0.11, 0.10, 0.34), FOLIAGE, 0.035)
             leaf.rotation_euler[1] = math.radians(tilt)
 
+    # Lightweight balcony sunshades add lived-in variation and stronger facade depth.
+    # They are visual-only, stay inside each balcony footprint and do not alter gameplay collision.
+    for floor_index, z in enumerate([2.0, 5.1, 8.2]):
+        for column_index, x in enumerate([-2.75, 0.0, 2.75]):
+            shade_material = FABRIC if (floor_index + column_index) % 2 == 0 else METAL
+            cube("LagoaResidential | balcony sunshade",
+                 (x, front - 0.78, z + 0.92), (1.92, 0.72, 0.10), shade_material, 0.025)
+            for support_x in [x - 0.82, x + 0.82]:
+                cube("LagoaResidential | sunshade bracket",
+                     (support_x, front - 0.48, z + 0.72), (0.07, 0.46, 0.34), STEEL, 0.012)
+
     export_objects(start, OUT / "lagoa_residential.glb")
 
 
