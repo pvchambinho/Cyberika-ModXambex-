@@ -25,6 +25,7 @@ func _ready() -> void:
 	_spawn_zone_gangs()
 	_build_contacts()
 	_build_home_entry_portal()
+	_build_centro_gallery_entry()
 	_build_angel_club_entry()
 	_build_camera()
 	_build_hud()
@@ -2368,3 +2369,20 @@ func _build_clinic_front(parent: Node3D) -> void:
 	for edge_index in range(2):
 		_box(facade, Vector3(0.055, 2.35, 0.08), Vector3(-2.08 if edge_index == 0 else 2.08, 1.45, 1.42), teal)
 	facade.set_meta("visual_only", true)
+
+func _build_centro_gallery_entry() -> void:
+	# A entrada leva ao interior comercial; o anexo mantém acesso e colisão próprios.
+	var portal := Area3D.new()
+	portal.name = "CentroGalleryEntryPortal"
+	portal.set_script(load("res://scripts/door_portal.gd"))
+	portal.destination_scene = "res://scenes/centro_gallery_interior.tscn"
+	portal.destination_scene_id = "centro_gallery_interior"
+	portal.destination_spawn = Vector3(0.0, 0.0, -5.0)
+	portal.prompt_text = "E — ENTRAR NA GALERIA"
+	portal.position = Vector3(7.0, 0.0, 10.25)
+	var collision := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(3.0, 2.5, 1.5)
+	collision.shape = shape
+	portal.add_child(collision)
+	add_child(portal)
