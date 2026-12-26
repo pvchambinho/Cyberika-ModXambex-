@@ -54,3 +54,12 @@ Adicionar `interact`, `dodge` e animações específicas de armas em iterações
 ## Licenciamento e originalidade
 
 Criar design, malha, texturas e animações originais para Tobias City. Cyberika é referência de nível de acabamento e leitura visual, nunca fonte para copiar modelos, personagens, roupas distintivas, texturas ou arquivos de jogo.
+
+
+## NPCs principais da campanha 0.10.1
+
+- `art/characters/contacts/build_contact.py` gera três modelos GLB originais — Maya, Dr. Ícaro e Razor — reutilizando a base humanoide rigada e os seis clips de gameplay do projeto, mas com paletas, vestuário e acessórios próprios por personagem.
+- `build-contact-models.yml` executa o pipeline Blender e versiona os três GLBs na branch de produção.
+- `street_contact.gd` instancia o modelo GLB de cada contato e toca `idle`; a área de interação, o corpo de colisão, os prompts, o diálogo, a progressão de missão e a recuperação procedural permanecem independentes como fallback.
+- A validação de conteúdo confere rig, malhas, acessórios de identidade e seis clips em cada GLB; a regressão da cena exige que os três modelos estejam realmente instanciados e com animação ativa.
+- A inspeção visual e a medição de desempenho em Android físico continuam pendentes antes de aceitar o acabamento final.
