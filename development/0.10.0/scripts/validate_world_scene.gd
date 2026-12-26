@@ -91,6 +91,18 @@ func _run() -> void:
 		_fail("O analógico virtual não libera as ações ao retornar ao centro.")
 		return
 	print("WORLD_TEST_STAGE: mobile controls and movement mapping validated")
+	# Integração física: a ação recebida do controle precisa deslocar o CharacterBody3D.
+	var movement_start: Vector3 = player.global_position
+	Input.action_press("move_right")
+	for movement_frame in range(8):
+		await get_tree().physics_frame
+	Input.action_release("move_right")
+	await get_tree().physics_frame
+	var physical_displacement := Vector2(player.global_position.x - movement_start.x, player.global_position.z - movement_start.z).length()
+	if physical_displacement < 0.05:
+		_fail("Input de movimento foi recebido, mas não deslocou fisicamente o protagonista.")
+		return
+	print("WORLD_TEST_STAGE: physical player movement validated; displacement=", physical_displacement)
 	# Exercise responsive HUD layout at a common Android portrait resolution.
 	var hud: Node = hud_nodes[0]
 	hud.call("_layout_for_viewport", Vector2(393.0, 873.0))
@@ -1159,7 +1171,11 @@ func _run() -> void:
 	if maya_node == null:
 		_fail("Maya não foi instanciada para validar o diálogo.")
 		return
-	maya_node.call("interact_with_contact")
+	# Aciona o mesmo fluxo de Input usado pelo botão tátil, com Maya em alcance.
+	maya_node.call("_on_body_entered", player)
+	Input.action_press("interact")
+	await get_tree().process_frame
+	Input.action_release("interact")
 	var economy_list: VBoxContainer = hud.get("economy_list")
 	var dialogue_visible := false
 	for dialogue_node in economy_list.get_children():
@@ -1270,10 +1286,19 @@ func _run() -> void:
 		_fail("Componente de combate do protagonista ausente.")
 		return
 	print("WORLD_TEST_STAGE: combat target prepared")
-	# Esta seção invoca _attack() diretamente para medir dano e recompensas.
-	# Desativa apenas o polling de Input do componente durante a medição, evitando
-	# que um just_pressed residual dos testes de controles táteis gere um segundo
-	# disparo concorrente no mesmo alvo. O acionamento tátil já foi validado acima.
+	# Percorre o caminho de entrada do botão: Input Action -> PlayerCombat -> alvo.
+	combat.set_physics_process(true)
+	combat.set("cooldown_left", 0.0)
+	var health_before_touch_attack := int(raider.get("health"))
+	Input.action_press("attack")
+	await get_tree().physics_frame
+	Input.action_release("attack")
+	await get_tree().physics_frame
+	if int(raider.get("health")) != health_before_touch_attack - 28:
+		_fail("Botão de ataque não percorreu PlayerCombat até causar o dano esperado.")
+		return
+	print("WORLD_TEST_STAGE: attack input reached combat and damaged target")
+	# Desativa o polling apenas para as medições determinísticas de dano/recompensa abaixo.
 	combat.set_physics_process(false)
 	var initial_raider_health := int(raider.get("health"))
 	combat.set("cooldown_left", 0.0)
