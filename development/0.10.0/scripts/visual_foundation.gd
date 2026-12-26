@@ -354,6 +354,7 @@ func _build_continuous_world() -> void:
 	center.add_to_group("world_region_center")
 	add_child(center)
 	_box(center, Vector3(28.0, 0.06, 28.0), Vector3(0.0, 0.02, 0.0), center_material)
+	_build_center_paving_modules(center)
 	_add_region_label(center, "CENTRO", "NÚCLEO COMERCIAL // HUB CENTRAL", Color(0.55, 0.88, 1.0))
 	_build_civic_plaza(center)
 	_build_textile_craft_stall(center)
@@ -985,6 +986,34 @@ func _add_region_label(parent: Node3D, heading: String, detail: String, tint: Co
 	label.outline_size = 10
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	parent.add_child(label)
+
+
+func _build_center_paving_modules(parent: Node3D) -> void:
+	# Primeiro conjunto de substituição do piso graybox do Centro: módulos
+	# de pavimentação urbana com juntas, bordas e orientação visual consistente.
+	# A colisão contínua original permanece intacta para não alterar o gameplay.
+	var stone_a := _mat(Color(0.22, 0.25, 0.29), 0.08, 0.92)
+	var stone_b := _mat(Color(0.16, 0.19, 0.23), 0.10, 0.9)
+	var seam := _mat(Color(0.055, 0.075, 0.095), 0.18, 0.82)
+	var module_index := 0
+	var paving := Node3D.new()
+	paving.name = "CenterPavingModules"
+	paving.add_to_group("center_paving_modules_root")
+	parent.add_child(paving)
+	for row in range(4):
+		for column in range(4):
+			module_index += 1
+			var tile := Node3D.new()
+			tile.name = "CenterPavingModule_%02d" % module_index
+			tile.position = Vector3(-10.5 + float(column) * 7.0, 0.0, -10.5 + float(row) * 7.0)
+			tile.add_to_group("center_paving_modules")
+			tile.set_meta("module_index", module_index)
+			paving.add_child(tile)
+			_box(tile, Vector3(6.82, 0.035, 6.82), Vector3(0.0, 0.067, 0.0), stone_a if (row + column) % 2 == 0 else stone_b)
+			_box(tile, Vector3(6.84, 0.018, 0.055), Vector3(0.0, 0.094, -3.39), seam)
+			_box(tile, Vector3(6.84, 0.018, 0.055), Vector3(0.0, 0.094, 3.39), seam)
+			_box(tile, Vector3(0.055, 0.018, 6.84), Vector3(-3.39, 0.094, 0.0), seam)
+			_box(tile, Vector3(0.055, 0.018, 6.84), Vector3(3.39, 0.094, 0.0), seam)
 
 
 func _build_civic_plaza(parent: Node3D) -> void:
