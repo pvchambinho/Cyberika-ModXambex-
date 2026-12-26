@@ -52,6 +52,7 @@ func _run() -> void:
 	if player_nodes.size() != 1:
 		_fail("A cena principal precisa registrar exatamente um protagonista para os sistemas de navegação.")
 		return
+	var player := player_nodes[0] as CharacterBody3D
 	var hud_nodes := get_tree().get_nodes_in_group("game_hud")
 	if hud_nodes.size() != 1:
 		_fail("A cena principal precisa instanciar exatamente uma HUD de campanha.")
