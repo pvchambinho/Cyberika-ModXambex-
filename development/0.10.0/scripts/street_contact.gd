@@ -212,6 +212,33 @@ func _build_visual() -> void:
 	collision.position = Vector3(0.0, 0.9, 0.0)
 	blocker.add_child(collision)
 	add_child(blocker)
+	_load_production_contact_model()
+
+func _load_production_contact_model() -> void:
+	# O rig e os clips GLB substituem a silhueta procedural quando o asset
+	# original do contato estiver importado; interações e colisões permanecem aqui.
+	var model_path := "res://art/characters/contacts/%s.glb" % contact_id
+	if not ResourceLoader.exists(model_path):
+		return
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		push_warning("Modelo 3D de contato indisponível; mantendo visual procedural: " + contact_id)
+		return
+	for child in get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false
+	var model := packed.instantiate() as Node3D
+	if model == null:
+		push_warning("Modelo 3D de contato não instanciou; mantendo visual procedural: " + contact_id)
+		return
+	model.name = "ProductionContactModel"
+	model.rotation.y = PI
+	add_child(model)
+	var animators := model.find_children("*", "AnimationPlayer", true, false)
+	if not animators.is_empty():
+		var animator := animators[0] as AnimationPlayer
+		if animator.has_animation("idle"):
+			animator.play("idle")
 
 func _contact_hair_material(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
