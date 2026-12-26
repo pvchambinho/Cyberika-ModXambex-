@@ -98,6 +98,9 @@ jobs:
           test -s development/0.10.0/scenes/validate_angel_club_scene.tscn
           test -s development/0.10.0/scripts/validate_angel_club_scene.gd
           test -s development/0.10.0/scenes/home_interior.tscn
+          test -s development/0.10.0/scenes/centro_gallery_interior.tscn
+          test -s development/0.10.0/scripts/centro_gallery_interior.gd
+          test -s development/0.10.0/scripts/validate_centro_gallery.gd
           test -s development/0.10.0/scenes/validate_home_scene.tscn
           test -s development/0.10.0/scenes/validate_world_scene.tscn
           test -s development/0.10.0/scripts/validate_portal_transition.gd
@@ -234,6 +237,10 @@ jobs:
             echo "Downtown Angel Club scene reported engine or script errors."
             exit 1
           fi
+
+      - name: Validate Centro Gallery interior and shop interactions
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_centro_gallery.gd
 
       - name: Validate street raider combat and rewards
         run: |
