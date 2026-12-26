@@ -42,6 +42,7 @@ jobs:
               Path("development/0.10.0/art/environment/street/centro_commercial.glb"),
               Path("development/0.10.0/art/environment/street/centro_civic_hub.glb"),
               Path("development/0.10.0/art/environment/street/centro_residential_gallery.glb"),
+              Path("development/0.10.0/art/environment/street/centro_gallery_annex.glb"),
               Path("development/0.10.0/art/environment/street/workshop_07.glb"),
               Path("development/0.10.0/art/environment/street/lagoa_residential.glb"),
               Path("development/0.10.0/art/environment/street/richelieu_atelier.glb"),
