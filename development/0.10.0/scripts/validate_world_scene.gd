@@ -1185,6 +1185,9 @@ func _run() -> void:
 	if not dialogue_visible:
 		_fail("A interação real com Maya não exibiu a fala definida no contato.")
 		return
+	if not economy_services_panel_ref.visible:
+		_fail("O botão de interação não abriu o serviço de Maya pelo fluxo real do NPC.")
+		return
 	hud.call("open_contact", "maya")
 	if not economy_services_panel_ref.visible:
 		_fail("Maya não abriu o Mercado.")
