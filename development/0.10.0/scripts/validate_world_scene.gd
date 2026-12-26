@@ -1155,6 +1155,34 @@ func _run() -> void:
 		if contact_prompt == null or contact_prompt.name != "ContactInteractionPrompt" or contact_prompt.outline_size < 5:
 			_fail("Contato sem instrução visual de interação com contorno legível: " + str(contact.get("contact_id")))
 			return
+		# Verifica a animação procedural sem permitir deslocamento da raiz física.
+		var contact_root_before: Vector3 = contact.global_position
+		var collision_node := contact.get_node_or_null("ContactCollision") as StaticBody3D
+		if collision_node == null:
+			_fail("Contato sem corpo de colisão preservado: " + str(contact.get("contact_id")))
+			return
+		var collision_before: Vector3 = collision_node.global_position
+		contact.call("_process", 0.5)
+		var animated_head := contact.get_node_or_null("ContactHairCap") as MeshInstance3D
+		var animated_torso := contact.get_node_or_null("ContactTorso")
+		var torso_mesh := contact.get_node_or_null("ContactArmLeft")
+		if float(contact.get("_contact_idle_time")) < 0.5 or animated_head == null or torso_mesh == null:
+			_fail("Ciclo de animação do contato não foi inicializado: " + str(contact.get("contact_id")))
+			return
+		if contact.global_position != contact_root_before or collision_node.global_position != collision_before:
+			_fail("Animação visual deslocou a raiz ou colisão do contato: " + str(contact.get("contact_id")))
+			return
+		if is_equal_approx(float((contact.get("_contact_torso") as MeshInstance3D).scale.y), 1.0):
+			_fail("Respiração procedural não alterou a malha visual: " + str(contact.get("contact_id")))
+			return
+		contact.call("_process", 0.16)
+		if float(contact.get("_blink_remaining")) <= 0.0:
+			_fail("Ciclo de piscada facial não foi acionado: " + str(contact.get("contact_id")))
+			return
+		contact.call("_process", 0.16)
+		if not is_equal_approx(float((contact.get("_contact_eye_left") as MeshInstance3D).scale.y), 1.0):
+			_fail("Olhos não retornaram ao estado aberto após a piscada: " + str(contact.get("contact_id")))
+			return
 		contact.call("_on_body_exited", player)
 		if bool(contact.get("nearby_player")) or contact_prompt.visible:
 			_fail("Contato iniciou com proximidade ou prompt preso: " + str(contact.get("contact_id")))
