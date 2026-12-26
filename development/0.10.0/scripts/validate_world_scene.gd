@@ -1308,6 +1308,10 @@ func _run() -> void:
 	print("WORLD_TEST_STAGE: attack input reached combat and damaged target")
 	# Desativa o polling apenas para as medições determinísticas de dano/recompensa abaixo.
 	combat.set_physics_process(false)
+	# O teste de toque já validou um acerto; restaurar o alvo antes da
+	# sequência determinística de disparos evita que as etapas se sobreponham.
+	raider.set("health", int(raider.get("max_health")))
+	raider.call("_update_health_label")
 	var initial_raider_health := int(raider.get("health"))
 	combat.set("cooldown_left", 0.0)
 	combat.call("_attack")
@@ -1332,6 +1336,10 @@ func _run() -> void:
 		if int(raider.get("health")) != expected_health:
 			_fail("Pistola falhou no disparo repetido %d: vida esperada=%d, atual=%d." % [hit_index + 2, expected_health, int(raider.get("health"))])
 			return
+	# Preparar um único golpe letal depois dos testes de dano: o bloqueio
+	# precisa estar ativo antes de take_damage chamar _defeat().
+	raider.set("health", 28)
+	raider.call("_update_health_label")
 	var before_failed_defeat: Dictionary = SaveManager.state.duplicate(true)
 	SaveManager.save_write_blocked = true
 	print("VALIDATION_SAVE_TRACE: armed save_manager_id=", SaveManager.get_instance_id(), " blocked=", SaveManager.save_write_blocked, " raider_health=", raider.get("health"))
