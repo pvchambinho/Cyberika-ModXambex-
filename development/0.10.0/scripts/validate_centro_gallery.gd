@@ -132,7 +132,14 @@ func _run() -> void:
 	# nem iniciar qualquer teste em aparelho Android.
 	gallery.queue_free()
 	await process_frame
-	save_manager.new_game()
+	# A validação anterior de restauração pode deixar o autoload em uma cena interna.
+	# A cena externa só constrói jogador e portais quando o estado persistido aponta para a rua.
+	var active_save_manager := root.get_node_or_null("SaveManager")
+	if active_save_manager != null:
+		var active_state: Dictionary = active_save_manager.get("state")
+		if active_state.has("player") and active_state["player"] is Dictionary:
+			active_state["player"]["scene_id"] = "lagoa_da_porta_outside"
+			active_save_manager.set("state", active_state)
 	var exterior_scene: PackedScene = load("res://scenes/visual_foundation.tscn")
 	if exterior_scene == null:
 		_fail("A cena externa da rua não foi importada.")
