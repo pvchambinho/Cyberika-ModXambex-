@@ -1177,6 +1177,10 @@ func _run() -> void:
 	if world.get_node_or_null("AngelClubEntryPortal") == null:
 		_fail("Downtown não oferece entrada interativa para a Boate do Anjo.")
 		return
+	var gallery_entry := world.get_node_or_null("CentroGalleryEntryPortal") as Area3D
+	if gallery_entry == null or str(gallery_entry.get("destination_scene")) != "res://scenes/centro_gallery_interior.tscn" or str(gallery_entry.get("destination_scene_id")) != "centro_gallery_interior":
+		_fail("A Galeria Centro precisa ter entrada interativa ligada ao interior comercial.")
+		return
 	var building_colliders := get_tree().get_nodes_in_group("building_colliders")
 	if building_colliders.size() != 6:
 		_fail("Os seis edifícios modulares precisam de colisão física.")
