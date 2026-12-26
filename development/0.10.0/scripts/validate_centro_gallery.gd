@@ -5,7 +5,9 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	SaveManager.new_game()
+	var save_manager = load("res://scripts/save_manager.gd").new()
+	root.add_child(save_manager)
+	save_manager.new_game()
 	var packed: PackedScene = load("res://scenes/centro_gallery_interior.tscn")
 	if packed == null:
 		_fail("A cena da Galeria Centro não foi importada.")
@@ -130,7 +132,7 @@ func _run() -> void:
 	# nem iniciar qualquer teste em aparelho Android.
 	gallery.queue_free()
 	await process_frame
-	SaveManager.new_game()
+	save_manager.new_game()
 	var exterior_scene: PackedScene = load("res://scenes/visual_foundation.tscn")
 	if exterior_scene == null:
 		_fail("A cena externa da rua não foi importada.")
