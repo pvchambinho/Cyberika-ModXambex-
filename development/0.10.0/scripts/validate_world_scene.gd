@@ -167,6 +167,47 @@ func _run() -> void:
 			_fail("Fachada prioritária ausente no Centro: " + required_facade)
 			return
 	print("WORLD_TEST_STAGE: clinic and textile market facade modules validated")
+
+	# Seis fachadas originais compõem a avenida central; os dois edifícios
+	# novos substituem as oficinas repetidas sem alterar posição ou volume físico.
+	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
+	var street_building_colliders := get_tree().get_nodes_in_group("street_building_colliders")
+	if street_buildings.size() != 6 or street_building_colliders.size() != 6:
+		_fail("A avenida central precisa de seis edifícios originais e seis colisores correspondentes.")
+		return
+	var street_asset_paths: Dictionary = {}
+	for street_building in street_buildings:
+		var asset_path := str(street_building.get_meta("asset_path", ""))
+		if asset_path.is_empty() or street_asset_paths.has(asset_path):
+			_fail("Edifício da avenida sem identidade de asset ou com asset duplicado: " + street_building.name)
+			return
+		if street_building.find_children("*", "MeshInstance3D", true, false).is_empty():
+			_fail("Edifício original sem malha importada: " + asset_path)
+			return
+		street_asset_paths[asset_path] = true
+	for required_asset in [
+		"res://art/environment/street/centro_commercial.glb",
+		"res://art/environment/street/centro_civic_hub.glb",
+		"res://art/environment/street/centro_residential_gallery.glb"
+	]:
+		if not street_asset_paths.has(required_asset):
+			_fail("Edifício original obrigatório ausente na avenida central: " + required_asset)
+			return
+	var street_collision_assets: Dictionary = {}
+	for street_collider in street_building_colliders:
+		var collider_asset := str(street_collider.get_meta("asset_path", ""))
+		if not street_asset_paths.has(collider_asset) or street_collision_assets.has(collider_asset):
+			_fail("Colisão de edifício ausente, duplicada ou sem asset correspondente: " + collider_asset)
+			return
+		var street_shape := street_collider.get_child(0) as CollisionShape3D if street_collider.get_child_count() > 0 else null
+		if street_shape == null or not street_shape.shape is BoxShape3D:
+			_fail("Edifício da avenida sem colisão física retangular: " + collider_asset)
+			return
+		street_collision_assets[collider_asset] = true
+	if street_collision_assets.size() != street_asset_paths.size():
+		_fail("A correspondência entre seis fachadas e seis volumes de colisão está incompleta.")
+		return
+	print("WORLD_TEST_STAGE: six original Centro street buildings and matching collision bodies validated")
 	var street_lamps := get_tree().get_nodes_in_group("street_lamps")
 	if street_lamps.size() != 4:
 		_fail("A avenida precisa instanciar os quatro postes modulares originais.")
