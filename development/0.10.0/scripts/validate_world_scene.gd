@@ -1130,6 +1130,12 @@ func _run() -> void:
 			_fail("Contato sem silhueta humana completa de braços, pernas e botas: " + str(contact.get("contact_id")))
 			return
 		# Cada rosto e uniforme precisa conter os detalhes visuais essenciais da nova camada.
+		# As referências usadas por piscadas e microexpressões devem apontar para as malhas reais.
+		for animated_face_node in ["_contact_eye_left", "_contact_eye_right", "_contact_brow_left", "_contact_brow_right", "_contact_mouth"]:
+			var animated_face_mesh := contact.get(animated_face_node) as MeshInstance3D
+			if animated_face_mesh == null or animated_face_mesh.mesh == null:
+				_fail("Animação facial sem referência válida: " + str(contact.get("contact_id")) + " / " + animated_face_node)
+				return
 		for detail_name in ["ContactHairCap", "ContactHairBack", "ContactEyeLeft", "ContactEyeRight", "ContactEyeHighlightLeft", "ContactEyeHighlightRight", "ContactNose", "ContactEarLeft", "ContactEarRight", "ContactBrowLeft", "ContactBrowRight", "ContactMouth", "ContactCollar", "ContactWaistBelt", "ContactShoulderSeam", "ContactCuffLeft", "ContactCuffRight", "ContactTrouserStripeLeft", "ContactTrouserStripeRight", "ContactNeck", "ContactShoulderPadLeft", "ContactShoulderPadRight", "ContactFrontSeam", "ContactBeltBuckle", "ContactKneeGuardLeft", "ContactKneeGuardRight", "ContactBootSoleLeft", "ContactBootSoleRight", "ContactHairFringe"]:
 			var detail_mesh := contact.get_node_or_null(detail_name) as MeshInstance3D
 			if detail_mesh == null or detail_mesh.mesh == null:
