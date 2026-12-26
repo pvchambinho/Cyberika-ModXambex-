@@ -1117,6 +1117,11 @@ func _run() -> void:
 	# Os três contatos devem responder somente à proximidade do protagonista.
 	var non_player_contact_body := Node3D.new()
 	for contact in contacts:
+		# Cada contato precisa exibir o comunicador de pulso com cor de identidade.
+		for accessory in ["ContactWristTerminal", "ContactWristTerminalScreen", "ContactWristTerminalStrap"]:
+			if contact.get_node_or_null(accessory) == null:
+				_fail("Contato sem comunicador de pulso completo: " + str(contact.get("contact_id")) + " / " + accessory)
+				return
 		# A silhueta dos contatos deve incluir membros e calçados, não apenas tronco/cabeça.
 		var contact_legs := contact.find_children("ContactLeg*", "MeshInstance3D", true, false)
 		var contact_arms := contact.find_children("ContactArm*", "MeshInstance3D", true, false)
