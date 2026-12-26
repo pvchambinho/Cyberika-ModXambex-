@@ -39,6 +39,7 @@ jobs:
           from pathlib import Path
           for asset in [
               Path("development/0.10.0/art/environment/street/lagus_market.glb"),
+              Path("development/0.10.0/art/environment/street/centro_commercial.glb"),
               Path("development/0.10.0/art/environment/street/workshop_07.glb"),
               Path("development/0.10.0/art/environment/street/lagoa_residential.glb"),
               Path("development/0.10.0/art/environment/street/richelieu_atelier.glb"),
