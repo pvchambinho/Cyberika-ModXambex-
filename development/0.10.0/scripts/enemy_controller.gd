@@ -442,7 +442,10 @@ func _defeat() -> void:
 		_update_health_label()
 		push_warning("EnemyController: recompensa revertida porque um serviço de progressão falhou.")
 		return
-	if save_manager.call("save_game"):
+	print("DEFEAT_SAVE_DIAGNOSTIC: manager=", save_manager.get_instance_id(), " blocked_before_save=", save_manager.get("save_write_blocked"), " health=", health)
+	var defeat_save_ok := bool(save_manager.call("save_game"))
+	print("DEFEAT_SAVE_DIAGNOSTIC: save_ok=", defeat_save_ok, " blocked_after_save=", save_manager.get("save_write_blocked"), " health=", health)
+	if defeat_save_ok:
 		# A derrota permanece visível até o clip terminar; a colisão e o alvo
 		# de combate são removidos imediatamente para impedir dano/recompensa duplicados.
 		remove_from_group("enemies")
