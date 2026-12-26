@@ -507,6 +507,30 @@ func _build_zone_block_buildings(parent: Node3D, zone_id: String, tint: Color) -
 			var window_x := -width * 0.27 if window_index == 0 else width * 0.27
 			_box(building, Vector3(0.92, 1.05, 0.08), Vector3(window_x, height * 0.68, depth * 0.5 + 0.055), glass)
 			_box(building, Vector3(1.02, 0.075, 0.12), Vector3(window_x, height * 0.68 - 0.56, depth * 0.5 + 0.10), trim)
+
+		# Caixilharia, soleiras e marquise dão profundidade à fachada na câmera isométrica.
+		for window_index in range(2):
+			var window_x := -width * 0.27 if window_index == 0 else width * 0.27
+			_box(building, Vector3(0.075, 1.12, 0.10), Vector3(window_x, height * 0.68, depth * 0.5 + 0.115), trim)
+			_box(building, Vector3(0.98, 0.065, 0.12), Vector3(window_x, height * 0.68 + 0.54, depth * 0.5 + 0.115), trim)
+			_box(building, Vector3(1.02, 0.10, 0.16), Vector3(window_x, height * 0.68 - 0.60, depth * 0.5 + 0.13), warm)
+		var storefront_canopy := _box(building, Vector3(width * 0.66, 0.12, 0.72), Vector3(0.0, 2.08, depth * 0.5 + 0.42), glow)
+		storefront_canopy.name = "BlockStorefrontCanopy"
+		for canopy_stripe in range(5):
+			_box(building, Vector3(0.055, 0.035, 0.58), Vector3(-width * 0.27 + float(canopy_stripe) * width * 0.135, 2.16, depth * 0.5 + 0.43), warm if canopy_stripe % 2 == 0 else trim)
+		_box(building, Vector3(0.10, 0.72, 0.12), Vector3(-width * 0.43, 1.92, depth * 0.5 + 0.16), trim)
+		_box(building, Vector3(0.10, 0.72, 0.12), Vector3(width * 0.43, 1.92, depth * 0.5 + 0.16), trim)
+		var address_plate := _box(building, Vector3(0.52, 0.28, 0.075), Vector3(width * 0.36, 2.42, depth * 0.5 + 0.17), trim)
+		address_plate.name = "BlockAddressPlate"
+		var address_label := Label3D.new()
+		address_label.name = "BlockAddressNumber"
+		address_label.text = "%02d" % (index + 1)
+		address_label.font_size = 15
+		address_label.pixel_size = 0.006
+		address_label.position = Vector3(width * 0.36, 2.39, depth * 0.5 + 0.215)
+		address_label.modulate = tint.lightened(0.42)
+		address_label.outline_size = 3
+		building.add_child(address_label)
 		var entrance := _box(building, Vector3(0.82, 1.72, 0.09), Vector3(0.0, 0.88, depth * 0.5 + 0.06), trim)
 		entrance.name = "BlockEntranceFrame"
 		_box(building, Vector3(0.62, 1.48, 0.055), Vector3(0.0, 0.84, depth * 0.5 + 0.12), glass)
