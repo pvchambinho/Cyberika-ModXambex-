@@ -1633,6 +1633,8 @@ func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vec
 	var building_body := StaticBody3D.new()
 	building_body.name = building.name + "_Collision"
 	building_body.add_to_group("building_colliders")
+	building_body.add_to_group("street_building_colliders")
+	building_body.set_meta("asset_path", asset_path)
 	building_body.position = origin + Vector3(0.0, collision_size.y * asset_scale.y * 0.5, 0.0)
 	var building_collision := CollisionShape3D.new()
 	var building_shape := BoxShape3D.new()
