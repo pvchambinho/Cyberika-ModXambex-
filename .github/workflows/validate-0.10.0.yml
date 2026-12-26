@@ -125,7 +125,16 @@ jobs:
 
       - name: Validate mobile joystick, action buttons and responsive HUD
         run: |
-          godot --headless --path development/0.10.0 --script res://scripts/validate_mobile_controls_hud.gd
+          set -o pipefail
+          echo "MOBILE_HUD_DIAGNOSTIC_START"
+          timeout 90s godot --headless --path development/0.10.0 --script res://scripts/validate_mobile_controls_hud.gd 2>&1 | tee /tmp/godot-mobile-controls-hud.log
+          result=${PIPESTATUS[0]}
+          echo "MOBILE_HUD_DIAGNOSTIC_EXIT_CODE=${result}"
+          if [ "${result}" -ne 0 ]; then
+            cat /tmp/godot-mobile-controls-hud.log
+            exit "${result}"
+          fi
+          echo "MOBILE_HUD_DIAGNOSTIC_END"
 
       - name: Validate modular street architecture assets
         run: |
