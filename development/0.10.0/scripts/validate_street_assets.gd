@@ -1,9 +1,10 @@
 extends SceneTree
-## Valida integridade geométrica e materiais dos três módulos GLB da rua.
+## Valida integridade geométrica e materiais dos módulos GLB de edifícios e rua.
 
 func _initialize() -> void:
 	var paths := [
 		"res://art/environment/street/lagus_market.glb",
+		"res://art/environment/street/centro_commercial.glb",
 		"res://art/environment/street/workshop_07.glb",
 		"res://art/environment/street/lagoa_residential.glb",
 		"res://art/environment/street/richelieu_atelier.glb",
