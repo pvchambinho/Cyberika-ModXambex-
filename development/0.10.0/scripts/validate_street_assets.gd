@@ -7,6 +7,7 @@ func _initialize() -> void:
 		"res://art/environment/street/centro_commercial.glb",
 		"res://art/environment/street/centro_civic_hub.glb",
 		"res://art/environment/street/centro_residential_gallery.glb",
+		"res://art/environment/street/centro_gallery_annex.glb",
 		"res://art/environment/street/workshop_07.glb",
 		"res://art/environment/street/lagoa_residential.glb",
 		"res://art/environment/street/richelieu_atelier.glb",
