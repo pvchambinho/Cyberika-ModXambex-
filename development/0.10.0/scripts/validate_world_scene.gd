@@ -221,10 +221,12 @@ func _run() -> void:
 	if annex_data.is_empty():
 		_fail("Anexo comercial da Galeria Centro não foi instanciado.")
 		return
-	if not (annex_data["origin"] as Vector3).is_equal_approx(Vector3(-0.75, 0.0, 14.0)):
+	var annex_origin: Vector3 = annex_data["origin"]
+	if not annex_origin.is_equal_approx(Vector3(-0.75, 0.0, 14.0)):
 		_fail("Anexo da Galeria Centro saiu do vão previsto entre o ateliê e a galeria.")
 		return
-	if not (annex_data["collision_size"] as Vector3).is_equal_approx(Vector3(4.5, 9.2, 6.4)):
+	var annex_collision_size: Vector3 = annex_data["collision_size"]
+	if not annex_collision_size.is_equal_approx(Vector3(4.5, 9.2, 6.4)):
 		_fail("Envelope físico do anexo da Galeria Centro não corresponde ao módulo original.")
 		return
 	print("WORLD_TEST_STAGE: six original Centro buildings have non-overlapping matching collision envelopes")
@@ -978,7 +980,7 @@ func _run() -> void:
 	if get_tree().get_nodes_in_group("world_bounds").size() != 4:
 		_fail("Os limites externos da cidade precisam proteger o mapa sem bloquear as avenidas internas.")
 		return
- 	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
+	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
 	if street_buildings.size() != 6:
 		_fail("A rua precisa instanciar os seis módulos arquitetônicos originais.")
 		return
