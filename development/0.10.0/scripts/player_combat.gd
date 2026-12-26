@@ -46,9 +46,11 @@ func _attack() -> void:
 			best_distance = distance
 			best_target = enemy
 	if is_instance_valid(best_target):
+		print("COMBAT_SAVE_TRACE: before_take_damage combat_id=", get_instance_id(), " save_manager_id=", SaveManager.get_instance_id(), " blocked=", SaveManager.save_write_blocked, " target=", best_target.get_path(), " health=", best_target.get("health"))
 		if OS.has_feature("editor") or OS.has_feature("debug"):
 			print("COMBAT_DIAGNOSTIC: attack instance=", get_instance_id(), " damage=", damage, " target=", best_target.get_path(), " health_before=", best_target.get("health"))
 		best_target.call("take_damage", damage, actor.global_position)
+		print("COMBAT_SAVE_TRACE: after_take_damage combat_id=", get_instance_id(), " save_manager_id=", SaveManager.get_instance_id(), " blocked=", SaveManager.save_write_blocked, " target_valid=", is_instance_valid(best_target), " target_health=", best_target.get("health") if is_instance_valid(best_target) else -1)
 		if OS.has_feature("editor") or OS.has_feature("debug"):
 			print("COMBAT_DIAGNOSTIC: health_after=", best_target.get("health"))
 
