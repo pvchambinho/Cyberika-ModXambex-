@@ -176,6 +176,7 @@ func _run() -> void:
 		_fail("A avenida central precisa de seis edifícios originais e seis colisores correspondentes.")
 		return
 	var street_asset_paths: Dictionary = {}
+	var street_building_data: Dictionary = {}
 	for street_building in street_buildings:
 		var asset_path := str(street_building.get_meta("asset_path", ""))
 		if asset_path.is_empty() or street_asset_paths.has(asset_path):
@@ -184,7 +185,14 @@ func _run() -> void:
 		if street_building.find_children("*", "MeshInstance3D", true, false).is_empty():
 			_fail("Edifício original sem malha importada: " + asset_path)
 			return
+		if not street_building.has_meta("collision_size"):
+			_fail("Edifício original sem registro do volume físico: " + asset_path)
+			return
 		street_asset_paths[asset_path] = true
+		street_building_data[asset_path] = {
+			"origin": street_building.position,
+			"collision_size": street_building.get_meta("collision_size")
+		}
 	for required_asset in [
 		"res://art/environment/street/centro_commercial.glb",
 		"res://art/environment/street/centro_civic_hub.glb",
@@ -202,6 +210,14 @@ func _run() -> void:
 		var street_shape := street_collider.get_child(0) as CollisionShape3D if street_collider.get_child_count() > 0 else null
 		if street_shape == null or not street_shape.shape is BoxShape3D:
 			_fail("Edifício da avenida sem colisão física retangular: " + collider_asset)
+			return
+		var expected_size: Vector3 = street_building_data[collider_asset]["collision_size"]
+		if not (street_shape.shape as BoxShape3D).size.is_equal_approx(expected_size):
+			_fail("Volume físico não corresponde ao envelope original do edifício: " + collider_asset)
+			return
+		var expected_body_position: Vector3 = street_building_data[collider_asset]["origin"] + Vector3(0.0, expected_size.y * 0.5, 0.0)
+		if not street_collider.position.is_equal_approx(expected_body_position):
+			_fail("Posição do colisor alterou a implantação original do edifício: " + collider_asset)
 			return
 		street_collision_assets[collider_asset] = true
 	if street_collision_assets.size() != street_asset_paths.size():
