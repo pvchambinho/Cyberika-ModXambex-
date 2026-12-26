@@ -116,7 +116,7 @@ func _build_shell() -> void:
 
 func _build_storefronts() -> void:
 	_add_store("Mercado Nexo", "shop", Vector3(-7.0,0,1.0), Color(0.12,0.62,0.82), "SUPRIMENTOS  •  EQUIPAMENTOS")
-	_add_store("Café da Praça", "consumables", Vector3(0,0,1.0), Color(0.86,0.48,0.22), "CONSUMÍVEIS  •  RECUPERAÇÃO")
+	_add_store("Café da Praça", "cafe", Vector3(0,0,1.0), Color(0.86,0.48,0.22), "CONSUMÍVEIS  •  RECUPERAÇÃO")
 	_add_store("Ateliê Digital", "crafting", Vector3(7.0,0,1.0), Color(0.58,0.38,0.9), "FABRICAÇÃO  •  MELHORIAS")
 	var title := Label3D.new()
 	title.text = "GALERIA CENTRO  //  COMÉRCIO E SERVIÇOS"
@@ -205,8 +205,6 @@ func _open_shop(access: Area3D) -> void:
 	if hud == null or not hud.has_method("_open_economy_panel"):
 		return
 	var mode := str(access.get_meta("shop_mode","shop"))
-	if mode == "consumables":
-		mode = "shop"
 	hud.call("_open_economy_panel",mode)
 	var store_name := str(access.get_meta("store_name","LOJA"))
 	if hud.has_method("_add_service_text"):
