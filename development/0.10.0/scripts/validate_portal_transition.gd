@@ -3,6 +3,7 @@ extends Node
 ## O monitor é movido para SceneTree.root para sobreviver às duas trocas de cena.
 
 var phase := 0
+var _observed_scene: Node
 
 func _ready() -> void:
 	_boot.call_deferred()
@@ -13,10 +14,20 @@ func _boot() -> void:
 	var old_parent := get_parent()
 	old_parent.remove_child(self)
 	tree.root.add_child(self)
-	tree.scene_changed.connect(_on_scene_changed)
+	_observed_scene = tree.current_scene
 	var result := tree.change_scene_to_file("res://scenes/visual_foundation.tscn")
 	if result != OK:
 		_fail("Não foi possível iniciar a cena externa para testar o portal residencial.")
+
+func _process(_delta: float) -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	var active_scene := tree.current_scene
+	if active_scene == null or active_scene == _observed_scene:
+		return
+	_observed_scene = active_scene
+	_on_scene_changed.call_deferred(active_scene)
 
 func _on_scene_changed(scene: Node) -> void:
 	await get_tree().process_frame
