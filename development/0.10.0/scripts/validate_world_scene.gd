@@ -202,6 +202,32 @@ func _run() -> void:
 		if not street_asset_paths.has(required_asset):
 			_fail("Edifício original obrigatório ausente na avenida central: " + required_asset)
 			return
+	# Envelopes físicos dos seis edifícios não podem invadir o lote vizinho.
+	var checked_assets: Array[String] = []
+	for asset_path in street_building_data:
+		var current_origin: Vector3 = street_building_data[asset_path]["origin"]
+		var current_size: Vector3 = street_building_data[asset_path]["collision_size"]
+		for previous_path in checked_assets:
+			var previous_origin: Vector3 = street_building_data[previous_path]["origin"]
+			var previous_size: Vector3 = street_building_data[previous_path]["collision_size"]
+			var overlap_x := (current_size.x + previous_size.x) * 0.5 - absf(current_origin.x - previous_origin.x)
+			var overlap_z := (current_size.z + previous_size.z) * 0.5 - absf(current_origin.z - previous_origin.z)
+			if overlap_x > 0.05 and overlap_z > 0.05:
+				_fail("Volumes de edifícios invadem o mesmo espaço: " + previous_path + " / " + asset_path)
+				return
+		checked_assets.append(asset_path)
+	var annex_path := "res://art/environment/street/centro_gallery_annex.glb"
+	var annex_data: Dictionary = street_building_data.get(annex_path, {})
+	if annex_data.is_empty():
+		_fail("Anexo comercial da Galeria Centro não foi instanciado.")
+		return
+	if not (annex_data["origin"] as Vector3).is_equal_approx(Vector3(-0.75, 0.0, 14.0)):
+		_fail("Anexo da Galeria Centro saiu do vão previsto entre o ateliê e a galeria.")
+		return
+	if not (annex_data["collision_size"] as Vector3).is_equal_approx(Vector3(4.5, 9.2, 6.4)):
+		_fail("Envelope físico do anexo da Galeria Centro não corresponde ao módulo original.")
+		return
+	print("WORLD_TEST_STAGE: six original Centro buildings have non-overlapping matching collision envelopes")
 	var street_collision_assets: Dictionary = {}
 	for street_collider in center_avenue_building_colliders:
 		var collider_asset := str(street_collider.get_meta("asset_path", ""))
@@ -952,7 +978,7 @@ func _run() -> void:
 	if get_tree().get_nodes_in_group("world_bounds").size() != 4:
 		_fail("Os limites externos da cidade precisam proteger o mapa sem bloquear as avenidas internas.")
 		return
-	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
+ 	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
 	if street_buildings.size() != 6:
 		_fail("A rua precisa instanciar os seis módulos arquitetônicos originais.")
 		return
