@@ -100,6 +100,8 @@ jobs:
           test -s development/0.10.0/scenes/home_interior.tscn
           test -s development/0.10.0/scenes/validate_home_scene.tscn
           test -s development/0.10.0/scenes/validate_world_scene.tscn
+          test -s development/0.10.0/scripts/validate_portal_transition.gd
+          test -s development/0.10.0/scenes/validate_portal_transition.tscn
           test -s development/0.10.0/data/world/home_lagoa_da_porta.json
           test -s development/0.10.0/art/environment/home/home_furniture.glb
           test -s development/0.10.0/data/world/faction_roster_draft.json
@@ -229,6 +231,16 @@ jobs:
           cat /tmp/godot-world-test.log
           if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-world-test.log; then
             echo "World scene reported engine or script errors."
+            exit 1
+          fi
+
+      - name: Validate complete residential portal transitions
+        run: |
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 60s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy res://scenes/validate_portal_transition.tscn > /tmp/godot-portal-transition.log 2>&1 || { cat /tmp/godot-portal-transition.log; exit 1; }
+          cat /tmp/godot-portal-transition.log
+          grep -Fq "PORTAL_TRANSITION_OK: outside -> home -> outside" /tmp/godot-portal-transition.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-portal-transition.log; then
+            echo "Residential portal transition reported engine or script errors."
             exit 1
           fi
 
