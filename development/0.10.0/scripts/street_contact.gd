@@ -291,6 +291,7 @@ func _process(delta: float) -> void:
 		_blink_cooldown = 2.6 + fposmod(float(contact_id.hash()), 13.0) * 0.08
 	if _blink_remaining > 0.0:
 		_blink_remaining = maxf(0.0, _blink_remaining - delta)
+	if _blink_remaining > 0.0:
 		if is_instance_valid(_contact_eye_left):
 			_contact_eye_left.scale.y = 0.12
 		if is_instance_valid(_contact_eye_right):
