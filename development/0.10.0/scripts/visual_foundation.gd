@@ -1624,6 +1624,8 @@ func _build_building_asset(asset_path: String, origin: Vector3, asset_scale: Vec
 	var building: Node3D = packed.instantiate()
 	building.name = asset_path.get_file().replace(".glb", "") + "_" + str(get_child_count())
 	building.add_to_group("street_buildings")
+	building.set_meta("asset_path", asset_path)
+	building.set_meta("collision_size", collision_size * asset_scale)
 	building.position = origin
 	building.scale = asset_scale
 	building.rotation.y = facing_y
