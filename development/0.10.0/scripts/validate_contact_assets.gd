@@ -21,7 +21,7 @@ func _initialize() -> void:
             _fail("Contato sem malha, rig ou AnimationPlayer: " + contact_id)
             return
         var names: Array[String] = []
-        for node in model.find_children("*", "", true, false):
+        for node in meshes:
             names.append(str(node.name).to_upper())
         if not names.has(str(expected[contact_id])):
             _fail("Acessório de identidade ausente no modelo: " + contact_id)
