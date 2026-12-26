@@ -238,9 +238,15 @@ jobs:
             exit 1
           fi
 
-      - name: Validate Centro Gallery interior and shop interactions
+      - name: Validate Centro Gallery physical circulation and shop interactions
         run: |
-          godot --headless --path development/0.10.0 --script res://scripts/validate_centro_gallery.gd
+          HOME=/tmp/godot-home XDG_CONFIG_HOME=/tmp/godot-config LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a godot --path development/0.10.0 --rendering-method gl_compatibility --audio-driver Dummy --script res://scripts/validate_centro_gallery.gd > /tmp/godot-gallery.log 2>&1 || { cat /tmp/godot-gallery.log; exit 1; }
+          cat /tmp/godot-gallery.log
+          grep -Fq "GALLERY_MOVEMENT_OK: street entry trigger, corridor navigation, three physical shop areas, cafe catalog, collision-safe route and exit trigger validated." /tmp/godot-gallery.log
+          if grep -E "SCRIPT ERROR:|Parse Error:|ERROR:" /tmp/godot-gallery.log; then
+            echo "Centro Gallery physical movement or rendering reported engine or script errors."
+            exit 1
+          fi
 
       - name: Validate street raider combat and rewards
         run: |
