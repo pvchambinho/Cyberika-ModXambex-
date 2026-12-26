@@ -22,7 +22,8 @@ if rig is None:
 def recolor(name, color, metallic=None, roughness=None, emission=None):
     mat = bpy.data.materials.get(name)
     if mat is None:
-        raise RuntimeError(f"Missing base material: {name}")
+        mat = bpy.data.materials.new(name)
+        mat.use_nodes = True
     mat.diffuse_color = (*color, 1.0)
     shader = mat.node_tree.nodes.get("Principled BSDF") if mat.use_nodes else None
     if shader:
