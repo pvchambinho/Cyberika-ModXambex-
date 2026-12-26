@@ -61,7 +61,10 @@ func _run() -> void:
 	if cafe_actions != 3:
 		_fail("O Café da Praça precisa oferecer três itens próprios no cardápio.")
 		return
-	var cafe_catalog := EconomyManager.get_catalog()
+	var economy_manager = load("res://scripts/economy_manager.gd").new()
+	root.add_child(economy_manager)
+	await process_frame
+	var cafe_catalog: Dictionary = economy_manager.get_catalog()
 	for cafe_item in ["cafe_cafezinho","cafe_pao_chapa","cafe_marmita"]:
 		if not cafe_catalog.has(cafe_item) or str(cafe_catalog[cafe_item].get("shop_category","")) != "cafe" or str(cafe_catalog[cafe_item].get("category","")) != "consumable":
 			_fail("Item próprio do cardápio ausente ou inválido: " + cafe_item)
