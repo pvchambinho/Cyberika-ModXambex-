@@ -76,6 +76,7 @@ jobs:
           test -s development/0.10.0/scripts/visual_foundation.gd
           test -s development/0.10.0/scripts/audio_manager.gd
           test -s development/0.10.0/scripts/validate_audio_manager.gd
+          test -s development/0.10.0/scripts/validate_mobile_controls_hud.gd
           test -s development/0.10.0/scripts/premium_pass_manager.gd
           test -s development/0.10.0/scripts/validate_premium_pass.gd
           test -s development/0.10.0/scenes/validate_premium_pass.tscn
@@ -121,6 +122,10 @@ jobs:
       - name: Validate audio buses, controls, persistence and original UI cue
         run: |
           godot --headless --path development/0.10.0 --script res://scripts/validate_audio_manager.gd
+
+      - name: Validate mobile joystick, action buttons and responsive HUD
+        run: |
+          godot --headless --path development/0.10.0 --script res://scripts/validate_mobile_controls_hud.gd
 
       - name: Validate modular street architecture assets
         run: |
