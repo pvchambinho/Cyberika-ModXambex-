@@ -148,6 +148,18 @@ func _build_visual() -> void:
 		_add_contact_box("ClinicBadgeCrossHorizontal", Vector3(0.09, 0.025, 0.012), Vector3(0.13, 1.18, 0.362), Color(0.92, 1.0, 0.94))
 		_add_contact_box("ClinicBadgeCrossVertical", Vector3(0.025, 0.09, 0.012), Vector3(0.13, 1.18, 0.362), Color(0.92, 1.0, 0.94))
 		_add_contact_box("ClinicPatientTablet", Vector3(0.22, 0.30, 0.045), Vector3(0.34, 0.86, 0.20), Color(0.035, 0.09, 0.12))
+	# Comunicador de pulso: detalhe tecnológico discreto e legível na câmera isométrica.
+	# O acessório é puramente visual e não altera a área de interação nem a colisão.
+	var wrist_accent := Color(0.25, 0.82, 0.92)
+	if contact_id == "maya":
+		wrist_accent = Color(0.96, 0.62, 0.22)
+	elif contact_id == "razor":
+		wrist_accent = Color(0.88, 0.28, 0.72)
+	elif contact_id == "dr_icaro":
+		wrist_accent = Color(0.28, 0.82, 0.58)
+	_add_contact_box("ContactWristTerminal", Vector3(0.16, 0.20, 0.10), Vector3(0.37, 0.79, 0.13), Color(0.035, 0.065, 0.085))
+	_add_contact_box("ContactWristTerminalScreen", Vector3(0.115, 0.135, 0.025), Vector3(0.37, 0.80, 0.195), wrist_accent)
+	_add_contact_box("ContactWristTerminalStrap", Vector3(0.19, 0.055, 0.12), Vector3(0.37, 0.70, 0.12), Color(0.045, 0.055, 0.07))
 	var nameplate := Label3D.new()
 	nameplate.name = "ContactNameplate"
 	nameplate.text = display_name
