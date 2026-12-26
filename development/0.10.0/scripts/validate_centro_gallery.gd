@@ -131,7 +131,14 @@ func _run() -> void:
 	gallery.queue_free()
 	await process_frame
 	SaveManager.new_game()
-	var exterior := load("res://scenes/visual_foundation.tscn").instantiate()
+	var exterior_scene: PackedScene = load("res://scenes/visual_foundation.tscn")
+	if exterior_scene == null:
+		_fail("A cena externa da rua não foi importada.")
+		return
+	var exterior: Node3D = exterior_scene.instantiate() as Node3D
+	if exterior == null:
+		_fail("A cena externa da rua não pôde ser instanciada como Node3D.")
+		return
 	root.add_child(exterior)
 	await process_frame
 	await physics_frame
@@ -140,7 +147,8 @@ func _run() -> void:
 	if entry_portal == null or street_player == null:
 		_fail("A rua não instanciou o portal de entrada da Galeria e o protagonista.")
 		return
-	if str(entry_portal.get("destination_scene")) != "res://scenes/centro_gallery_interior.tscn" or str(entry_portal.get("destination_scene_id")) != "centro_gallery_interior" or (entry_portal.get("destination_spawn") as Vector3).distance_to(Vector3(0.0, 0.0, -5.0)) > 0.1:
+	var entry_spawn: Vector3 = entry_portal.get("destination_spawn")
+	if str(entry_portal.get("destination_scene")) != "res://scenes/centro_gallery_interior.tscn" or str(entry_portal.get("destination_scene_id")) != "centro_gallery_interior" or entry_spawn.distance_to(Vector3(0.0, 0.0, -5.0)) > 0.1:
 		_fail("O portal externo não aponta para a cena e o ponto de chegada internos corretos.")
 		return
 	street_player.set_physics_process(false)
