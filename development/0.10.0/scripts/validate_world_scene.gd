@@ -170,14 +170,14 @@ func _run() -> void:
 
 	# Seis fachadas originais compõem a avenida central; os dois edifícios
 	# novos substituem as oficinas repetidas sem alterar posição ou volume físico.
-	var street_buildings := get_tree().get_nodes_in_group("street_buildings")
-	var street_building_colliders := get_tree().get_nodes_in_group("street_building_colliders")
-	if street_buildings.size() != 6 or street_building_colliders.size() != 6:
+	var center_avenue_buildings := get_tree().get_nodes_in_group("street_buildings")
+	var center_avenue_building_colliders := get_tree().get_nodes_in_group("street_building_colliders")
+	if center_avenue_buildings.size() != 6 or center_avenue_building_colliders.size() != 6:
 		_fail("A avenida central precisa de seis edifícios originais e seis colisores correspondentes.")
 		return
 	var street_asset_paths: Dictionary = {}
 	var street_building_data: Dictionary = {}
-	for street_building in street_buildings:
+	for street_building in center_avenue_buildings:
 		var asset_path := str(street_building.get_meta("asset_path", ""))
 		if asset_path.is_empty() or street_asset_paths.has(asset_path):
 			_fail("Edifício da avenida sem identidade de asset ou com asset duplicado: " + street_building.name)
@@ -202,7 +202,7 @@ func _run() -> void:
 			_fail("Edifício original obrigatório ausente na avenida central: " + required_asset)
 			return
 	var street_collision_assets: Dictionary = {}
-	for street_collider in street_building_colliders:
+	for street_collider in center_avenue_building_colliders:
 		var collider_asset := str(street_collider.get_meta("asset_path", ""))
 		if not street_asset_paths.has(collider_asset) or street_collision_assets.has(collider_asset):
 			_fail("Colisão de edifício ausente, duplicada ou sem asset correspondente: " + collider_asset)
